@@ -149,8 +149,15 @@ for(const mutate of [r=>r.match_id='00000000-0000-0000-0000-000000006502',r=>r.r
  assert.throws(()=>resume(ctx,{sqlQuery(){return [{result:bad}]}},owner));
 }
 assert.throws(()=>resume(ctx,{sqlQuery(){return [{result:'x'.repeat(270337)}]}},owner));
-const oversizeResume=clone(resumeResult);oversizeResume.snapshot.wave_inputs.document.display_name='漢'.repeat(120000);
-assert(get('economyCampaignJsonSize')(oversizeResume)>335872);
+const receiptLimit=589824, oversizeResume=clone(resumeResult);
+const doc=oversizeResume.snapshot.wave_inputs.document;
+doc.display_name='';
+const padding=receiptLimit-Buffer.byteLength(JSON.stringify(oversizeResume),'utf8');
+doc.display_name='漢'.repeat(Math.floor(padding/3))+'x'.repeat(padding%3);
+assert.equal(get('economyCampaignJsonSize')(oversizeResume),receiptLimit);
+assert.throws(()=>resume(ctx,{sqlQuery(){return [{result:oversizeResume}]}},owner),/MATCH_SNAPSHOT_INVALID/);
+doc.display_name+='x';
+assert.equal(get('economyCampaignJsonSize')(oversizeResume),receiptLimit+1);
 assert.throws(()=>resume(ctx,{sqlQuery(){return [{result:oversizeResume}]}},owner),/MATCH_RECEIPT_INVALID/);
 assert.throws(()=>resume(ctx,{sqlQuery(){return [{result:JSON.stringify(oversizeResume)}]}},owner),/MATCH_RECEIPT_INVALID/);
 assert.throws(()=>resume({...ctx,env:{}},resumeNk,owner),/MATCH_FEATURE_UNAVAILABLE/);

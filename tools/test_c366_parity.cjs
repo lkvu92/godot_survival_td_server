@@ -89,7 +89,7 @@ function runNakamaVectors() {
   results.atk_only_raw = sandbox.computeSkillDamageC366({ mode: "atk_only" }, { atk: 1234.5678, hp: 99999 }, 137.5).raw;
 
   results.hero_vectors = {};
-  for (const hid of ["hero_1", "hero_2", "hero_3", "hero_4", "hero_5"]) {
+  for (const hid of ["hero_1", "hero_2", "hero_3", "hero_4", "hero_5", "hero_6", "hero_7", "hero_8", "hero_9", "hero_10"]) {
     results.hero_vectors[hid] = {};
     for (const lv of [1, 60, 99]) {
       const rsnap = sandbox.resolveScalingC366(catalog, {
@@ -193,7 +193,7 @@ for (const key of [
   assertEq(`parity.${key}`, nk[key], gd[key]);
 }
 
-for (const hid of ["hero_1", "hero_2", "hero_3", "hero_4", "hero_5"]) {
+for (const hid of ["hero_1", "hero_2", "hero_3", "hero_4", "hero_5", "hero_6", "hero_7", "hero_8", "hero_9", "hero_10"]) {
   for (const lv of ["1", "60", "99"]) {
     assertEq(`parity.${hid}.Lv${lv}.prof`, nk.hero_vectors[hid][lv].profession_id, gd.hero_vectors[hid][lv].profession_id);
     assertEq(`parity.${hid}.Lv${lv}.budget_atk`, nk.hero_vectors[hid][lv].budget_atk, gd.hero_vectors[hid][lv].budget_atk);
@@ -201,7 +201,7 @@ for (const hid of ["hero_1", "hero_2", "hero_3", "hero_4", "hero_5"]) {
   }
 }
 
-console.log("PASS C366 CROSS-RUNTIME PARITY (Nakama TS == Godot 4.6.3 GDScript): ALL 36 VECTORS EXACT MATCH!");
+console.log("PASS C366 CROSS-RUNTIME PARITY (Nakama TS == Godot 4.6.3 GDScript): ALL VECTORS MATCH (10 heroes)");
 console.log("Hero UI descriptions (Godot SkillValueService):", Object.fromEntries(
   Object.entries(gd.hero_vectors).map(([h, v]) => [h, v["60"].desc])
 ));

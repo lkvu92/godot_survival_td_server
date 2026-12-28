@@ -289,3 +289,45 @@ Thông số cố định cho cả 5 cấp:
 - Bỏ hoàn toàn rung màn hình chiến đấu (`Main.gd`, `HeroVfxDirector`, `BossVfxDirector`).
 
 </details>
+
+## Thẻ chọn kỹ năng theo dữ liệu khởi tạo · 28/12/2026
+
+### S1 · Liệt Diễm Liên Tiễn · Blazing Arrow Volley · 烈焰连箭
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Bắn 1 hỏa tiễn tự tìm mục tiêu, mỗi mũi gây 174,3651% sát thương. Các mũi trúng lại cùng mục tiêu còn 50% sát thương. Hồi chiêu 2,4 giây. |
+| 2 | Bắn 2 hỏa tiễn tự tìm mục tiêu, mỗi mũi gây 92,9308% sát thương. Các mũi trúng lại cùng mục tiêu còn 50% sát thương. Hồi chiêu 2,25 giây. |
+| 3 | Bắn 3 hỏa tiễn tự tìm mục tiêu, mỗi mũi gây 134,127% sát thương. Các mũi trúng lại cùng mục tiêu còn 50% sát thương. Hồi chiêu 2,1 giây. |
+| 4 | Bắn 3 hỏa tiễn tự tìm mục tiêu, mỗi mũi gây 145,6236% sát thương. Các mũi trúng lại cùng mục tiêu còn 50% sát thương. Hồi chiêu 1,95 giây. |
+| 5 | Bắn 4 hỏa tiễn tự tìm mục tiêu, mỗi mũi gây 178,1973% sát thương. Các mũi trúng lại cùng mục tiêu còn 50% sát thương. Hồi chiêu 1,8 giây. |
+
+### S2 · Chu Tước Hỏa Xung · Vermilion Bird Flame Surge · 朱雀火冲
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Phượng hoàng lửa xuyên qua hàng địch, gây 74,7279% sát thương. Đẩy lùi 24 đơn vị và thiêu đốt mục tiêu. Hồi chiêu 7,5 giây. |
+| 2 | Phượng hoàng lửa xuyên qua hàng địch, gây 80,4762% sát thương. Đẩy lùi 27 đơn vị và thiêu đốt mục tiêu. Hồi chiêu 7 giây. |
+| 3 | Phượng hoàng lửa xuyên qua hàng địch, gây 86,943% sát thương. Đẩy lùi 30 đơn vị và thiêu đốt mục tiêu. Hồi chiêu 6,5 giây. |
+| 4 | Phượng hoàng lửa xuyên qua hàng địch, gây 94,1284% sát thương. Đẩy lùi 33 đơn vị và thiêu đốt mục tiêu. Hồi chiêu 6 giây. |
+| 5 | Phượng hoàng lửa xuyên qua hàng địch, gây 103,4694% sát thương. Đẩy lùi 36 đơn vị và thiêu đốt mục tiêu. Hồi chiêu 5,5 giây. |
+
+### S3 · Phần Thiên Tiễn Ý · Heaven-Scorching Arrow Intent · 焚天箭意
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Giảm 10% hồi chiêu Liệt Diễm Liên Tiễn. Hỏa tiễn thiêu đốt thêm 23,9512% sát thương và tách thành 1 tên nhỏ. |
+| 2 | Giảm 15% hồi chiêu Liệt Diễm Liên Tiễn. Hỏa tiễn thiêu đốt thêm 31,6156% sát thương và tách thành 1 tên nhỏ. |
+| 3 | Giảm 20% hồi chiêu Liệt Diễm Liên Tiễn. Hỏa tiễn thiêu đốt thêm 40,2381% sát thương và tách thành 2 tên nhỏ. |
+| 4 | Giảm 25% hồi chiêu Liệt Diễm Liên Tiễn. Hỏa tiễn thiêu đốt thêm 48,8605% sát thương và tách thành 2 tên nhỏ. |
+| 5 | Giảm 30% hồi chiêu Liệt Diễm Liên Tiễn. Hỏa tiễn thiêu đốt thêm 57,483% sát thương và tách thành 3 tên nhỏ. |
+
+### S4 · Phệ Nhật Lưu Tinh Tiễn · Sun-Devouring Meteor Arrow · 噬日流星箭
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Thần tiễn xuyên địch gây 134,127% sát thương và khắc ấn. Gọi 5 đợt sao băng, mỗi đợt gây 26,8254%. Đòn cuối gây 86,2245%. Hồi chiêu 16 giây. |
+| 2 | Thần tiễn xuyên địch gây 148,4978% sát thương và khắc ấn. Gọi 6 đợt sao băng, mỗi đợt gây 30,6576%. Đòn cuối gây 100,5952%. Hồi chiêu 15 giây. |
+| 3 | Thần tiễn xuyên địch gây 162,8685% sát thương và khắc ấn. Gọi 7 đợt sao băng, mỗi đợt gây 34,4898%. Đòn cuối gây 114,966%. Hồi chiêu 14 giây. |
+| 4 | Thần tiễn xuyên địch gây 177,2393% sát thương và khắc ấn. Gọi 8 đợt sao băng, mỗi đợt gây 38,322%. Đòn cuối gây 129,3368%. Hồi chiêu 13 giây. |
+| 5 | Thần tiễn xuyên địch gây 191,61% sát thương và khắc ấn. Gọi 9 đợt sao băng, mỗi đợt gây 43,1123%. Đòn cuối gây 143,7075%. Hồi chiêu 12 giây. |

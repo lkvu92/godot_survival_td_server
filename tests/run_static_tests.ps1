@@ -112,6 +112,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'C239 explicit difficulty loadout source regression failed' }
     & node tests/test_combat_speed_engine.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C268 canonical SPD regression failed' }
+    & node tests/test_hero_role_balance.cjs
+    if ($LASTEXITCODE -ne 0) { throw 'C366 hero role balance regression failed' }
     & node tests/test_hero_growth_balance.cjs
     if ($LASTEXITCODE -ne 0) { throw 'C238 hero growth regression failed' }
     & node tests/test_gift_codes.cjs

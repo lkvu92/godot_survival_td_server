@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "scope": "private grant scope and actual prepared settlement; no coherent snapshot/native/public routing integration",
+  "checks": [
+    "real_grant_helper_uses_frozen_stacks_instances_and_fragment_rules_without_live_item_reads",
+    "scope_is_detached_and_returns_fresh_rows_while_preserving_unrelated_queries",
+    "missing_duplicate_extra_invalid_definitions_and_unknown_item_queries_fail_closed",
+    "possible_fixed_campaign_and_boss_tickets_require_bound_definitions",
+    "ticket_binding_matches_actual_roll_when_probability_sum_is_within_publication_tolerance",
+    "actual_settlement_planner_runs_real_grant_helper_without_item_stubs_live_reads_or_durable_side_effects",
+    "grant_input_requires_trusted_frozen_reward_argument_and_rejection_does_not_write",
+    "reward_v2_automatically_scopes_actual_planner_and_rejects_different_override_independently_of_array_order"
+  ],
+  "source_sha256": {
+    "nakama/data/modules/progression_rpc.ts": "92acb4eab8f167a65212c816f62913ffa6776a3e0ca56584ec9115a437699e1e",
+    "nakama/data/modules/inventory_rpc.ts": "da967287908562b7b8145a7a3444f648870b18a659124f1acd3590fd5d405cec",
+    "nakama/data/modules/build/progression_rpc.js": "68f2b3b5cd14d0a55b7b62677347c3a298ab2758ae722d5a169a5b0ad45c56cf",
+    "nakama/data/modules/build/inventory_rpc.js": "0aec3282551432dbac2c8b01385a9c84902d7575ed063438a4e0ccda40200bfd",
+    "tests/test_logging_campaign_grant_inputs.cjs": "3fd6be2b5fe6ae3f95ed22bc81ce68025ccf57202eea67b7a7066518f887abcb",
+    "tests/fixtures/c277_campaign_snapshot.cjs": "8d3d437be7acc91facb3bd725339644ab4f11b79a2ce58949ab489a2d349bd06"
+  }
+}

@@ -1,3 +1,4 @@
+- [C370 Bạch Thanh S1–S4 và Lĩnh Vực](contracts/C370_HERO10_S1.md) v1.1.0 ACTIVE
 - [C369 Hero 7: Linh Cơ (Khôi Lỗi Sư · Hệ Thổ)](contracts/C369_HERO7_LINH_CO.md) v1.0.0 ACTIVE: `hero_7` nghề `khoi_loi_su`, hệ `earth`, giá 5,500 Gem & Lv.50, bộ chiêu S0–S4, triệu hồi targetable `HeroSummonActor`, Lĩnh Vực `domain_hero_7` nhịp 2.0s kèm trần phá giáp Special/Season Boss.
 
 - [C368 Item Synthesis (Ghép Vật Phẩm)](contracts/C368_ITEM_SYNTHESIS.md) v1.0.0 ACTIVE: 14 công thức 3→1 một chiều (Linh Căn Thạch 5 hệ, Huyền Thiết, Mảnh Vỡ Pháp Tắc), 80%/70%, phí vàng 2,500/5,000, RPC `synthesize_item`.
@@ -8,7 +9,7 @@
 
 - [C365 Usage limits](contracts/C365_USAGE_LIMITS.md) v1.0.0 IN_PROGRESS
 
-- [C121 v1.6.1 Android release verification](contracts/C121_ONLINE_ONLY_CONFIG.md)
+- [C121 v1.6.2 Android release verification and lore packaging](contracts/C121_ONLINE_ONLY_CONFIG.md)
 - [C318 Hero Domain System (Lĩnh Vực)](contracts/C318_HERO_DOMAIN_SYSTEM.md) v1.0.2 (IN_PROGRESS): mở khóa User/Hero Lv.70, 30 cấp / 3 tầng, vật phẩm `domain_stone` & `domain_enhance_charm`, Pity `7.5%` cấp 30; **M1 Backend & M2 Client Core hoàn tất** (`DomainCombatController`, Clash Áp chế, `C308` verifier & Godot compile PASS).
 - [C311 Full Talisman Overhaul](contracts/C311_TALISMAN_OVERHAUL.md) v1.2.0 (ACTIVE): passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat + Boss cap, Option A alignments, 9-sheet shared VFX pack, redesigned `c311_v2/` + `#18/#24/#27` (`1200×1200`) sheets, and multi-wave/shockwave upgrades across all 30 talismans.
 - [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.1
@@ -20,7 +21,7 @@
 
 [C105 v2.2.0](contracts/C105_PROGRESSION.md) documents compact Campaign reward receipts and replay after an inventory change.
 
-- [C238 Balance X](contracts/C238_HERO_GROWTH_BALANCE.md) v1.2.0
+- [C238 Balance X](contracts/C238_HERO_GROWTH_BALANCE.md) v1.3.0
 - [C259 Arc 2 creep presentation balance](contracts/C259_ENEMY_CATALOG_ADMIN.md) v1.2.1: four shared creep visual sets are scaled to 50% in every encounter using those IDs.
 
 - [C018 Leaderboard](../../client/docs/contracts/C018_LEADERBOARD_SYSTEM.md) v1.5.0. Top 15, cached reads, current profile identity and bounded ingress traffic.
@@ -49,7 +50,7 @@
 - [C280 Huyền Thưởng Bảng DB & Admin](contracts/C280_BOUNTY_BOARD_ADMIN.md) v1.0.1 (ACTIVE): relational DB tables (`game_event_campaigns`, `game_event_quests`, `admin_event_campaign_audit`), migration 364 from `game_content_configs (id='events')` outside RPCs, C277/C224 preservation, Daily Ad Mission integration, and `/dashboard/events` management UI.
 - [C279 Campaign Spawn Density and Pacing](contracts/C279_SPAWN_DENSITY_AND_PACING.md) v1.0.0 (ACTIVE): formation-gated spawn timers, non-designer serial batching, spatial lane clearance, and Arc 1–5 wave interval/start_delay normalization (`campaign_spawn_pacing.cjs`, C259 publish).
 - [C178 Pháp Tắc / Thần Luân](contracts/C178_THAN_LUAN.md): v2.4.2 direct PostgreSQL configuration (`game_than_luan_config`, `game_than_luan_levels`), Nakama live overlay, `/dashboard/than-luan` admin UI (1 vòng duy nhất), và chuẩn hóa vàng nâng cấp `14,000..780,000` (`>= Pháp Bảo`).
-- [C277 Log/Sanity/Query (Pure V4)](contracts/C277_LOG_SANITY_QUERY.md): ACTIVE v2.0.0; [Content Release Store, Snapshot V4 & Ledger V4](CONTENT_RELEASE_SNAPSHOT_V4.md) (Migrations `401`/`403`/`404`, `retired_operation_v4` TTL 90 ngày, Compact Wire); [Thiết kế tổng thể](LOG_SANITY_QUERY_DESIGN.md); [Ngữ nghĩa Combat Sanity](C277_COMBAT_SANITY_SEMANTICS.md); [Chính sách Retention & NĐ 147](C277_PRODUCTION_RETENTION_POLICY.md); [Dự toán 24 tháng V4](reports/C277_V4_BUDGET.md); [Checklist nghiệm thu V4](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md).
+- [C277 Log/Sanity/Query (Pure V4)](contracts/C277_LOG_SANITY_QUERY.md): ACTIVE v2.0.1; [Content Release Store, Snapshot V4 & Ledger V4](CONTENT_RELEASE_SNAPSHOT_V4.md) (Migrations `401`/`403`/`404`, `retired_operation_v4` TTL 90 ngày, Compact Wire); [Thiết kế tổng thể](LOG_SANITY_QUERY_DESIGN.md); [Ngữ nghĩa Combat Sanity](C277_COMBAT_SANITY_SEMANTICS.md); [Chính sách Retention & NĐ 147](C277_PRODUCTION_RETENTION_POLICY.md); [Dự toán 24 tháng V4](reports/C277_V4_BUDGET.md); [Checklist nghiệm thu V4](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md).
 - [Fresh-cluster bootstrap coverage audit](reports/BOOTSTRAP_COVERAGE_20261112.md): confirmed privacy-setting omission, complete core counts and private gift import workflow; live repair/publication remain explicit.
 - [C239 fresh local cluster v2 readiness](reports/C239_LOCAL_CLUSTER_V2_PLAN.md): guarded 70-stage migration, rollback rehearsal and 210 encounter checks; live apply remains explicit.
 - [C119 empty-local-catalog repair evidence](reports/C119_EMPTY_LOCAL_CATALOG.md): plan and disposable PostgreSQL rehearsal; local apply remains explicit.
@@ -103,8 +104,8 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 - [C220 Tactical support cards](contracts/C220_TACTICAL_SUPPORT_CARDS.md): three-tier support, status accuracy and healing reduction.
 - [C176 local readiness](reports/C176_LOCAL_READINESS.md): local config v4 and native Nakama/PostgreSQL smoke PASS.
 
-- [Skill hero — thông số hiện hành 2026-12-19](HERO_SKILLS_CURRENT.md): đủ 5 hero, 20 skill; bảng level, cơ chế/asset và phần % HP Hero 5 đã chốt đủ 5 cấp.
-- [C198 Current hero documentation](contracts/C198_HERO_SKILL_DOCS_CURRENT.md) v1.2.1: đối chiếu source và thay đường dẫn ưu tiên khỏi snapshot cũ.
+- [Kỹ năng 10 hero](HERO_SKILLS_CURRENT.md) · [Chỉ số V2](HERO_STATS_CURRENT.md) · 40 kỹ năng, thẻ chọn kỹ năng Việt, Anh, Trung cho 10 nhân vật và Lĩnh Vực.
+- [C198 Current hero documentation](contracts/C198_HERO_SKILL_DOCS_CURRENT.md) v1.3.0: đối chiếu source và thay đường dẫn ưu tiên khỏi snapshot cũ.
 - [Feature unlock operations](FEATURE_UNLOCKS.md): published settings, migration, system mail and tour ACK.
 - [C176 Feature unlocks](contracts/C176_FEATURE_UNLOCKS.md): v1.0.1 ACTIVE. Profile loads check eligibility and delivery markers before scheduling reconciliation. A stable load does not write player storage. Actual changes use the existing versioned write and audit paths.
 
@@ -515,6 +516,7 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 
 - [C283 Interrupted tribulation recovery](contracts/C283_INTERRUPTED_TRIBULATION_RECOVERY.md).
 
+- C283 v1.2 acknowledges stale journals when the server pouch is closed.
 - C283 v1.1: interrupted legacy campaign ledger recovery and relogin lifecycle regression.
 
 - [C284 Legacy talisman admission and duplicate reward conversion v1.3.0](contracts/C284_LEGACY_TALISMAN_ADMISSION.md).
@@ -560,3 +562,11 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - [C367 Multi-Language Localization](contracts/C367_I18N_LOCALIZATION.md) v1.0.0 IN_PROGRESS: hệ thống đa ngôn ngữ `vi/en/zh` tách theo 15 module, 2 public HTTP RPC (`get_lang_manifest`, `get_lang_bundle`), 7 admin RPC (`admin_lang_*`), Web Admin Dashboard và Godot `Loc` autoload với APK default fallback.
 
 - [C130 v3.0.1](contracts/C130_CONSUMABLE_USE.md): terminal recovery for ledger-backed Di Tich pouches after run abandonment or expiry.
+
+- [C371 Xích Vũ](contracts/C371_XICH_VU_FIRE_SEALS.md) v1.0.0
+
+- [C372 Bạch Linh Nữ](contracts/C372_BACH_LINH_BEAST_MARKS.md) v1.0.0
+
+- [C373 Linh Cơ](contracts/C373_LINH_CO_COMMAND.md) v1.0.0
+
+- [C374_KIM_ARRAYS](contracts/C374_KIM_ARRAYS.md)

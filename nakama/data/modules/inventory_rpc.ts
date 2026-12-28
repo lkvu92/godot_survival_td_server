@@ -1359,7 +1359,9 @@ const settleCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): strin
 const forfeitCombatItems: nkruntime.RpcFunction = (ctx,_logger,nk,payload): string => {
     try {
         const req=JSON.parse(payload||"{}"), objects=combatPouchObjects(nk,ctx.userId), pouch=objects.pouch && objects.pouch.value;
-        if (!pouch) return JSON.stringify({success:true});
+        // A superseded journal has nothing to forfeit once the server pouch is closed.
+        // Only acknowledge cleanup here. Settlement still requires the exact final report.
+        if (!pouch || pouch.closed===true) return JSON.stringify({success:true});
         if (req.run_id && req.run_id!==pouch.run_id) throw Error("POUCH_IDENTITY_MISMATCH");
         if (!pouch.closed) {
             pouch.closed=true;pouch.valid=false;

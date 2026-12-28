@@ -1,3 +1,191 @@
+# Chỉ số 10 hero · C238 v1.3.0
+
+27/12/2026 · [Kỹ năng](HERO_SKILLS_CURRENT.md) · [Quy tắc tăng trưởng](contracts/C238_HERO_GROWTH_BALANCE.md)
+
+Mỗi chỉ số bằng giá trị cấp 1 cộng tăng trưởng × (cấp − 1). Hệ số V2 bằng 1 ở cấp 1–99. HP, ATK và DEF đã quy đổi để giữ mốc cấp 99 của H1–5. Các bảng dùng đơn vị lưu trữ. Crit và hồi HP là tỷ lệ thập phân, kháng nguyên tố là điểm phần trăm. 100 điểm tốc đánh tương ứng 1 đòn/giây. Chưa tính trang bị và hiệu ứng trong trận.
+
+## Hero 1 — Băng Tuyết Thánh Nữ · Trường Sinh
+
+70% HP, 30% ATK
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 929.28 | 651.2344 | 32839.7656 | 64750.2512 |
+| atk | 25.74 | 19.6221 | 987.2229 | 1948.7058 |
+| def | 7.92 | 2.4668 | 128.7932 | 249.6664 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.06 | 0.004 | 0.256 | 0.452 |
+| move_speed | 280 | 0.56 | 307.44 | 334.88 |
+| crit_damage | 1.5 | 0.0075 | 1.8675 | 2.235 |
+| attack_range | 350 | 0 | 350 | 350 |
+| attack_speed | 100 | 1 | 149 | 198 |
+| element_resist_pct | 0 | 0 | 0 | 0 |
+| regen_percent_per_10s | 0.012 | 0.0003 | 0.0257 | 0.0394 |
+
+## Hero 2 — Liệt Diễm Tiễn Tôn · Kiếm Tu
+
+80% ATK, 20% SPD
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 453.024 | 286.8533 | 14508.8357 | 28564.6474 |
+| atk | 47.19 | 42.2421 | 2117.0529 | 4186.9158 |
+| def | 8.976 | 2.8632 | 149.2728 | 289.5696 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.12 | 0.0033 | 0.2817 | 0.4434 |
+| move_speed | 295 | 0.59 | 323.91 | 352.82 |
+| crit_damage | 1.52 | 0.01 | 2.01 | 2.5 |
+| attack_range | 450 | 0 | 450 | 450 |
+| attack_speed | 106 | 1.08 | 158.92 | 211.84 |
+| element_resist_pct | 0 | 0 | 0 | 0 |
+| regen_percent_per_10s | 0.005 | 0.0001 | 0.0123 | 0.0197 |
+
+## Hero 3 — Vô Cực Kiếm Tôn · Cường Thủ
+
+10% HP, 20% ATK, 70% DEF
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 528.528 | 302.3588 | 15344.1092 | 30159.6904 |
+| atk | 22.44 | 17.7145 | 890.4505 | 1758.461 |
+| def | 25.08 | 7.4004 | 387.6996 | 750.3192 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.08 | 0.004 | 0.276 | 0.472 |
+| move_speed | 290 | 0.58 | 318.42 | 346.84 |
+| crit_damage | 1.5 | 0.0065 | 1.8185 | 2.137 |
+| attack_range | 250 | 0 | 250 | 250 |
+| attack_speed | 100 | 1 | 149 | 198 |
+| element_resist_pct | 15 | 0 | 15 | 15 |
+| regen_percent_per_10s | 0.008 | 0.0002 | 0.0178 | 0.0276 |
+
+## Hero 4 — U Ảnh Độc Tôn · Hồn Sư
+
+30% ATK, 70% SPD
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 482.064 | 306.2352 | 15487.5888 | 30493.1136 |
+| atk | 25.74 | 19.6221 | 987.2229 | 1948.7058 |
+| def | 9.768 | 3.1716 | 165.1764 | 320.5848 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.16 | 0.005 | 0.405 | 0.65 |
+| move_speed | 335 | 1.005 | 384.245 | 433.49 |
+| crit_damage | 1.55 | 0.0085 | 1.9665 | 2.383 |
+| attack_range | 400 | 0 | 400 | 400 |
+| attack_speed | 170 | 1.95 | 265.55 | 361.1 |
+| element_resist_pct | 0 | 0 | 0 | 0 |
+| regen_percent_per_10s | 0.006 | 0.0002 | 0.0138 | 0.0217 |
+
+## Hero 5 — Vạn Tượng Quán Âm · Pháp Thể Song Tu
+
+33.3333% HP, 33.3334% ATK, 33.3333% DEF
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 580.8 | 387.6396 | 19575.1404 | 38569.4808 |
+| atk | 33 | 27.253 | 1368.397 | 2703.794 |
+| def | 13.2 | 4.405 | 229.045 | 444.89 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.08 | 0.004 | 0.276 | 0.472 |
+| move_speed | 285 | 0.57 | 312.93 | 340.86 |
+| crit_damage | 1.5 | 0.008 | 1.892 | 2.284 |
+| attack_range | 350 | 0 | 350 | 350 |
+| attack_speed | 100 | 1 | 149 | 198 |
+| element_resist_pct | 0 | 0 | 0 | 0 |
+| regen_percent_per_10s | 0.01 | 0.0002 | 0.0208 | 0.0316 |
+
+## Hero 6 — Cơ Kim Tuyền · Trận Pháp Sư
+
+25% HP, 50% ATK, 25% DEF
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 550 | 355.9592 | 17992.0008 | 35434.0016 |
+| atk | 35 | 29.6633 | 1488.5017 | 2942.0034 |
+| def | 12 | 3.8562 | 200.9538 | 389.9076 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.08 | 0.004 | 0.276 | 0.472 |
+| move_speed | 285 | 0.57 | 312.93 | 340.86 |
+| crit_damage | 1.5 | 0.008 | 1.892 | 2.284 |
+| attack_range | 400 | 0 | 400 | 400 |
+| attack_speed | 100 | 1 | 149 | 198 |
+| element_resist_pct | 0 | 0 | 0 | 0 |
+| regen_percent_per_10s | 0.008 | 0.0002 | 0.0178 | 0.0276 |
+
+## Hero 7 — Linh Cơ · Khôi Lỗi Sư
+
+30% HP, 20% ATK, 50% DEF
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 560 | 363.375 | 18365.375 | 36170.75 |
+| atk | 25.5 | 20.0227 | 1006.6123 | 1987.7246 |
+| def | 21 | 6.2293 | 326.2357 | 631.4714 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.08 | 0.0035 | 0.2515 | 0.423 |
+| move_speed | 285 | 0.57 | 312.93 | 340.86 |
+| crit_damage | 1.5 | 0.007 | 1.843 | 2.186 |
+| attack_range | 380 | 0 | 380 | 380 |
+| attack_speed | 100 | 1 | 149 | 198 |
+| element_resist_pct | 10 | 0 | 10 | 10 |
+| regen_percent_per_10s | 0.009 | 0.0002 | 0.0188 | 0.0286 |
+
+## Hero 8 — Bạch Linh Nữ · Ngự Thú Sư
+
+40% HP, 40% ATK, 20% DEF
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 570 | 370.7908 | 18738.7492 | 36907.4984 |
+| atk | 30 | 24.4722 | 1229.1378 | 2428.2756 |
+| def | 13 | 4.1529 | 216.4921 | 419.9842 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.1 | 0.004 | 0.296 | 0.492 |
+| move_speed | 300 | 0.62 | 330.38 | 360.76 |
+| crit_damage | 1.5 | 0.0075 | 1.8675 | 2.235 |
+| attack_range | 420 | 0 | 420 | 420 |
+| attack_speed | 105 | 1.05 | 156.45 | 207.9 |
+| element_resist_pct | 5 | 0 | 5 | 5 |
+| regen_percent_per_10s | 0.01 | 0.0002 | 0.0198 | 0.0296 |
+
+## Hero 9 — Xích Vũ · Cường Công
+
+20% HP, 70% ATK, 10% DEF
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 640 | 422.7015 | 21352.3735 | 42064.747 |
+| atk | 36 | 31.1464 | 1562.1736 | 3088.3472 |
+| def | 18 | 5.4877 | 286.8973 | 555.7946 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.1 | 0.004 | 0.296 | 0.492 |
+| move_speed | 305 | 0.65 | 336.85 | 368.7 |
+| crit_damage | 1.55 | 0.0085 | 1.9665 | 2.383 |
+| attack_range | 280 | 0 | 280 | 280 |
+| attack_speed | 110 | 1.1 | 163.9 | 217.8 |
+| element_resist_pct | 10 | 0 | 10 | 10 |
+| regen_percent_per_10s | 0.01 | 0.0002 | 0.0198 | 0.0296 |
+
+## Hero 10 — Bạch Thanh · Pháp Tu
+
+100% ATK
+
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 490 | 304.0485 | 15388.3765 | 30286.753 |
+| atk | 40 | 34.8543 | 1747.8607 | 3455.7214 |
+| def | 9.5 | 2.9663 | 154.8487 | 300.1974 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.09 | 0.004 | 0.286 | 0.482 |
+| move_speed | 290 | 0.58 | 318.42 | 346.84 |
+| crit_damage | 1.5 | 0.009 | 1.941 | 2.382 |
+| attack_range | 420 | 0 | 420 | 420 |
+| attack_speed | 100 | 1 | 149 | 198 |
+| element_resist_pct | 0 | 0 | 0 | 0 |
+| regen_percent_per_10s | 0.006 | 0.0002 | 0.0158 | 0.0256 |
+
+<details><summary>Bảng lịch sử trước khi chuẩn hóa V2</summary>
+
 # Chỉ số Hero — C366 v0.2.1
 
 22/12/2026 · PostgreSQL dev, migration 379. Đã đối chiếu với get_game_config SV1. Xem [seed](../data/heroes.json), [nghề](PROFESSIONS.md) và [kỹ năng](HERO_SKILLS_CURRENT.md).
@@ -243,5 +431,7 @@ Vòng 3 đã đồng bộ riêng growth H2/H4 vào DB local, đọc lại khớp
 ## Production — 2026-10-30
 
 Đã triển khai sáu trường growth H2/H4 lên production và đối soát DB, seed, API HTTPS. Chỉ số Lv1, các trường khác và profile người chơi được giữ nguyên. Không cần build/restart server hay publish settings; cần đăng nhập/bootstrap lại và vào trận mới. Xem [báo cáo triển khai](reports/C238_PRODUCTION_ROLLOUT.md). Các ghi chú chỉ-local ở trên là lịch sử trước triển khai này.
+
+</details>
 
 </details>

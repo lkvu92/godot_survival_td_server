@@ -340,3 +340,45 @@ Chi tiết: [C200](../contracts/C200_HERO4_ASSET_GRID.md).
 - Asset mới tại `client/assets/hero/hero_4/`: `hero_4_skill_2_crossbow.png`, `hero_4_skill_2_ring_shatter.png`, `hero_4_skill_2_energy_arrow.png`, `hero_4_skill_2_icon_v2.png`, `hero_4_skill_3_embedded_dart.png`, `hero_4_skill_3_poison_burst.png`, `hero_4_skill_3_icon_v2.png`.
 
 </details>
+
+## Thẻ chọn kỹ năng theo dữ liệu khởi tạo · 28/12/2026
+
+### S1 · Độc Phi Tiêu · Poison Dart · 毒飞镖
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Ném 1 phi tiêu, mỗi tiêu gây 33,46% sát thương. Độc gây 10,4563% mỗi giây trong 2 giây và làm chậm 15%. Hồi chiêu 2,4 giây. |
+| 2 | Ném 2 phi tiêu, mỗi tiêu gây 46,0075% sát thương. Độc gây 12,5475% mỗi giây trong 2 giây và làm chậm 16%. Hồi chiêu 2,2 giây. |
+| 3 | Ném 2 phi tiêu, mỗi tiêu gây 58,555% sát thương. Độc gây 14,6387% mỗi giây trong 2 giây và làm chậm 17,5%. Hồi chiêu 2 giây. |
+| 4 | Ném 3 phi tiêu, mỗi tiêu gây 71,1025% sát thương. Độc gây 16,73% mỗi giây trong 2 giây và làm chậm 19%. Hồi chiêu 1,8 giây. |
+| 5 | Ném 3 phi tiêu, mỗi tiêu gây 83,65% sát thương. Độc gây 18,8212% mỗi giây trong 2 giây và làm chậm 20%. Hồi chiêu 1,6 giây. |
+
+### S2 · Kính Ảnh Liên Nỏ · Phantom Repeating Crossbow · 镜影连弩
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Nỏ ảo bắn 10 mũi tên độc, mỗi mũi gây 7,5285% sát thương. Tăng 15% né tránh trong 2,5 giây. Hồi chiêu 6,5 giây. |
+| 2 | Nỏ ảo bắn 12 mũi tên độc, mỗi mũi gây 8,7833% sát thương. Tăng 17,5% né tránh trong 2,5 giây. Hồi chiêu 6 giây. |
+| 3 | Nỏ ảo bắn 14 mũi tên độc, mỗi mũi gây 10,038% sát thương. Tăng 20% né tránh trong 2,5 giây. Hồi chiêu 5,5 giây. |
+| 4 | Nỏ ảo bắn 16 mũi tên độc, mỗi mũi gây 11,2927% sát thương. Tăng 22,5% né tránh trong 2,5 giây. Hồi chiêu 5 giây. |
+| 5 | Nỏ ảo bắn 20 mũi tên độc, mỗi mũi gây 12,5475% sát thương. Tăng 25% né tránh trong 2,5 giây. Hồi chiêu 4,5 giây. |
+
+### S3 · U Độc Thu Tiêu · Nether Venom Shuriken · 幽毒手镖
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Chặn hồi máu trong 2,5 giây. Đủ 3 điểm độc gây nổ 46,0075% sát thương. Thu hồi phi tiêu tạo khiên tối đa 10% máu. Hồi chiêu 30 giây. |
+| 2 | Chặn hồi máu trong 3 giây. Đủ 3 điểm độc gây nổ 54,3725% sát thương. Thu hồi phi tiêu tạo khiên tối đa 12% máu. Hồi chiêu 30 giây. |
+| 3 | Chặn hồi máu trong 3,5 giây. Đủ 3 điểm độc gây nổ 62,7375% sát thương. Thu hồi phi tiêu tạo khiên tối đa 14% máu. Hồi chiêu 30 giây. |
+| 4 | Chặn hồi máu trong 4 giây. Đủ 3 điểm độc gây nổ 75,285% sát thương. Thu hồi phi tiêu tạo khiên tối đa 16% máu. Hồi chiêu 30 giây. |
+| 5 | Chặn hồi máu trong 4,5 giây. Đủ 3 điểm độc gây nổ 87,8325% sát thương. Thu hồi phi tiêu tạo khiên tối đa 20% máu. Hồi chiêu 30 giây. |
+
+### S4 · Vạn Độc Thần Phong · Myriad Venom Gale · 万毒神风
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Lốc độc hút địch trong 2,5 giây, gây tổng 100,38% sát thương. Bắn 4 châm độc, mỗi châm gây 20,9125%. Hồi chiêu 13,5 giây. |
+| 2 | Lốc độc hút địch trong 2,5 giây, gây tổng 108,745% sát thương. Bắn 5 châm độc, mỗi châm gây 23,0038%. Hồi chiêu 12,6 giây. |
+| 3 | Lốc độc hút địch trong 2,5 giây, gây tổng 117,11% sát thương. Bắn 6 châm độc, mỗi châm gây 25,095%. Hồi chiêu 11,7 giây. |
+| 4 | Lốc độc hút địch trong 2,5 giây, gây tổng 125,475% sát thương. Bắn 7 châm độc, mỗi châm gây 29,2775%. Hồi chiêu 10,8 giây. |
+| 5 | Lốc độc hút địch trong 2,5 giây, gây tổng 133,84% sát thương. Bắn 8 châm độc, mỗi châm gây 33,46%. Hồi chiêu 9,6 giây. |

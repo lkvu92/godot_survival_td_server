@@ -111,7 +111,7 @@ const report = {
  checks,
  artifact_sha256: Object.fromEntries(
   ['nakama/data/modules/build/resource_rpc.js', 'nakama/data/modules/resource_rpc.ts',
-   'data/progression.json', 'docs/C277_MATCH_TIMING_AND_VERDICT.md',
+   'data/progression.json', 'tests/fixtures/C277_MATCH_TIMING_AND_VERDICT.md',
    'tests/test_logging_match_progression_choices.cjs']
    .map(name => [name, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, name))).digest('hex')])
  ),

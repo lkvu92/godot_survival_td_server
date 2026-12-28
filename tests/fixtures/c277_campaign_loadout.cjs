@@ -17,7 +17,7 @@ function fixture(build){
  const roots=JSON.parse(fs.readFileSync(path.join(root,'data/spirit_roots.json'),'utf8').replace(/^\uFEFF/,''));
  const law_config=[{unlock_level:35,max_level:1,charm_item_id:'than_luan_boost_charm',charm_multiplier:1.5}];
  const law_levels=[{level:1,aura_id:'tl_1',gold_cost:'0',success_rate:100,materials:[],
-  persistent_damage_reduction:.003,dot_damage_reduction:.006,control_duration_reduction:.008}];
+  persistent_damage_reduction:.003,dot_damage_reduction:.006,control_duration_reduction:.008,crit_rate:.025,crit_damage:.125}];
  const state={catalog:{heroes:[hero],items:[{id:'talisman_1',attributes}],skills,config:[{value:config}],roots,templates:[],law_config,law_levels},queries:[],binary:false,limit:false};
  const object=(collection,key,version,value)=>({userId:owner,collection,key,version,value});
  const profile=object('player_profiles','main','p-v1',{level:3,main_element:'water',element_affinities:{water:5}});
@@ -25,6 +25,7 @@ function fixture(build){
  const inventory=object('player_inventory','items','i-v1',{items:[{item_id:'talisman_1',instance_id:'instance',quantity:1,is_equipped:true,
   level:1,durability:100,current_stats:{atk:20}}]});
  const nk={sqlQuery(sql,params){state.queries.push([sql,params]);assert(sql.startsWith('WITH hero AS MATERIALIZED'));
+  assert(/crit_rate, crit_damage FROM game_than_luan_levels ORDER BY level ASC LIMIT 101/.test(sql));
   assert(sql.includes('LIMIT 66')&&sql.includes("key='progression' LIMIT 2"));assert.deepEqual(clone(params),['hero_fixture',state.catalog.items.length?'talisman_1':null]);
   assert(sql.includes('captured AS MATERIALIZED')&&sql.includes('octet_length(catalog_text)>262144'));
   return [{catalog:state.limit?null:state.text?JSON.stringify(state.catalog):state.binary?Array.from(Buffer.from(JSON.stringify(state.catalog))):clone(state.catalog),catalog_limit:state.limit}];},sqlExec(){assert.fail('write')},storageWrite(){assert.fail('write')}};

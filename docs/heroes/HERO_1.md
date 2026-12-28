@@ -284,3 +284,45 @@ Thông số cố định cho cả 5 cấp:
 | 1.0.0 | 2026-10-24 | Tổng hợp đầy đủ config và hành vi sau các thay đổi trong phiên; tách thông số hiện tại khỏi thiết kế lịch sử. |
 
 </details>
+
+## Thẻ chọn kỹ năng theo dữ liệu khởi tạo · 28/12/2026
+
+### S1 · Băng Luân Song Hành · Twin Ice Chakrams · 冰轮双行
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Phóng 1 luồng kiếm khí băng, mỗi luồng gây 104,6175% sát thương. Làm chậm 10% trong 2 giây. Hồi chiêu 2 giây. |
+| 2 | Phóng 1 luồng kiếm khí băng, mỗi luồng gây 111,0555% sát thương. Làm chậm 15% trong 2 giây. Hồi chiêu 1,9 giây. |
+| 3 | Phóng 2 luồng kiếm khí băng, mỗi luồng gây 119,103% sát thương. Làm chậm 20% trong 2 giây. Hồi chiêu 1,8 giây. |
+| 4 | Phóng 2 luồng kiếm khí băng, mỗi luồng gây 128,76% sát thương. Làm chậm 25% trong 2 giây. Hồi chiêu 1,7 giây. |
+| 5 | Phóng 3 luồng kiếm khí băng, mỗi luồng gây 140,0265% sát thương. Làm chậm 30% trong 2 giây. Hồi chiêu 1,6 giây. |
+
+### S2 · Thiên Băng Vẫn Thạch · Skyfrost Meteorite · 天冰陨石
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Thiên băng gây 69,745% sát thương trong bán kính 125. Đẩy lùi 40 đơn vị. Hồi chiêu 6 giây. |
+| 2 | Thiên băng gây 80,475% sát thương trong bán kính 145. Đẩy lùi 45 đơn vị. Hồi chiêu 5,6 giây. |
+| 3 | Thiên băng gây 91,205% sát thương trong bán kính 165. Đẩy lùi 50 đơn vị. Hồi chiêu 5,2 giây. |
+| 4 | Thiên băng gây 101,935% sát thương trong bán kính 185. Đẩy lùi 55 đơn vị. Hồi chiêu 4,8 giây. |
+| 5 | Thiên băng gây 112,665% sát thương trong bán kính 205. Đẩy lùi 60 đơn vị. Hồi chiêu 4,2 giây. |
+
+### S3 · Hàn Kính Tỏa Phách · Frost Mirror Soul-Lock · 寒镜锁魄
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Liên kết tối đa 3 địch trong 3,5 giây, giảm 15% phòng thủ. Khi vỡ, gương gây 69,745% sát thương. Hồi chiêu 14 giây. |
+| 2 | Liên kết tối đa 4 địch trong 4 giây, giảm 17,5% phòng thủ. Khi vỡ, gương gây 83,694% sát thương. Hồi chiêu 13,5 giây. |
+| 3 | Liên kết tối đa 5 địch trong 4,5 giây, giảm 20% phòng thủ. Khi vỡ, gương gây 98,716% sát thương. Hồi chiêu 13 giây. |
+| 4 | Liên kết tối đa 6 địch trong 5 giây, giảm 22,5% phòng thủ. Khi vỡ, gương gây 115,884% sát thương. Hồi chiêu 12,5 giây. |
+| 5 | Liên kết tối đa 7 địch trong 5,5 giây, giảm 25% phòng thủ. Khi vỡ, gương gây 134,125% sát thương. Hồi chiêu 12 giây. |
+
+### S4 · Hàn Băng Thấu Thể · Piercing Frost Body · 寒冰透体
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Băng luân xuyên địch, tăng 13,4125% sát thương và 15% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |
+| 2 | Băng luân xuyên địch, tăng 16,095% sát thương và 20% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |
+| 3 | Băng luân xuyên địch, tăng 18,7775% sát thương và 25% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |
+| 4 | Băng luân xuyên địch, tăng 21,46% sát thương và 30% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |
+| 5 | Băng luân xuyên địch, tăng 24,1425% sát thương và 35% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |

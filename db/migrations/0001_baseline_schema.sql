@@ -1,5 +1,5 @@
 -- 0001_baseline_schema.sql
--- Baseline v1 extracted from ttl-data-dev-postgres-1/nakama on 2026-12-25T09:56:58.977665+00:00
+-- Baseline v1 extracted from ttl-data-dev-postgres-1/nakama on 2026-12-28T04:50:50.253253+00:00
 -- Apply AFTER 0000_roles_and_extensions.sql and `nakama migrate up`.
 -- Native Nakama tables & time-based partition children are excluded.
 -- Custom indexes/triggers on public.storage are preserved.
@@ -6045,7 +6045,9 @@ BEGIN
   OR jsonb_typeof(metadata->'value'->'fingerprint') IS DISTINCT FROM 'string')
  THEN RAISE EXCEPTION 'INVALID_PROFILE_BUNDLE'; END IF;
  IF metadata->>'collection' IN('player_identity','player_purchase_grants','player_daily_checkin','player_event_progress','player_settings','player_compliance_profiles','player_entitlements')
-  AND origin<>'storage_transition' THEN RAISE EXCEPTION 'INVALID_PROFILE_BUNDLE'; END IF;
+  AND origin<>'storage_transition'
+  AND NOT (origin='sweep_transition' AND metadata->>'collection'='player_event_progress')
+  THEN RAISE EXCEPTION 'INVALID_PROFILE_BUNDLE'; END IF;
  raw_key:=CASE WHEN profile_key='main' OR metadata->>'collection' IN('player_settings','player_compliance_profiles','player_entitlements')
   THEN '' ELSE left(profile_key,length(profile_key)-4) END||(metadata->>'key');
  SELECT s.version,s.value INTO prior_version,prior_value FROM public.storage s
@@ -6054,6 +6056,41 @@ BEGIN
  IF (metadata->>'expected_version'='*' AND exists_before)
   OR (metadata->>'expected_version'<>'*' AND (NOT exists_before OR prior_version<>metadata->>'expected_version'))
   THEN RAISE EXCEPTION 'PROFILE_VERSION_CONFLICT'; END IF;
+
+ IF origin='sweep_transition' AND metadata->>'collection'='player_event_progress' THEN
+  DECLARE
+   session_state jsonb;
+   occurrence text := (extract(epoch FROM (date_trunc('day',statement_timestamp() AT TIME ZONE 'Asia/Ho_Chi_Minh')
+     AT TIME ZONE 'Asia/Ho_Chi_Minh'))*1000)::bigint::text;
+   previous int := COALESCE((prior_value#>>'{progress,assigned_stage_three}')::int,0);
+   added int;
+  BEGIN
+   -- The enclosing commit checks the profile version under lock after metadata.
+   SELECT value->'sweep' INTO session_state FROM public.storage
+    WHERE user_id=owner AND collection='player_profiles' AND key=profile_key;
+   added:=(command->>'completed_rounds')::int-(session_state->>'completed_rounds')::int;
+   IF NOT exists_before OR metadata->>'key' IS DISTINCT FROM 'daily_assigned_stage_v1_'||occurrence
+    OR prior_value->>'event_id' IS DISTINCT FROM 'daily_assigned_stage'
+    OR prior_value->'version' IS DISTINCT FROM '1'::jsonb
+    OR prior_value->>'occurrence_id' IS DISTINCT FROM occurrence
+    OR jsonb_typeof(prior_value->'progress') IS DISTINCT FROM 'object'
+    OR session_state->>'session_id' IS NULL
+    OR session_state->>'session_id' IS DISTINCT FROM command->>'session_id'
+    OR COALESCE(session_state->>'status','') NOT IN ('running','cancelling')
+    OR session_state->>'sweep_type'='tower'
+    OR COALESCE(session_state->>'level_id','') NOT IN ('normal','epic','legend')
+    OR session_state->>'stage_id' IS NULL
+    OR (SELECT marker FROM jsonb_array_elements_text(prior_value->'processed_receipts')
+        WITH ORDINALITY AS r(marker,position) WHERE starts_with(marker,'assigned_stage:')
+        ORDER BY position LIMIT 1) IS DISTINCT FROM
+       'assigned_stage:'||(session_state->>'stage_id')||':'||(session_state->>'level_id')
+    OR added IS NULL OR added NOT BETWEEN 1 AND 100 OR previous NOT BETWEEN 0 AND 2
+    OR (command->>'completed_rounds')::int > COALESCE((session_state->>'total_rounds')::int,0)
+    OR metadata->'value' IS DISTINCT FROM jsonb_set(prior_value,'{progress,assigned_stage_three}',
+       to_jsonb(least(3,previous+added)),true)
+   THEN RAISE EXCEPTION 'INVALID_SWEEP_DAILY_PROGRESS'; END IF;
+  END;
+ END IF;
  IF origin='mail_claim' AND metadata->>'collection'='player_mail' AND metadata->>'key'=command->>'mail_id' THEN
   IF NOT exists_before OR prior_value->>'claimed_at_ms' IS NOT NULL OR prior_value->>'deleted_at_ms' IS NOT NULL
    THEN RAISE EXCEPTION 'PROFILE_VERSION_CONFLICT'; END IF;
@@ -6295,12 +6332,14 @@ CREATE FUNCTION public.account_identity_erasure_pending(uid uuid) RETURNS boolea
 
 CREATE FUNCTION public.account_link_finance_snapshot(p_a uuid, p_b uuid) RETURNS jsonb
     LANGUAGE sql STABLE
-    AS $$ SELECT jsonb_build_object(
-        'entitlements',(SELECT COALESCE(jsonb_agg(to_jsonb(e) ORDER BY user_id),'[]'::JSONB) FROM player_monetization_entitlements e WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
-        'purchases',(SELECT COALESCE(jsonb_agg(to_jsonb(p) ORDER BY id),'[]'::JSONB) FROM monetization_purchases p WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
-        'orders',(SELECT COALESCE(jsonb_agg(to_jsonb(o) ORDER BY id),'[]'::JSONB) FROM monetization_purchase_orders o WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
-        'vip',(SELECT COALESCE(jsonb_agg(to_jsonb(c) ORDER BY purchase_id),'[]'::JSONB) FROM player_vip_credits c WHERE user_id IN(p_a::TEXT,p_b::TEXT))
-    ) $$;
+    AS $$
+  SELECT jsonb_build_object(
+    'entitlements',(SELECT COALESCE(jsonb_agg(to_jsonb(e) ORDER BY user_id,target_server_id,target_generation),'[]'::JSONB) FROM player_monetization_entitlements e WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
+    'purchases',(SELECT COALESCE(jsonb_agg(to_jsonb(p) ORDER BY id),'[]'::JSONB) FROM monetization_purchases p WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
+    'orders',(SELECT COALESCE(jsonb_agg(to_jsonb(o) ORDER BY id),'[]'::JSONB) FROM monetization_purchase_orders o WHERE user_id IN(p_a::TEXT,p_b::TEXT)),
+    'vip',(SELECT COALESCE(jsonb_agg(to_jsonb(c) ORDER BY purchase_id),'[]'::JSONB) FROM player_vip_credits c WHERE user_id IN(p_a::TEXT,p_b::TEXT))
+  )
+$$;
 
 CREATE FUNCTION public.bump_static_catalog_version() RETURNS trigger
     LANGUAGE plpgsql SECURITY DEFINER
@@ -6707,18 +6746,21 @@ CREATE FUNCTION public.commit_google_account_link(p_ticket uuid, p_actor uuid, p
         END LOOP;
         profile_value:=jsonb_set(profile_value,'{owned_iap_products}',(SELECT COALESCE(jsonb_agg(DISTINCT product),'[]'::JSONB) FROM (
             SELECT jsonb_array_elements_text(COALESCE(profile_value->'owned_iap_products','[]'::JSONB)) AS product
-            UNION SELECT o.product_id FROM monetization_purchase_orders o WHERE o.user_id=l.id::TEXT AND o.status='fulfilled' AND o.fulfillment_type='non_consumable'
+            UNION SELECT o.product_id FROM monetization_purchase_orders o LEFT JOIN game_store_products g ON g.product_id=o.product_id WHERE o.user_id=l.id::TEXT AND o.status='fulfilled' AND (g.unique_purchase=TRUE OR o.fulfillment_type='non_consumable')
                 AND EXISTS(SELECT 1 FROM monetization_purchases p WHERE COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)=o.id AND p.status IN('verified','consumed'))
         ) products));
         UPDATE storage SET value=profile_value,version=md5(random()::TEXT||clock_timestamp()::TEXT),update_time=NOW()
             WHERE user_id=w.id AND collection='player_profiles' AND key='main' AND value IS DISTINCT FROM profile_value;
-        SELECT GREATEST(0,EXTRACT(EPOCH FROM no_ads_expires_at-NOW())) INTO remaining_seconds FROM player_monetization_entitlements WHERE user_id=l.id::TEXT FOR UPDATE;
-        IF COALESCE(remaining_seconds,0)>0 THEN
-            INSERT INTO player_monetization_entitlements(user_id,no_ads_expires_at,source,updated_at)
-                VALUES(w.id::TEXT,NOW()+make_interval(secs=>remaining_seconds),'account_link',NOW())
-                ON CONFLICT(user_id) DO UPDATE SET no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+make_interval(secs=>remaining_seconds),source='account_link',updated_at=NOW();
-            UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
-        END IF;
+        INSERT INTO player_monetization_entitlements(user_id,target_server_id,target_generation,no_ads_expires_at,source,last_product_id,updated_at)
+            SELECT w.id::TEXT,e.target_server_id,e.target_generation,
+                NOW()+(GREATEST(0,EXTRACT(EPOCH FROM e.no_ads_expires_at-NOW()))*INTERVAL '1 second'),
+                'account_link',e.last_product_id,NOW()
+            FROM player_monetization_entitlements e
+            WHERE e.user_id=l.id::TEXT AND e.no_ads_expires_at>NOW()
+            ON CONFLICT(user_id,target_server_id,target_generation) DO UPDATE SET
+                no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+(GREATEST(0,EXTRACT(EPOCH FROM EXCLUDED.no_ads_expires_at-NOW()))*INTERVAL '1 second'),
+                source='account_link',updated_at=NOW();
+        UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
         UPDATE monetization_purchase_orders SET status='expired',updated_at=NOW() WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status='pending' AND expires_at<=NOW();
         UPDATE monetization_purchase_orders SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
         UPDATE monetization_purchases SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
@@ -6814,12 +6856,16 @@ CREATE FUNCTION public.commit_multi_google_account_link(ticket uuid, actor uuid,
         SELECT w.id,c.server_id,c.generation,c.status,c.created_at,c.last_entered_at FROM player_characters c WHERE c.account_id=l.id
           AND NOT EXISTS(SELECT 1 FROM player_characters other WHERE other.account_id=w.id AND other.server_id=c.server_id);
       UPDATE player_characters SET status='retired' WHERE account_id=l.id;
-      SELECT GREATEST(0,EXTRACT(EPOCH FROM no_ads_expires_at-NOW())) INTO seconds_left FROM player_monetization_entitlements WHERE user_id=l.id::TEXT FOR UPDATE;
-      IF COALESCE(seconds_left,0)>0 THEN
-        INSERT INTO player_monetization_entitlements(user_id,no_ads_expires_at,source) VALUES(w.id::TEXT,NOW()+make_interval(secs=>seconds_left),'account_link')
-          ON CONFLICT(user_id) DO UPDATE SET no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+make_interval(secs=>seconds_left),source='account_link',updated_at=NOW();
-        UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
-      END IF;
+      INSERT INTO player_monetization_entitlements(user_id,target_server_id,target_generation,no_ads_expires_at,source,last_product_id,updated_at)
+        SELECT w.id::TEXT,e.target_server_id,e.target_generation,
+          NOW()+(GREATEST(0,EXTRACT(EPOCH FROM e.no_ads_expires_at-NOW()))*INTERVAL '1 second'),
+          'account_link',e.last_product_id,NOW()
+        FROM player_monetization_entitlements e
+        WHERE e.user_id=l.id::TEXT AND e.no_ads_expires_at>NOW()
+        ON CONFLICT(user_id,target_server_id,target_generation) DO UPDATE SET
+          no_ads_expires_at=GREATEST(NOW(),COALESCE(player_monetization_entitlements.no_ads_expires_at,NOW()))+(GREATEST(0,EXTRACT(EPOCH FROM EXCLUDED.no_ads_expires_at-NOW()))*INTERVAL '1 second'),
+          source='account_link',updated_at=NOW();
+      UPDATE player_monetization_entitlements SET no_ads_expires_at=NOW(),updated_at=NOW() WHERE user_id=l.id::TEXT;
       UPDATE monetization_purchase_orders SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
       UPDATE monetization_purchases SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
       UPDATE player_vip_credits SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
@@ -9262,26 +9308,28 @@ $$;
 CREATE FUNCTION public.void_store_purchase(token text) RETURNS jsonb
     LANGUAGE plpgsql
     AS $$
-      DECLARE changed JSONB;
-      BEGIN
-        INSERT INTO store_purchase_voids(token_hash) VALUES(token) ON CONFLICT DO NOTHING;
-        WITH revoked AS (
-          UPDATE monetization_purchases SET status='voided',updated_at=NOW() WHERE purchase_token_hash=token AND status<>'voided' RETURNING *
-        ), expired_mail AS (
-          UPDATE storage SET value=jsonb_set(jsonb_set(value,'{expires_at_ms}',to_jsonb((EXTRACT(EPOCH FROM clock_timestamp())*1000)::BIGINT)),
-            '{purge_at_ms}',to_jsonb((EXTRACT(EPOCH FROM clock_timestamp()+INTERVAL '7 days')*1000)::BIGINT)),
-            version=md5(version||clock_timestamp()::TEXT),update_time=NOW()
-          WHERE collection='player_mail' AND value->>'source_id'='purchase:'||token AND value->>'claimed_at_ms' IS NULL
-        ), entitlements AS (
-          UPDATE player_monetization_entitlements e SET no_ads_expires_at=GREATEST(NOW(),e.no_ads_expires_at-(r.granted_seconds*INTERVAL '1 second')),
-            source='google_play_voided',updated_at=NOW() FROM revoked r WHERE e.user_id=r.user_id
-        ), queued AS (
-          INSERT INTO server_financial_inbox(event_id,event_type,user_id,target_server_id,target_generation,payload,reason)
-          SELECT 'void:'||token,'store_void',user_id,target_server_id,target_generation,jsonb_build_object('purchase_id',id),'REVIEW_CONSUMABLE_REVOCATION'
-            FROM revoked WHERE target_server_id<>'' ON CONFLICT DO NOTHING
-        ) SELECT to_jsonb(r) INTO changed FROM revoked r LIMIT 1;
-        RETURN changed;
-      END $$;
+DECLARE changed JSONB;
+BEGIN
+  INSERT INTO store_purchase_voids(token_hash) VALUES(token) ON CONFLICT DO NOTHING;
+  WITH revoked AS (
+    UPDATE monetization_purchases SET status='voided',updated_at=NOW() WHERE purchase_token_hash=token AND status<>'voided' RETURNING *
+  ), expired_mail AS (
+    UPDATE storage SET value=jsonb_set(jsonb_set(value,'{expires_at_ms}',to_jsonb((EXTRACT(EPOCH FROM clock_timestamp())*1000)::BIGINT)),
+      '{purge_at_ms}',to_jsonb((EXTRACT(EPOCH FROM clock_timestamp()+INTERVAL '7 days')*1000)::BIGINT)),
+      version=md5(version||clock_timestamp()::TEXT),update_time=NOW()
+    WHERE collection='player_mail' AND value->>'source_id'='purchase:'||token AND value->>'claimed_at_ms' IS NULL
+      AND (value->>'expires_at_ms' IS NULL OR (value->>'expires_at_ms')::bigint > (EXTRACT(EPOCH FROM clock_timestamp())*1000)::bigint)
+  ), entitlements AS (
+    UPDATE player_monetization_entitlements e SET no_ads_expires_at=GREATEST(NOW(),e.no_ads_expires_at-(r.granted_seconds*INTERVAL '1 second')),
+      source='google_play_voided',updated_at=NOW() FROM revoked r
+      WHERE e.user_id=r.user_id AND e.target_server_id=r.target_server_id AND e.target_generation=r.target_generation
+  ), queued AS (
+    INSERT INTO server_financial_inbox(event_id,event_type,user_id,target_server_id,target_generation,payload,reason)
+    SELECT 'void:'||token,'store_void',user_id,target_server_id,target_generation,jsonb_build_object('purchase_id',id),'REVIEW_CONSUMABLE_REVOCATION'
+      FROM revoked WHERE target_server_id<>'' ON CONFLICT DO NOTHING
+  ) SELECT to_jsonb(r) INTO changed FROM revoked r LIMIT 1;
+  RETURN changed;
+END $$;
 
 CREATE FUNCTION public.weekly_leaderboard_record(uid uuid, points jsonb, player_name text, cfg jsonb, release_version bigint) RETURNS bigint
     LANGUAGE plpgsql
@@ -11542,6 +11590,19 @@ CREATE TABLE public.leaderboard_reward_lists (
     CONSTRAINT leaderboard_reward_lists_revision_check CHECK ((revision >= 1))
 );
 
+CREATE TABLE public.lore_entries (
+    id text NOT NULL,
+    type text NOT NULL,
+    format jsonb DEFAULT '{}'::jsonb NOT NULL,
+    weight integer DEFAULT 1 NOT NULL,
+    enabled boolean DEFAULT true NOT NULL,
+    sort_order integer DEFAULT 0 NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT lore_entries_id_check CHECK ((id ~ '^lore_[a-z0-9_]{1,60}$'::text)),
+    CONSTRAINT lore_entries_type_check CHECK ((type = ANY (ARRAY['general'::text, 'login'::text, 'campaign'::text, 'arc_1'::text, 'arc_2'::text, 'arc_3'::text, 'arc_4'::text, 'arc_5'::text, 'arc_6'::text, 'arc_7'::text, 'arc_8'::text, 'arc_9'::text, 'arc_10'::text, 'tribulation'::text, 'tower'::text, 'ruins'::text, 'thien_dao'::text]))),
+    CONSTRAINT lore_entries_weight_check CHECK (((weight >= 1) AND (weight <= 100)))
+);
+
 CREATE TABLE public.mail_campaigns (
     id text NOT NULL,
     server_id text NOT NULL,
@@ -11852,7 +11913,9 @@ CREATE TABLE public.player_monetization_entitlements (
     no_ads_expires_at timestamp with time zone,
     source text DEFAULT ''::text NOT NULL,
     last_product_id text DEFAULT ''::text NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    target_server_id text DEFAULT ''::text NOT NULL,
+    target_generation integer DEFAULT 0 NOT NULL
 );
 
 CREATE TABLE public.player_server_preferences (
@@ -12784,6 +12847,9 @@ ALTER TABLE ONLY public.leaderboard_reward_audit
 ALTER TABLE ONLY public.leaderboard_reward_lists
     ADD CONSTRAINT leaderboard_reward_lists_pkey PRIMARY KEY (id);
 
+ALTER TABLE ONLY public.lore_entries
+    ADD CONSTRAINT lore_entries_pkey PRIMARY KEY (id);
+
 ALTER TABLE ONLY public.mail_campaigns
     ADD CONSTRAINT mail_campaigns_pkey PRIMARY KEY (id);
 
@@ -12863,7 +12929,7 @@ ALTER TABLE ONLY public.player_meridian_nodes
     ADD CONSTRAINT player_meridian_nodes_pkey PRIMARY KEY (user_id, node_id);
 
 ALTER TABLE ONLY public.player_monetization_entitlements
-    ADD CONSTRAINT player_monetization_entitlements_pkey PRIMARY KEY (user_id);
+    ADD CONSTRAINT player_monetization_entitlements_pkey PRIMARY KEY (user_id, target_server_id, target_generation);
 
 ALTER TABLE ONLY public.player_server_preferences
     ADD CONSTRAINT player_server_preferences_pkey PRIMARY KEY (account_id);
@@ -13072,6 +13138,8 @@ CREATE INDEX game_event_quests_event_sort_idx ON public.game_event_quests USING 
 CREATE INDEX identity_challenge_email_idx ON public.account_identity_challenges USING btree (email, purpose, created_at);
 
 CREATE UNIQUE INDEX identity_deletion_active_owner ON public.account_identity_deletions USING btree (user_id) WHERE (status <> 'cancelled'::text);
+
+CREATE INDEX idx_lore_entries_type_enabled ON public.lore_entries USING btree (type, enabled);
 
 CREATE INDEX leaderboard_reward_audit_lookup_idx ON public.leaderboard_reward_audit USING btree (server_id, board_id, created_at DESC);
 

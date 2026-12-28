@@ -1,8 +1,8 @@
 # C121 Online-only gameplay configuration
 
-Version: 1.6.1
+Version: 1.6.2
 Status: ACTIVE
-Updated: 2026-12-20
+Updated: 2026-12-28
 
 ## Changelog
 
@@ -116,3 +116,8 @@ it, ordinary concurrent RPCs do not indefinitely starve the check. No realtime p
 revocation of already committed server transactions is claimed. No offline fallback.
 
 Changelog 1.4.0 (2026-11-25): Central player RPC version gate, platform URL, persistent client blocker and race-safe loading.
+
+
+### Changelog 1.6.2
+
+Move the presentation-only lore seed to localization/lore_seed.json. Only atlas_registry.json belongs in the client data directory.

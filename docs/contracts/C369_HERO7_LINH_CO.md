@@ -24,11 +24,13 @@ Bổ sung nhân vật mới **`hero_7` — Linh Cơ** (giữ trống `hero_6` ch
 - **S3 (`hero_7_skill_3` — Cơ Tâm Đồng Bộ, `linh_co_summon_puppets`, `earth`):**
   - Triệu hồi Khôi Lỗi (`HeroSummonActor`, `summon_kind = "puppet"`, `summon_source = "skill_3"`): **Max HP = 10% Max HP Hero**, **có thể bị Enemy chọn làm mục tiêu**, hết máu tan biến.
   - Số lượng: Lv1/Lv2 **2 bộ**, Lv3/Lv4 **3 bộ**, Lv5 **4 bộ**. Tồn tại **10.0s**.
-  - Tái kích hoạt S3: Khôi Lỗi thuộc `summon_source == "skill_3"` trước đó bị tan biến (**KHÔNG** xóa Khôi Lỗi có `summon_source == "domain"`).
+  - Khôi lỗi kế thừa 10% DEF của Linh Cơ. Sát thương châm theo cấp là 49,6% / 60,8% / 57,6% / 67,2% / 70,4%.
+  - Tái kích hoạt S3 hồi 40% HP tối đa cho quân còn sống, bổ sung quân thiếu và bắn châm đồng bộ. Quân Lĩnh Vực tồn tại độc lập.
 - **S4 (`hero_7_skill_4` — Thiên Cơ Thần Tướng, `linh_co_summon_general`, `earth`):**
   - Quăng Thiên Cơ Thần Tướng vào mục tiêu, tại vị trí va chạm gây sát thương hệ Thổ + **đẩy lùi khoảng lớn** (`knockback`) + **Nứt đất (Share VFX C312 `boundary_rift_crack`) + Shockwave (Share VFX C312 `shockwave`)** + nổ `hero_7_s4_burst`.
   - Triệu hồi Thần Tướng ngay tại vị trí nổ (`HeroSummonActor`, `summon_kind = "general"`, `summon_source = "skill_4"`): **Max HP = 25% Max HP Hero**, targetable, tồn tại **15.0s**.
-  - Tái kích hoạt S4: Thần Tướng thuộc `summon_source == "skill_4"` trước đó bị thu hồi (**KHÔNG** thu hồi Thần Tướng có `summon_source == "domain"`).
+  - Thần Tướng kế thừa 15% DEF của Linh Cơ. Cơ Quyền, Địa Chấn và Lục Quyền dùng hệ số theo cấp 69,7% / 79,9% / 90,1% / 100,3% / 110,5%. Mỗi châm gây 44,2% / 51% / 57,8% / 64,6% / 71,4%.
+  - Tái kích hoạt S4 đưa Thần Tướng còn sống đến vị trí mới và hồi 50% HP tối đa. Thần Tướng Lĩnh Vực tồn tại độc lập.
 
 ## 3. Hero Domain (`domain_hero_7`, C318)
 - `hero_id: "hero_7"`, `domain_id: "domain_hero_7"`, `element: "earth"`, `pulse_interval_sec: 2.0` (hỗ trợ override per-kit trong `hero_domain_rpc.ts` và `DomainCombatController.gd`).

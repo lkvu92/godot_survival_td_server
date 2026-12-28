@@ -322,3 +322,45 @@ C195 v1.1.0: Skill1 tăng30% lên416px/s; phi kiếm thường tầng1 Skill3 gi
 - Asset mới tại `client/assets/hero/hero_3/`: `hero_3_skill_4_impaler.png`, `hero_3_skill_4_recall.png`, `hero_3_skill_4_icon_v2.png`.
 
 </details>
+
+## Thẻ chọn kỹ năng theo dữ liệu khởi tạo · 28/12/2026
+
+### S1 · Kiếm Phiến · Sword Fan · 剑扇
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Phóng 1 đạo kiếm khí theo hình quạt. Mỗi đạo gây 77,3058% sát thương và đẩy lùi địch. Hồi chiêu 2,4 giây. |
+| 2 | Phóng 2 đạo kiếm khí theo hình quạt. Mỗi đạo gây 82,5528% sát thương và đẩy lùi địch. Hồi chiêu 2,25 giây. |
+| 3 | Phóng 3 đạo kiếm khí theo hình quạt. Mỗi đạo gây 88,8492% sát thương và đẩy lùi địch. Hồi chiêu 2,05 giây. |
+| 4 | Phóng 4 đạo kiếm khí theo hình quạt. Mỗi đạo gây 96,195% sát thương và đẩy lùi địch. Hồi chiêu 1,85 giây. |
+| 5 | Phóng 5 đạo kiếm khí theo hình quạt. Mỗi đạo gây 104,5902% sát thương và đẩy lùi địch. Hồi chiêu 1,6 giây. |
+
+### S2 · Kiếm Ấn Giáng Lâm · Descending Sword Seal · 剑印降临
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Kiếm ấn gây 100,0428% sát thương, sau đó phát nổ gây thêm 54,5688%. Phát 3 đợt sóng, mỗi đợt gây 18,1896%. Hồi chiêu 8 giây. |
+| 2 | Kiếm ấn gây 107,3886% sát thương, sau đó phát nổ gây thêm 57,717%. Phát 3 đợt sóng, mỗi đợt gây 19,239%. Hồi chiêu 7,5 giây. |
+| 3 | Kiếm ấn gây 115,7838% sát thương, sau đó phát nổ gây thêm 61,9146%. Phát 3 đợt sóng, mỗi đợt gây 20,6382%. Hồi chiêu 7 giây. |
+| 4 | Kiếm ấn gây 126,2778% sát thương, sau đó phát nổ gây thêm 67,1616%. Phát 3 đợt sóng, mỗi đợt gây 22,3872%. Hồi chiêu 6,5 giây. |
+| 5 | Kiếm ấn gây 139,92% sát thương, sau đó phát nổ gây thêm 73,458%. Phát 3 đợt sóng, mỗi đợt gây 24,486%. Hồi chiêu 6 giây. |
+
+### S3 · Vạn Kiếm Liên Hoàn · Myriad Swords Barrage · 万剑连环
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Phóng 6 phi kiếm xuyên địch, mỗi kiếm gây 8,745% sát thương. Trọng kiếm kết thúc gây 69,96%. Hồi chiêu 12 giây. |
+| 2 | Phóng 8 phi kiếm xuyên địch, mỗi kiếm gây 10,494% sát thương. Trọng kiếm kết thúc gây 90,948%. Hồi chiêu 11 giây. |
+| 3 | Phóng 10 phi kiếm xuyên địch, mỗi kiếm gây 12,243% sát thương. Trọng kiếm kết thúc gây 97,944%. Hồi chiêu 10 giây. |
+| 4 | Phóng 12 phi kiếm xuyên địch, mỗi kiếm gây 13,992% sát thương. Trọng kiếm kết thúc gây 104,94%. Hồi chiêu 9 giây. |
+| 5 | Phóng 14 phi kiếm xuyên địch, mỗi kiếm gây 17,49% sát thương. Trọng kiếm kết thúc gây 111,936%. Hồi chiêu 8 giây. |
+
+### S4 · Vạn Kiếm Quy Tông · Myriad Swords Return · 万剑归宗
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Tăng 8% né tránh và giảm 15% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 6 kiếm, mỗi kiếm gây 19,5888% sát thương. Hồi chiêu 9 giây. |
+| 2 | Tăng 12% né tránh và giảm 20% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 8 kiếm, mỗi kiếm gây 22,3872% sát thương. Hồi chiêu 8,5 giây. |
+| 3 | Tăng 16% né tránh và giảm 25% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 9 kiếm, mỗi kiếm gây 25,1856% sát thương. Hồi chiêu 8 giây. |
+| 4 | Tăng 20% né tránh và giảm 30% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 10 kiếm, mỗi kiếm gây 29,3832% sát thương. Hồi chiêu 7,5 giây. |
+| 5 | Tăng 24% né tránh và giảm 35% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 12 kiếm, mỗi kiếm gây 33,5808% sát thương. Hồi chiêu 7 giây. |

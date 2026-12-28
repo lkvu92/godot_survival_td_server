@@ -709,9 +709,29 @@ function validCampaignWavePressure(value:any):boolean {
     return value.opening_count_multiplier>0;
 }
 
+function validLinhCoGeneral(value: unknown): boolean {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const limits: Record<string, number[]> = {
+        leash:[100,1500], charge_hits:[1,20,1], needle_count:[1,12,1], needle_delay:[0,1],
+        quake_start:[0,30], quake_range:[1,1500], quake_radius:[1,1000], quake_stun:[0,5],
+        quake_cooldown:[1,60], quake_waves:[1,8,1], quake_interval:[0.05,2], quake_ratio:[0.01,5],
+        fists_start:[0,30], fists_count:[1,16,1], fists_radius:[1,1000], fists_interval:[0.05,2],
+        fists_flight:[0.05,3], fists_cooldown:[1,60], fists_ratio:[0.01,5],
+    };
+    return Object.keys(value).every(key => {
+        if (!Object.prototype.hasOwnProperty.call(limits,key)) return false;
+        const n = (value as Record<string,unknown>)[key];
+        const bounds = limits[key];
+        return typeof n === "number" && n >= bounds[0] && n <= bounds[1]
+            && (!bounds[2] || Number.isInteger(n)) && Math.round(n*10000)/10000 === n;
+    });
+}
+
 function validateReleaseSnapshot(nk:nkruntime.Nakama,snapshot:any):string|null {
     if(!snapshot || !snapshot.system || typeof snapshot.system!=='object')
         return JSON.stringify({status:'error',code:422,message:'Missing system config'});
+    if (snapshot.game_play && snapshot.game_play.linh_co_general !== undefined && !validLinhCoGeneral(snapshot.game_play.linh_co_general))
+        return JSON.stringify({status:"error",code:422,message:"Invalid game_play.linh_co_general"});
     if(snapshot.system.payment_financials!==undefined){try{financialPolicy(snapshot.system.payment_financials);}catch(_e){return JSON.stringify({status:'error',code:422,message:'Invalid system.payment_financials'});}}
     if(snapshot.system.account_history!==undefined) {
         try{accountHistoryPolicy(snapshot.system.account_history);}catch(_e){return JSON.stringify({status:'error',code:422,message:'Invalid system.account_history'});}
@@ -839,6 +859,9 @@ function rpcAdminConfigUpdate(ctx: nkruntime.Context, _l: nkruntime.Logger, nk: 
         if (!item.module || !item.key || item.value === undefined) {
             return JSON.stringify({ success: false, status: 'error', code: 400, message: 'Module, key and value are required' });
         }
+        if (item.module === "game_play" && item.key === "linh_co_general"
+            && ((item.value_type && item.value_type !== "json") || !validLinhCoGeneral(item.value)))
+            return JSON.stringify({success:false,status:"error",code:422,message:"Invalid game_play.linh_co_general"});
         if (String(item.module) === 'system' && String(item.key) === 'bonus_pct') {
             const bp = Number(item.value);
             if (!Number.isSafeInteger(bp) || bp < 0 || bp > 500) {
@@ -920,6 +943,8 @@ function rpcAdminConfigRollback(ctx: nkruntime.Context, _l: nkruntime.Logger, nk
     if (!snapshot || !snapshot.system) {
         return JSON.stringify({ success: false, status: 'error', code: 500, message: 'Target release snapshot corrupted' });
     }
+    if (!snapshot.game_play || snapshot.game_play.linh_co_general === undefined)
+        nk.sqlExec("UPDATE remote_config_settings SET value = '{}' WHERE module = 'game_play' AND key = 'linh_co_general'", []);
     for (const mod of ['system', 'game_play']) {
         const section = snapshot[mod] || {};
         for (const [k, v] of Object.entries(section)) {

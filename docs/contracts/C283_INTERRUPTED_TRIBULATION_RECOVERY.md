@@ -1,6 +1,9 @@
 # C283 Interrupted tribulation item recovery
 
-Version: 1.1.0. Status: ACTIVE. Date: 2026-11-25.
+Version: 1.2.0. Status: ACTIVE. Date: 2026-12-27.
+
+## Changelog 1.2.0
+forfeit_combat_items acknowledges an already closed pouch without writes even when the journal references a superseded run. Open pouches retain the run identity guard. Settlement remains strict. No schema or offline changes.
 
 ## Problem and authority
 Fresh-login recovery authoritatively marks interrupted tribulation failed, but its durable item journal can attempt settlement after in_tribulation becomes false. Ledger settlement requires a live run and returns RUN_MISMATCH; recovery must release that terminal pouch through the existing forfeit RPC instead of retrying indefinitely. Preserve server attempt/EXP penalties, no rewards or invented refunds.

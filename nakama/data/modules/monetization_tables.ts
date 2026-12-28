@@ -144,7 +144,7 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
     `, []);
 
     nk.sqlExec("ALTER TABLE monetization_daily_reward_claims ADD COLUMN IF NOT EXISTS claim_slot INT NOT NULL DEFAULT 1", []);
-    nk.sqlExec("ALTER TABLE monetization_daily_reward_claims ALTER COLUMN reward_date SET DEFAULT (NOW() AT TIME ZONE 'UTC')::DATE", []);
+    nk.sqlExec("ALTER TABLE monetization_daily_reward_claims ALTER COLUMN reward_date SET DEFAULT (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE", []);
     nk.sqlExec(`DO $$ BEGIN
         IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='monetization_daily_reward_claims'::regclass AND contype='p' AND pg_get_constraintdef(oid) NOT LIKE '%claim_slot%') THEN
             ALTER TABLE monetization_daily_reward_claims DROP CONSTRAINT monetization_daily_reward_claims_pkey;
@@ -154,11 +154,11 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
     // Preserve today's spent stamina quota when upgrading the old runtime.
     nk.sqlExec(`INSERT INTO monetization_daily_reward_claims (user_id,placement_id,reward_date,claim_slot,ad_session_id)
         SELECT user_id,'stamina_dialog_ad',reward_date,slot,ad_session_id FROM (
-            SELECT user_id,(granted_at AT TIME ZONE 'UTC')::DATE AS reward_date,ad_session_id,
-                ROW_NUMBER() OVER (PARTITION BY user_id,(granted_at AT TIME ZONE 'UTC')::DATE ORDER BY granted_at,ad_session_id) AS slot
+            SELECT user_id,(granted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE AS reward_date,ad_session_id,
+                ROW_NUMBER() OVER (PARTITION BY user_id,(granted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE ORDER BY granted_at,ad_session_id) AS slot
             FROM monetization_ad_rewards WHERE placement_id IN ('stamina_dialog_ad','main_menu_stamina')
                 AND status='granted' AND granted_at IS NOT NULL
-                AND (granted_at AT TIME ZONE 'UTC')::DATE=(NOW() AT TIME ZONE 'UTC')::DATE
+                AND (granted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE
         ) history WHERE slot<=3 ON CONFLICT DO NOTHING`, []);
     nk.sqlExec(`CREATE TABLE IF NOT EXISTS monetization_daily_fragment_rewards (
         user_id TEXT NOT NULL,

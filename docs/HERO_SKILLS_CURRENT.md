@@ -1,10 +1,25 @@
-# Kỹ năng Hero — C366 v0.2.1
+# Kỹ năng của 10 hero
 
-22/12/2026 · [Seed của 20 kỹ năng](../data/skills.json) · [Chỉ số Hero](HERO_STATS_CURRENT.md) · [Công thức](contracts/C366_PROFESSION_SKILL_SCALING.md)
+28/12/2026 · 40 kỹ năng · [Chỉ số](HERO_STATS_CURRENT.md) · [C198](contracts/C198_HERO_SKILL_DOCS_CURRENT.md)
 
-Đánh thường dùng 75% Công (atk_only), 100 SPD tương ứng 1 đòn/giây. Migration 380 cập nhật mô tả, giữ nguyên chỉ số DB.
+Cột mở chiêu ghi cấp hero theo catalog. Cấp kỹ năng trong trận đi từ 1 đến 5. Mốc mở không quyết định thứ tự xuất hiện của thẻ. Trọng số nghề dùng cho công thức C366 sau chuẩn hóa từng chỉ số. Hệ số mỗi lần trúng chưa bao gồm chí mạng, giảm trừ hay số mục tiêu.
 
-Kỹ năng theo nghề dùng hệ số tính theo sức mạnh kỹ năng. Mỗi stat được chia cho tham chiếu riêng cùng cấp trước khi nhân trọng số nghề. Ở chỉ số tự nhiên, bốn tỷ số bằng 1 và sức mạnh kỹ năng bằng budget_atk. Mỗi dòng dưới đây mô tả một nguồn, chưa cộng hiệu ứng phụ, số lần trúng, crit hoặc giảm trừ. Riêng H1 S4 là phần trăm tăng sát thương S1. Các hệ số trong DB đã được hiệu chỉnh, không nhân lại c366_calibrated_mult.
+Thẻ học và nâng cấp của cả 10 nhân vật có tiếng Việt, tiếng Anh và tiếng Trung giản thể. Bảng từng cấp trên các trang dưới đây dùng số liệu từ `server/data/skills.json`. Trong trận, thẻ lấy thông số của cấp sắp chọn từ cấu hình đang áp dụng.
+
+Đối chiếu ngày 28/12/2026 với bản local `rel_126_145_bd8d2936` cho thấy Thiên Ti Võng làm chậm 30% trong 2,7 giây, còn dữ liệu khởi tạo ghi 40% trong 3 giây. Các trang nhân vật ghi riêng những cấp có nội dung thẻ khác nhau.
+
+| Hero | Nghề | Trọng số | Mở S1/S2/S3/S4 |
+| --- | --- | --- | --- |
+| [Băng Tuyết Thánh Nữ](heroes/HERO_1.md) | Trường Sinh | 70% HP, 30% ATK | 1/10/20/30 |
+| [Liệt Diễm Tiễn Tôn](heroes/HERO_2.md) | Kiếm Tu | 80% ATK, 20% SPD | 1/10/20/30 |
+| [Vô Cực Kiếm Tôn](heroes/HERO_3.md) | Cường Thủ | 10% HP, 20% ATK, 70% DEF | 1/10/20/30 |
+| [U Ảnh Độc Tôn](heroes/HERO_4.md) | Hồn Sư | 30% ATK, 70% SPD | 1/10/20/30 |
+| [Vạn Tượng Quán Âm](heroes/HERO_5.md) | Pháp Thể Song Tu | 33.3333% HP, 33.3334% ATK, 33.3333% DEF | 1/10/20/30 |
+| [Cơ Kim Tuyền](heroes/HERO_6.md) | Trận Pháp Sư | 25% HP, 50% ATK, 25% DEF | 1/10/20/30 |
+| [Linh Cơ](heroes/HERO_7.md) | Khôi Lỗi Sư | 30% HP, 20% ATK, 50% DEF | 1/10/20/30 |
+| [Bạch Linh Nữ](heroes/HERO_8.md) | Ngự Thú Sư | 40% HP, 40% ATK, 20% DEF | 1/1/1/1 |
+| [Xích Vũ](heroes/HERO_9.md) | Cường Công | 20% HP, 70% ATK, 10% DEF | 1/1/1/1 |
+| [Bạch Thanh](heroes/HERO_10.md) | Pháp Tu | 100% ATK | 1/1/1/1 |
 
 ## [Hero 1 — Băng Tuyết Thánh Nữ · Trường Sinh](heroes/HERO_1.md)
 

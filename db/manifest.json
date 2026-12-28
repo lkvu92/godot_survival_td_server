@@ -108,6 +108,7 @@
     "public.game_store_platform_products",
     "public.game_event_campaigns",
     "public.game_event_quests",
+    "public.lore_entries",
     "public.lang_keys",
     "public.lang_module_versions",
     "public.lang_published_bundles",

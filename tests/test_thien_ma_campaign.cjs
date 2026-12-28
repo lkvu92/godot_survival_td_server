@@ -21,7 +21,21 @@ for(const [id,s]of Object.entries(a.skills)){
 for(const stage of a.stages){
  check(stage.waves.length===20&&stage.stage_rules.enemy_framework_version===2,'stage framework');
  const arc=stage.arc_id==='arc_thien_ma_xam_lan'?9:10,expected=(arc===9?70:80)+stage.order;
- check(stage.level===expected&&stage.display_name.startsWith(expected+'. '),'stage levels/numbers');
+ check(stage.level===expected&&stage.campaign_stage_number===expected&&stage.display_name.trim().length>0,'stage levels/numbers');
+ const weights=stage.order<=3?[35,25,25,15]:stage.order<=6?[30,25,25,20]:stage.order<=9?[25,25,30,20]:[20,25,30,25];
+ const counts=[0,0,0,0];
+ for(const wave of stage.waves){
+  const creeps=wave.entries.filter(e=>!e.boss);
+  check(new Set(creeps.map(e=>e.species_id)).size===4,'all four species '+stage.id);
+  for(const e of creeps){
+   const i=['wk','as','mg','gt'].indexOf(e.skills[0].skill_id.split('_')[2]);
+   check(i>=0&&e.spawn_role===['fast','fast','ranger','tanker'][i],'formation role '+e.species_id);
+   counts[i]+=e.count;
+  }
+ }
+ const total=counts.reduce((sum,n)=>sum+n,0);
+ check(total===([5,10].includes(stage.order)?210:220),'creep budget');
+ check(counts.every((n,i)=>Math.abs(100*n-total*weights[i])<=50),'stage mix '+stage.id);
  for(const wave of stage.waves)for(const e of wave.entries){
   check(Object.hasOwn(a.species,e.species_id),'species equipped');
   for(const [rank,mode]of ['normal','epic','legend'].entries()){

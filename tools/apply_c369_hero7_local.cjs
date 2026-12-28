@@ -84,6 +84,8 @@ function buildVmRuntime() {
     uuidv4() {
       return crypto.randomUUID();
     },
+    // C277 checks this runtime method before loading the catalog for V4.
+    leaderboardRecordWrite() {},
   };
   return { sandbox, nk };
 }

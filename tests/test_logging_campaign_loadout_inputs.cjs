@@ -59,6 +59,7 @@ f=fixture();f.state.limit=true;assert.throws(()=>f.run(),/MATCH_LOADOUT_CATALOG_
 checks.push('sql_wire_limit_flag_rejects_null_catalog_before_decode');
 f=fixture();f.state.catalog.law_config[0].unlock_level=1;f.profile.value.than_luan={level:1,revision:2};
 const active=f.run();assert.equal(active.law_inputs.active.stats.persistent_damage_reduction,.003);
+assert.equal(active.law_inputs.active.stats.crit_rate,.025);assert.equal(active.law_inputs.active.stats.crit_damage,.125);
 assert.equal(active.law_inputs.state.revision,2);assert(!JSON.stringify(active.law_inputs).includes('gold_cost'));
 f.state.catalog.law_levels[0].persistent_damage_reduction=.5;f.profile.value.than_luan.revision=3;
 assert.equal(active.law_inputs.active.stats.persistent_damage_reduction,.003);assert.equal(active.law_inputs.state.revision,2);

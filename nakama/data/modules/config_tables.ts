@@ -416,6 +416,7 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
 }
 
 const BOOTSTRAP_SETTING_DESCRIPTIONS: { [fullKey: string]: string } = {
+    "game_play.linh_co_general": "Linh Cơ · S4. JSON ghi đè các thông số Thần Tướng cho mọi cấp. Ví dụ {\"quake_radius\":244,\"fists_count\":6}. Dùng {} để lấy mặc định từng cấp.",
     "game_play.boss_enrage_after_sec": "Thời gian (giây) từ lúc Boss xuất hiện đến khi kích hoạt trạng thái Cuồng Nộ (mặc định 240s cho mọi Boss)",
     "game_play.boss_enrage_hero_atk_per_sec": "[Legacy] Hệ số cũ; hiện dùng boss_enrage_atk_pct_per_sec (tăng % Base ATK Boss mỗi giây)",
     "game_play.boss_enrage_atk_pct_per_sec": "Hệ số tăng Base ATK Boss mỗi giây sau khi Cuồng Nộ (0.01 = +1%/giây)",
@@ -500,6 +501,7 @@ function seedBootstrapDefaults(nk: nkruntime.Nakama): void {
             }
         },
         game_play: {
+            linh_co_general: {},
             boss_enrage_after_sec: 240, boss_enrage_hero_atk_per_sec: 0.01,
             boss_enrage_atk_pct_per_sec: 0.01, boss_enrage_cc_resist_per_sec: 0.01,
             boss_time_limit_sec: 360,

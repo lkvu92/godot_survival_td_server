@@ -190,7 +190,7 @@ function c277BuildCatalog(nk: nkruntime.Nakama, stamp: string, rawBundle: Record
                 return [{ cfg_tbl: tlCfgRows.length ? 'game_than_luan_config' : null, lvl_tbl: tlLvlRows.length ? 'game_than_luan_levels' : null }];
             if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
                 return tlCfgRows;
-            if (q === 'SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction, crit_rate, crit_damage FROM game_than_luan_levels ORDER BY level ASC')
+            if (q === TL_LEVELS_SQL)
                 return tlLvlRows;
             if (q === 'SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC')
                 return srTplRows;
@@ -560,7 +560,7 @@ function c277WithStaticCatalog(nk: nkruntime.Nakama, logger?: nkruntime.Logger, 
             return [{ cfg_tbl: catalog.thanLuanCfgRows.length ? 'game_than_luan_config' : null, lvl_tbl: catalog.thanLuanLevelRows.length ? 'game_than_luan_levels' : null }];
         if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
             return catalog.thanLuanCfgRows;
-        if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC")
+        if (q === TL_LEVELS_SQL)
             return catalog.thanLuanLevelRows;
         if (q === "SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1"
             || q === "SELECT attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates FROM game_heroes WHERE id = $1"
@@ -3046,9 +3046,7 @@ function economyCampaignLoadoutInputs(nk:nkruntime.Nakama,userId:string,heroId:s
     ), law_config AS (
         SELECT unlock_level,max_level,charm_item_id,charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2
     ), law_levels AS (
-        SELECT level,aura_id,gold_cost::TEXT AS gold_cost,success_rate,materials,
-            persistent_damage_reduction,dot_damage_reduction,control_duration_reduction
-        FROM game_than_luan_levels ORDER BY level ASC LIMIT 101
+        ${TL_LEVELS_SQL} LIMIT 101
     ), config AS (
         SELECT jsonb_build_object('persistent_leveling',value->'persistent_leveling',
             'combat_speed',value->'combat_speed','element_combat',value->'element_combat','talisman_system',
@@ -3106,7 +3104,7 @@ function economyCampaignLoadoutInputs(nk:nkruntime.Nakama,userId:string,heroId:s
             return [{cfg_tbl:'game_than_luan_config',lvl_tbl:'game_than_luan_levels'}];
         if(query==="SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'"&&params.length===0)
             return catalog.law_config as Record<string,unknown>[];
-        if(query==='SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC'&&params.length===0)
+        if(query===TL_LEVELS_SQL&&params.length===0)
             return catalog.law_levels as Record<string,unknown>[];
         if(query==='SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC'
             &&params.length===0)return catalog.templates as Record<string,unknown>[];
@@ -4020,18 +4018,14 @@ function progressionReconcileLevelUnlocks(nk: nkruntime.Nakama, profile: any): v
 // C178 v2: permanent character progression backed by relational tables (with legacy game_config fallback for isolated tests).
 const TL_VALID_AURAS = ['tl_1', 'tl_2', 'tl_3', 'tl_4', 'tl_5'];
 
+const TL_LEVELS_SQL = "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction, crit_rate, crit_damage FROM game_than_luan_levels ORDER BY level ASC";
+
 function tlReadRelationalConfig(nk: nkruntime.Nakama): any | null {
     const existsRows = nk.sqlQuery("SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl", []);
     if (!existsRows.length || !existsRows[0].cfg_tbl || !existsRows[0].lvl_tbl) return null;
     const cfgRows = nk.sqlQuery("SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'", []);
     if (!cfgRows.length) return null;
-    const lvlRows = nk.sqlQuery(
-        `SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials,
-            persistent_damage_reduction, dot_damage_reduction, control_duration_reduction,
-            crit_rate, crit_damage
-         FROM game_than_luan_levels ORDER BY level ASC`,
-        []
-    );
+    const lvlRows = nk.sqlQuery(TL_LEVELS_SQL, []);
     if (!lvlRows.length) return null;
     const c = cfgRows[0];
     return {

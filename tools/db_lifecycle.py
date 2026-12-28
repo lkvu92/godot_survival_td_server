@@ -525,7 +525,9 @@ WITH lines AS (
   WHERE p.proacl IS NOT NULL
     AND n.nspname IN ('public','log_economy','log_reconciliation','infra_evidence')
     AND r.rolname IN ({roles_sql_list})
-    AND p.proname NOT IN ('ensure_runtime_partitions', 'bootstrap_game_server')
+    -- Migration 0004 creates and grants the bootstrap and admin functions.
+    AND p.proname NOT IN ('ensure_runtime_partitions', 'bootstrap_game_server',
+                          'admin_create_server_atomic', 'admin_enable_server_atomic')
 
   UNION ALL
   -- Default ACLs
@@ -653,6 +655,18 @@ def dump_table_inserts(container: str, db: str, table: str, where: str | None = 
         ]).stdout.decode("utf-8", errors="replace")
         stmts = [strip_leading_comments(s) for s in split_sql_statements(raw)]
         inserts = [s for s in stmts if re.match(r"^INSERT\s+INTO\b", s, re.I)]
+        # Migration 0007 preloads lore. Restore the reference rows (including
+        # translations and timestamps) over those bootstrap values on clean installs.
+        bootstrap_keys = {
+            "public.lore_entries": ("id",),
+            "public.lang_keys": ("module", "key"),
+            "public.lang_module_versions": ("locale", "module"),
+        }.get(table)
+        if bootstrap_keys and inserts:
+            columns = inserts[0].split("(", 1)[1].split(")", 1)[0].split(", ")
+            assignments = ", ".join(f"{c}=EXCLUDED.{c}" for c in columns if c.strip('"') not in bootstrap_keys)
+            clause = f" ON CONFLICT ({', '.join(bootstrap_keys)}) DO UPDATE SET {assignments};"
+            inserts = [s.rstrip().removesuffix(";") + clause for s in inserts]
         return len(inserts), "\n".join(inserts)
     # Filtered dump via json/sql generation using actual PostgreSQL column types
     schema_name, table_name = table.split(".", 1)

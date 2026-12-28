@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-26T04:13:04.285340+00:00",
+  "started_at": "2026-12-28T04:53:18.485352+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -8,29 +8,29 @@
       "ok": true,
       "summary": {
         "tables": {
-          "ref": 210,
-          "target": 210,
+          "ref": 211,
+          "target": 211,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "columns": {
-          "ref": 1719,
-          "target": 1719,
+          "ref": 1728,
+          "target": 1728,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "constraints": {
-          "ref": 727,
-          "target": 727,
+          "ref": 731,
+          "target": 731,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "indexes": {
-          "ref": 365,
-          "target": 365,
+          "ref": 367,
+          "target": 367,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -77,12 +77,12 @@
         "enemy_catalog_active": 1,
         "enemy_catalog_revision": 1,
         "content_release_count": 1,
-        "content_release_active": "rel_1_1_2b938299",
+        "content_release_active": "rel_1_1_bd8d2936",
         "static_catalog_version": 1,
         "gift_codes_count": 2,
         "test_gift_codes_count": 0
       },
-      "catalog_tables_checked": 51,
+      "catalog_tables_checked": 52,
       "excluded_tables_checked": 144
     },
     "nakama_start": "OK",
@@ -91,9 +91,9 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-26T04:14:32.082865+00:00",
+        "anchor_utc": "2026-12-28T04:54:53.099041+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-26",
+        "anchor_vn_date": "2026-12-28",
         "weekly_period_id": null,
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
@@ -103,10 +103,10 @@
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-26T04:14:32.11697+00:00",
+        "anchor_utc": "2026-12-28T04:54:53.133407+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-26",
-        "weekly_period_id": 1797811200,
+        "anchor_vn_date": "2026-12-28",
+        "weekly_period_id": 1798416000,
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
         "per_server_events_aligned": 0
@@ -123,7 +123,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-26T04:14:32.082865+00:00"
+        "opens_at": "2026-12-28T04:54:53.099041+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -149,10 +149,10 @@
       ],
       "weekly_periods": [
         {
-          "period_id": 1797811200,
+          "period_id": 1798416000,
           "status": "open",
-          "starts_at": "2026-12-21T00:00:00+00:00",
-          "closes_at": "2026-12-28T00:00:00+00:00",
+          "starts_at": "2026-12-28T00:00:00+00:00",
+          "closes_at": "2027-01-04T00:00:00+00:00",
           "in_window": true
         }
       ],
@@ -175,81 +175,60 @@
         "http": 200,
         "status": "ok",
         "config_version": 1,
-        "release_id": "rel_1_1_2b938299"
+        "release_id": "rel_1_1_bd8d2936"
       },
       "load_player_profile": {
         "http": 200,
         "has_profile": true,
-        "heroes_count": 5,
+        "heroes_count": 10,
         "config_version": 1,
-        "daily_rewards_date": "2026-12-26"
+        "daily_rewards_date": "2026-12-28"
       },
       "daily_checkin_status": {
         "http": 200,
         "success": true,
         "active": true,
-        "vn_today": "2026-12-26",
+        "vn_today": "2026-12-28",
         "campaign_id": "server_month_1_v1",
         "today_day": 1,
-        "started_at_vn": "2026-12-26T00:00:00+07:00",
+        "started_at_vn": "2026-12-28T00:00:00+07:00",
         "duration_days": 30,
-        "ends_at_vn": "2027-01-25T00:00:00+07:00"
+        "ends_at_vn": "2027-01-27T00:00:00+07:00"
       },
       "event_list": {
         "http": 200,
         "success": true,
-        "active_count": 7,
+        "active_count": 4,
         "upcoming_count": 0,
         "config_version": 1,
         "active_events": [
           {
-            "event_id": "daily_assigned_stage",
-            "starts_at_ms": 1798218000000,
-            "ends_at_ms": 1798304400000,
-            "starts_vn": "2026-12-26 00:00",
-            "ends_vn": "2026-12-27 00:00"
-          },
-          {
-            "event_id": "weekly_element_upgrade_v1",
-            "starts_at_ms": 1798131600000,
-            "ends_at_ms": 1798390740000,
-            "starts_vn": "2026-12-25 00:00",
-            "ends_vn": "2026-12-27 23:59"
-          },
-          {
-            "event_id": "weekly_talisman_enhance_v1",
-            "starts_at_ms": 1798131600000,
-            "ends_at_ms": 1798390740000,
-            "starts_vn": "2026-12-25 00:00",
-            "ends_vn": "2026-12-27 23:59"
-          },
-          {
-            "event_id": "weekly_rune_hunt_v1",
-            "starts_at_ms": 1798045200000,
-            "ends_at_ms": 1798390740000,
-            "starts_vn": "2026-12-24 00:00",
-            "ends_vn": "2026-12-27 23:59"
-          },
-          {
             "event_id": "weekly_adventurer_v1",
-            "starts_at_ms": 1797786000000,
-            "ends_at_ms": 1798390740000,
-            "starts_vn": "2026-12-21 00:00",
-            "ends_vn": "2026-12-27 23:59"
+            "starts_at_ms": 1798390800000,
+            "ends_at_ms": 1798995540000,
+            "starts_vn": "2026-12-28 00:00",
+            "ends_vn": "2027-01-03 23:59"
           },
           {
             "event_id": "weekly_profile_v1",
-            "starts_at_ms": 1797786000000,
-            "ends_at_ms": 1798390740000,
-            "starts_vn": "2026-12-21 00:00",
-            "ends_vn": "2026-12-27 23:59"
+            "starts_at_ms": 1798390800000,
+            "ends_at_ms": 1798995540000,
+            "starts_vn": "2026-12-28 00:00",
+            "ends_vn": "2027-01-03 23:59"
           },
           {
             "event_id": "weekly_ruins_clear",
-            "starts_at_ms": 1797786000000,
-            "ends_at_ms": 1798390800000,
-            "starts_vn": "2026-12-21 00:00",
-            "ends_vn": "2026-12-28 00:00"
+            "starts_at_ms": 1798390800000,
+            "ends_at_ms": 1798995600000,
+            "starts_vn": "2026-12-28 00:00",
+            "ends_vn": "2027-01-04 00:00"
+          },
+          {
+            "event_id": "daily_assigned_stage",
+            "starts_at_ms": 1798390800000,
+            "ends_at_ms": 1798477200000,
+            "starts_vn": "2026-12-28 00:00",
+            "ends_vn": "2026-12-29 00:00"
           }
         ],
         "upcoming_events": []
@@ -257,5 +236,5 @@
     }
   },
   "ok": true,
-  "finished_at": "2026-12-26T04:14:34.548743+00:00"
+  "finished_at": "2026-12-28T04:54:55.485413+00:00"
 }

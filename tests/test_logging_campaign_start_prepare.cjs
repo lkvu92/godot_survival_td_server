@@ -41,7 +41,7 @@ function fixture(){
  return {f,state,objects,call:()=>prepare({userId:owner},f.nk,JSON.stringify(request))};
 }
 let f=fixture(),before=clone(f.objects),result=f.call();
-assert(result.prepared);assert.equal(f.state.prepares,1);assert.equal(f.f.state.calls,1);
+assert(result.prepared);assert.equal(f.f.state.releaseReads,1);assert.equal(f.state.prepares,1);assert.equal(f.f.state.calls,1);
 assert.deepEqual(clone(f.objects),before);assert.equal(result.prepared.profile.value.stamina,15);
 assert.equal(result.prepared.snapshot.stamina_cost,5);assert.equal(result.prepared.run.value.run_id,run);
 assert.equal(result.prepared.observations[0].type,'stamina_spent');assert.equal(result.prepared.observations[0].amount,5);

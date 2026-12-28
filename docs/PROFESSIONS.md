@@ -10,9 +10,9 @@ C366 v0.2.1 · **ACTIVE** (22/12/2026) · [Báo cáo nghiệm thu P5](reports/C3
 
 [Seed C310](../data/c310_stat_engine_v2_profiles.json) đã có 5 Đạo với 11 nghề tu luyện và 8 nghề Creep. Giữ nguyên ID cũ. Thêm Đạo Hỗn Nguyên (hơn một hướng tu luyện) với ID `hon_nguyen`.
 
-## Trọng số thử nghiệm
+## Trọng số nghề trong catalog
 
-Đơn vị là điểm phần trăm của sát thương tham chiếu. Mỗi cột dùng chỉ số đã chuẩn hóa. SPD là tốc đánh. Các con số dùng để mô phỏng trước khi duyệt cân bằng.
+Đơn vị là điểm phần trăm của sát thương tham chiếu. Mỗi cột dùng chỉ số đã chuẩn hóa. SPD là tốc đánh. Xem [phân bổ của 10 hero](HERO_SKILLS_CURRENT.md) và [chỉ số theo cấp](HERO_STATS_CURRENT.md).
 
 | Đạo | Nghề | profession_id | ATK | HP | DEF | SPD |
 |---|---|---|---:|---:|---:|---:|

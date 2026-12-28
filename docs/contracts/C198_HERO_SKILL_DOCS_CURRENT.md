@@ -1,9 +1,15 @@
 # C198 Current hero skill documentation
 
-Version: 1.2.1
+Version: 1.3.1
 Status: ACTIVE
 
-## Current source alignment (2026-11-24)
+## Current scope · 2026-12-28
+
+HeroSkillCardText resolves the skill ID and offered level against DataRegistry. Keep the name and text keys for all 40 skills in the vi, en and zh skill bundles. Use numeric fields from the active level and mirror combat limits when reading older releases. The unlock level controls availability independently of the five combat levels.
+
+Run `godot --headless --path client --script res://tests/hero_skill_cards.gd` from the workspace. To check another catalog, pass `--` followed by absolute paths to skill arrays. Check all 600 combinations per catalog and refresh the level tables from the seed. Record any differences from a running release separately.
+
+## Historical alignment (2026-11-24)
 
 Current skills.json has combat card criteria level 1 for all five hero pools;
 persistent hero gates remain 1/10/20/30. Documentation and stale integration
@@ -51,3 +57,5 @@ Validation: PASS both complete repository static suites; checked40 skill section
 | --- | --- |
 | 1.2.0 | 2026-12-22. S1 bolts travel straight after launch, including split arrows. H3 recall keeps dodge and haste. H4 darts grant 0.8% HP each capped at 20–40%. H4 S4 and H5 S2 pull without a final push. Lotus grants haste for three distinct hits. H5 S3 range and S4 target_radius use 800–950 px. try_cast rejects missing targets before consumption. Existing authenticated skills snapshot, no new RPC or offline fallback. |
 | 1.2.1 | H5 S2 final wave adds 25–45% ATK per target in range, replacing haste. No minimum enemy count. |
+
+| 1.3.0 | Add H6–10, tier descriptions and localized level rows. |

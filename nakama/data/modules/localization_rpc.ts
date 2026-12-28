@@ -5,7 +5,7 @@ const I18N_LOCALES: string[] = ["vi", "en", "zh"];
 const I18N_DEFAULT_LOCALE = "vi";
 const I18N_SCHEMA_VERSION = 1;
 
-const I18N_CORE_MODULES: string[] = ["common", "auth", "error", "hud", "setting"];
+const I18N_CORE_MODULES: string[] = ["common", "auth", "error", "hud", "setting", "lore"];
 const I18N_FEATURE_MODULES: string[] = [
     "hero", "skill", "item", "combat", "stage",
     "boss", "cultivation", "shop", "social", "tutorial"

@@ -346,3 +346,45 @@ C199 v1.1.0: chưởng tầng 2 Skill 4 dùng hero_5_skill4_effect1.png, chạy 
 - **Vạn Trượng Kim Thân (`hero_5_skill_4`)**: bổ sung **Sóng Phật Quang hộ thể mở màn (`nova_radius = 220px`, đẩy lùi nhẹ `65 / 70 / 75 / 80 / 85px`)** khi hóa Kim Thân.
 
 </details>
+
+## Thẻ chọn kỹ năng theo dữ liệu khởi tạo · 28/12/2026
+
+### S1 · Hoàng Kim Chỉ · Golden Finger · 黄金指
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Bắn 1 tia kim quang, mỗi tia gây 39,954% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 16,6475% trong bán kính 45. Hồi chiêu 2 giây. |
+| 2 | Bắn 1 tia kim quang, mỗi tia gây 49,9425% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 19,977% trong bán kính 50. Hồi chiêu 1,9 giây. |
+| 3 | Bắn 2 tia kim quang, mỗi tia gây 56,6015% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 23,3065% trong bán kính 60. Hồi chiêu 1,8 giây. |
+| 4 | Bắn 2 tia kim quang, mỗi tia gây 66,59% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 26,636% trong bán kính 70. Hồi chiêu 1,7 giây. |
+| 5 | Bắn 3 tia kim quang, mỗi tia gây 79,908% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 29,9655% trong bán kính 80. Hồi chiêu 1,6 giây. |
+
+### S2 · Cửu Phẩm Kim Liên · Nine-Petal Golden Lotus · 九品金莲
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Sen vàng hút địch trong bán kính 220, phát nổ gây 56,6015% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 7 giây. |
+| 2 | Sen vàng hút địch trong bán kính 240, phát nổ gây 66,59% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 6,5 giây. |
+| 3 | Sen vàng hút địch trong bán kính 260, phát nổ gây 76,5785% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 6 giây. |
+| 4 | Sen vàng hút địch trong bán kính 280, phát nổ gây 86,567% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 5,5 giây. |
+| 5 | Sen vàng hút địch trong bán kính 300, phát nổ gây 99,885% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 5 giây. |
+
+### S3 · Như Lai Thần Chưởng · Tathagata's Palm · 如来神掌
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Phật chưởng gây 66,59% sát thương và đẩy lùi 45 đơn vị. Phát 1 đợt sóng, mỗi đợt gây 19,977%. Hồi chiêu 11 giây. |
+| 2 | Phật chưởng gây 73,249% sát thương và đẩy lùi 50 đơn vị. Phát 2 đợt sóng, mỗi đợt gây 26,636%. Hồi chiêu 10 giây. |
+| 3 | Phật chưởng gây 79,908% sát thương và đẩy lùi 55 đơn vị. Phát 2 đợt sóng, mỗi đợt gây 33,295%. Hồi chiêu 9 giây. |
+| 4 | Phật chưởng gây 86,567% sát thương và đẩy lùi 60 đơn vị. Phát 3 đợt sóng, mỗi đợt gây 39,954%. Hồi chiêu 8 giây. |
+| 5 | Phật chưởng gây 93,226% sát thương và đẩy lùi 65 đơn vị. Phát 3 đợt sóng, mỗi đợt gây 46,613%. Hồi chiêu 7 giây. |
+
+### S4 · Vạn Trượng Kim Thân · Ten-Thousand-Zhang Golden Body · 万丈金身
+
+| Cấp | Nội dung thẻ |
+| --- | --- |
+| 1 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 12 quyền, mỗi quyền gây 26,636% sát thương trước khi giảm do trúng lặp. Hồi chiêu 14 giây. |
+| 2 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 14 quyền, mỗi quyền gây 26,636% sát thương trước khi giảm do trúng lặp. Hồi chiêu 13,1 giây. |
+| 3 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 16 quyền, mỗi quyền gây 33,295% sát thương trước khi giảm do trúng lặp. Hồi chiêu 12,2 giây. |
+| 4 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 18 quyền, mỗi quyền gây 36,6245% sát thương trước khi giảm do trúng lặp. Hồi chiêu 11,3 giây. |
+| 5 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 20 quyền, mỗi quyền gây 39,954% sát thương trước khi giảm do trúng lặp. Hồi chiêu 10 giây. |

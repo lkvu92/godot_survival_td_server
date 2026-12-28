@@ -591,13 +591,13 @@
       "tier_effects": {
         "tier_1": {
           "title": "Sơ Ngộ Ý Cảnh · Thiên Cơ Khắc Ấn",
-          "summary": "Mỗi 2 giây nổ kim quang gây 42%→66% công kích hệ Kim và khắc 1 Thiên Cơ Ấn. Đủ 3 ấn kích hoạt 1 Hư Ảnh Tứ Tượng khắc ấn (tối đa 4 ấn, không cộng dồn): Thanh Long giảm 25% Max HP tạm thời (có trần an toàn Boss Mùa), Huyền Vũ giảm 25% Thủ, Bạch Hổ giảm 25% Công, Chu Tước giảm 25% Tốc Đánh & Tốc Chạy.",
+          "summary": "Ấn Tứ Tượng kéo dài 16 giây ở tầng 1. Nổ Kim Ấn, sóng cuối S3 và hội tụ S4 thêm Thiên Cơ Ấn trong Lĩnh Vực. Mỗi 2 giây nổ kim quang gây 42%→66% công kích hệ Kim và khắc 1 Thiên Cơ Ấn. Đủ 3 ấn kích hoạt 1 Hư Ảnh Tứ Tượng khắc ấn (tối đa 4 ấn, không cộng dồn): Thanh Long giảm 25% Max HP tạm thời (có trần an toàn Boss Mùa), Huyền Vũ giảm 25% Thủ, Bạch Hổ giảm 25% Công, Chu Tước giảm 25% Tốc Đánh & Tốc Chạy.",
           "pulse_interval_sec": 2,
           "pulse_damage_pct_min": 42,
           "pulse_damage_pct_max": 66,
           "marks_required": 3,
           "max_beast_seals": 4,
-          "beast_seal_duration": 10,
+          "beast_seal_duration": 16,
           "dragon_max_hp_reduction_pct": 0.25,
           "dragon_season_boss_max_hp_reduction_pct": 0.05,
           "dragon_season_boss_cap_atk_mult": 25,
@@ -608,10 +608,10 @@
         },
         "tier_2": {
           "title": "Hóa Hình Pháp Vực · Tứ Tượng Hiến Uy",
-          "summary": "Khi kích hoạt Hư Ảnh Tứ Tượng gây thêm bạo nổ 65%→95% công kích hệ Kim tại mục tiêu và kéo dài thời gian ấn Tứ Tượng lên 12 giây.",
+          "summary": "Khi kích hoạt Hư Ảnh Tứ Tượng gây thêm bạo nổ 65%→95% công kích hệ Kim tại mục tiêu và kéo dài thời gian ấn Tứ Tượng lên 20 giây.",
           "beast_burst_damage_pct_min": 65,
           "beast_burst_damage_pct_max": 95,
-          "beast_seal_duration_t2": 12
+          "beast_seal_duration_t2": 20
         },
         "tier_3": {
           "title": "Chân Ngã Lĩnh Vực · Tứ Tượng Quy Nhất",
@@ -717,6 +717,106 @@
           "guardian_knockback_px": 120,
           "guardian_damage_pct_min": 55,
           "guardian_damage_pct_max": 95
+        }
+      }
+    },
+    {
+      "hero_id": "hero_9",
+      "domain_id": "domain_hero_9",
+      "display_name": "Xích Luyện Hồng Lô",
+      "element": "fire",
+      "description": "Hỏa văn Xích Luyện Hồng Lô mở dưới chân Xích Vũ: mỗi 2 giây mục tiêu trong phạm vi bị kích nổ gây sát thương Hỏa, tích 1 Hỏa Ấn và bị thiêu đốt. Tầng II phá giáp kẻ địch, tầng III tự động phát động Chấn Địa Kình mỗi 4 giây.",
+      "self_stats": {
+        "min_lv1": {
+          "hp_pct": 5,
+          "atk_pct": 6,
+          "def_pct": 4,
+          "cooldown_reduction_pct": 3
+        },
+        "max_lv30": {
+          "hp_pct": 24,
+          "atk_pct": 28,
+          "def_pct": 18,
+          "cooldown_reduction_pct": 12
+        }
+      },
+      "tier_effects": {
+        "tier_1": {
+          "title": "Khai Lô · Hỏa Bạo Tích Ấn",
+          "summary": "Mỗi 2 giây mục tiêu trong phạm vi bị kích nổ gây 38%→64% công kích hệ Hỏa, tích 1 Hỏa Ấn và thiêu đốt mục tiêu trong 3 giây.",
+          "pulse_interval_sec": 2,
+          "pulse_damage_pct_min": 38,
+          "pulse_damage_pct_max": 64,
+          "fire_seal_per_pulse": 1,
+          "burn_dps_pct": 25,
+          "burn_duration": 3.0,
+          "exit_reset_delay": 2.5
+        },
+        "tier_2": {
+          "title": "Huyết Hỏa · Liệt Viêm Phá Giáp",
+          "summary": "Kẻ địch trong phạm vi lĩnh vực bị giảm 15% phòng thủ.",
+          "def_shred_pct": 0.15,
+          "debuff_duration": 2.8
+        },
+        "tier_3": {
+          "title": "Chấn Địa Kình",
+          "summary": "Mỗi 4 giây chân trụ nện đất phóng vòng chấn lực gây 65%→110% công kích hệ Hỏa toàn lĩnh vực và làm mới thiêu đốt (không cộng thêm Hỏa Ấn).",
+          "quake_interval_sec": 4,
+          "quake_damage_pct_min": 65,
+          "quake_damage_pct_max": 110,
+          "burn_refresh_duration": 3.0
+        }
+      }
+    },
+    {
+      "hero_id": "hero_10",
+      "domain_id": "domain_hero_10",
+      "display_name": "Huyền Thủy Cầm Giới",
+      "element": "water",
+      "description": "Bục đàn Huyền Thủy mở dưới chân Bạch Thanh: mỗi 2 giây kích nổ kẻ địch trong phạm vi với 20% khả năng đóng băng 0,5 giây, giảm 25% kháng nguyên tố trong vùng, và mở tích Thủy Ấn cho mọi kỹ năng (reset đầu/hết trận). Mỗi 50 Thủy Ấn giảm 0,25% hồi chiêu và chuyển hóa 0,001% HP chủ thể thành ATK.",
+      "self_stats": {
+        "min_lv1": {
+          "hp_pct": 5,
+          "atk_pct": 5,
+          "def_pct": 4,
+          "element_resist_pct": 4,
+          "cooldown_reduction_pct": 3
+        },
+        "max_lv30": {
+          "hp_pct": 25,
+          "atk_pct": 24,
+          "def_pct": 18,
+          "element_resist_pct": 18,
+          "cooldown_reduction_pct": 12
+        }
+      },
+      "tier_effects": {
+        "tier_1": {
+          "title": "Huyền Âm · Thủy Bạo Tích Ấn",
+          "summary": "Mỗi 2 giây kích nổ kẻ địch trong phạm vi gây 38%→64% công kích hệ Thủy kèm 20% đóng băng trong 0,5 giây. Mở tích Thủy Ấn cho mọi kỹ năng (reset đầu/hết trận); mỗi 50 ấn giảm 0,25% hồi chiêu và chuyển 0,001% HP chủ thể thành ATK.",
+          "pulse_interval_sec": 2,
+          "pulse_damage_pct_min": 38,
+          "pulse_damage_pct_max": 64,
+          "freeze_chance": 0.2,
+          "freeze_duration": 0.5,
+          "water_seal_enabled": true,
+          "water_seal_per_pulse": 1,
+          "water_seal_step": 50,
+          "cdr_pct_per_step": 0.25,
+          "hp_to_atk_pct_per_step": 0.001
+        },
+        "tier_2": {
+          "title": "Thủy Phá · Tán Linh Giảm Kháng",
+          "summary": "Kẻ địch trong phạm vi lĩnh vực bị giảm 25% kháng nguyên tố.",
+          "element_resist_shred_pct": 25,
+          "debuff_duration": 2.8
+        },
+        "tier_3": {
+          "title": "Cầm Giới Cộng Hưởng",
+          "summary": "Tăng thêm 15%→30% sát thương nổ của lĩnh vực mỗi nhịp và cộng thêm 1 Thủy Ấn cho mỗi mục tiêu bị đóng băng.",
+          "pulse_bonus_pct_min": 15,
+          "pulse_bonus_pct_max": 30,
+          "bonus_seal_on_freeze": 1
         }
       }
     }

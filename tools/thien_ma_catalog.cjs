@@ -2,6 +2,22 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),workspace=path.dirname(root);
 const resilience=require('./late_arc_resilience.cjs');
+
+// WK, AS, MG, GT. Track cumulative deficits so small waves retain all four
+// species while each stage follows its target mix, including boss escorts.
+function creepFormation(stage, wave, size, used) {
+ const weights=stage<=3?[35,25,25,15]:stage<=6?[30,25,25,20]:stage<=9?[25,25,30,20]:[20,25,30,25];
+ const total=used.reduce((a,b)=>a+b,0)+size;
+ const order=[3,2,(stage+wave)%2,1-(stage+wave)%2];
+ for(const index of order) used[index]++;
+ while(order.length<size){
+  const deficit=i=>weights[i]*total-used[i]*100;
+  const index=order.slice(0,4).reduce((a,b)=>deficit(b)>deficit(a)?b:a);
+  order.push(index);
+  used[index]++;
+ }
+ return order;
+}
 const actors=[['WK','phe_linh_ma_khuyen','Phệ Linh Ma Khuyển','fast','wood',2200,175,28,70,3,.5,145,85],['AS','liet_khong_ma_anh','Liệt Không Ma Ảnh','fast','metal',1800,190,22,60,3.5,.4,155,90],['MG','luyen_gioi_ma_su','Luyện Giới Ma Sư','ranger','water',2600,200,30,90,3.3,.6,105,280],['GT','tran_gioi_thi_ma','Trấn Giới Thi Ma','tanker','earth',8000,230,80,280,4,2,82,90],['DR','thien_khong_ma_long','Thiên Không Ma Long','boss','fire',45000,500,65,7000,7,1.5,110,360],['EM','phe_gioi_ma_hoang','Phệ Giới Ma Hoàng','boss','metal',60000,600,80,9000,8,1.8,90,380]];
 const balanceX = [
  {from_level:1,to_level:20,factor:0.75},
@@ -142,8 +158,11 @@ function build(){
   }
   for(let i=1;i<=10;i++){const id=`stage_${arc}_${String(i).padStart(2,'0')}`,level=start+i-1,bossStage=[5,10].includes(i),number=(arc===9?70:80)+i;
    const stage={id,arc_id:arcId,level,order:i,campaign_stage_number:number,display_name:stageNames[i-1],description:arc===9?'Thiên Ma Sơ Xâm':'Thiên Ma Đổ Bộ',is_boss:bossStage,exp_weight:1,background:'res://assets/bg/arc9_thien_ma_xam_lan.png',stage_rules:{enemy_framework_version:2,campaign_arc_order:arc,required_user_level:level},waves:[]};
+   const used=[0,0,0,0];
    for(let w=1;w<=20;w++){const boss=bossStage&&w===20,entries=[],total=boss?7:Math.min(16,6+Math.floor(w/2)),budget=getWaveExp(w);
-    for(let n=0;n<total;n++){const choices=i<=3?[0,1]:i<=5?[0,1,2]:[0,1,2,3];const a=boss&&n===0?actors[i===5?4:5]:actors[choices[(w+n+i)%choices.length]],species_id=`arc${arc}_${a[1]}`,keys=['B',1,2,3,4].map(k=>`${a[0]}-${k}`);
+    const formation=creepFormation(i,w,total-Number(boss),used);
+    if(boss) formation.unshift(i===5?4:5);
+    for(let n=0;n<total;n++){const a=actors[formation[n]],species_id=`arc${arc}_${a[1]}`,keys=['B',1,2,3,4].map(k=>`${a[0]}-${k}`);
      const loadout=(rank)=>keys.map(key=>({skill_id:sid(key),level:(arc===9?1:4)+rank,slot:passive.has(key)?'generic_skills':key.endsWith('-B')?'attack_skill':'boss_skills'}));
      const elements=[a[4]],second=['metal','water','wood','fire','earth'][(w+n+i)%5];if((w+n)%4===0&&!elements.includes(second))elements.push(second);
      const bossExp=Math.round(budget*.75),guardBudget=budget-bossExp;

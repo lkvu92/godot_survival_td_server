@@ -1,8 +1,12 @@
 # C238 Hero growth balance round 2
 
-Version: 1.2.0 | Status: ACTIVE | Updated: 2026-12-13
+Version: 1.3.0 | Status: ACTIVE | Updated: 2026-12-27
 
-## Contract
+## Current contract
+
+Heroes 1–10 use C310 V2 with unit bands covering 1–99. Persistent stats equal attributes plus level_up_stats times (level − 1). For HP, ATK and DEF the conversion factor 145.35 / 98 preserves the old level 99 target for heroes 1–5 and applies the same scale to the new role targets for 6–10. Intermediate levels change. Round growth once to four decimals. C366 reference base, growth and bands mirror each hero. All use hero 5 as the shared ATK budget. Existing online bootstrap and RPC schemas stay unchanged. Missing configuration blocks play.
+
+## Historical contract
 
 Implement the user-approved round-2 growth curves for all five heroes. Preserve Lv1 attributes, prices, requirements, elements, ranges and every skill. Authoritative schema stays `game_heroes.level_up_stats` (numeric JSON object); `server/data/heroes.json` is versioned seed input. See [simulation and exact curves](../HERO_STATS_CURRENT.md).
 
@@ -95,4 +99,5 @@ Hero seed: 1.00 at levels 1–30, 31–50 and 51–10000.
 
 | Version | Change |
 | --- | --- |
+| 1.3.0 | Normalize ten heroes and align C366 skill references. |
 | 1.2.0 | Add per-character growth bands, runtime and preview calculation, and admin editing. |

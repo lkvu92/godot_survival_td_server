@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "scope": "real start preparation and snapshot compiler in Node; no session commit or live cutover",
+  "checks": [
+    "actual_admission_and_coherent_snapshot_form_read_only_cas_bundle_with_frozen_projections",
+    "request_local_inputs_preserve_original_and_recheck_pouch_on_next_start",
+    "spending_from_full_sets_regen_clock_in_the_atomic_start_plan",
+    "committed_receipt_precedes_all_admission_source_and_snapshot_reads",
+    "disabled_feature_does_not_prepare_or_read_sources",
+    "admission_failure_and_legacy_active_replay_do_not_create_durable_plan",
+    "profile_change_between_admission_and_source_capture_rejects_before_snapshot",
+    "cost_drift_between_admission_and_snapshot_cannot_change_charge",
+    "wave_content_change_between_admission_and_snapshot_fails_closed"
+  ],
+  "source_sha256": {
+    "nakama/data/modules/build/resource_rpc.js": "88a8c3b36fdd2d0ce37d2513f5a8b6c043730772a1afeac907b98c79aa335b16",
+    "nakama/data/modules/build/progression_rpc.js": "68f2b3b5cd14d0a55b7b62677347c3a298ab2758ae722d5a169a5b0ad45c56cf",
+    "nakama/data/modules/build/config_rpc.js": "efd437b6c471975eb061a99b4ee502901a40ca40a71193ad2e045d216e481950",
+    "nakama/data/modules/build/spirit_root_rpc.js": "2df2eb176603f2c97edb8a6a1f93cd5bf9674b4dfadcc4939b621900dad4f801",
+    "nakama/data/modules/build/combat_power.js": "94321ae4b8467fdde945a7892922e7db3e0549c3f81f648d9d8c658131539c83",
+    "nakama/data/modules/build/enemy_catalog_rpc.js": "4b13ea62f21519eafa575675aa8b185bee8f5723b0ac01283dfcf097403ff318",
+    "nakama/data/modules/build/sweep_rpc.js": "7a883324b1eec0d8fc688626914956bf3a1fe195caaeb42b38435fef2b2197fd",
+    "nakama/data/modules/resource_rpc.ts": "fad8f9112fc771d3a4aba62c38bccd1f350b58f34472ea427e22b5a98001540c",
+    "tests/test_logging_campaign_start_prepare.cjs": "2cb317ce4f7d1e8a86407c751e17b3306d4b1160b404464e03cf447a6b7e0f77",
+    "tests/fixtures/c277_campaign_snapshot.cjs": "8d3d437be7acc91facb3bd725339644ab4f11b79a2ce58949ab489a2d349bd06",
+    "tests/fixtures/c277_campaign_loadout.cjs": "e5518deeb040dabac26c360e2e8bc06033cdf8c2bd4015f573c13c6f0c349214",
+    "data/progression.json": "af816d653382fd0bc788c358f4e3d98fcf077611cdef252244b690b9fb3c7297"
+  }
+}

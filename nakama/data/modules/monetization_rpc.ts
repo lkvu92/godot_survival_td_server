@@ -148,9 +148,9 @@ function reserveDailyRewardClaim(nk: nkruntime.Nakama, userId: string, placement
             const existing=nk.sqlQuery('SELECT claim_slot,reward_date::TEXT AS reward_date FROM monetization_daily_reward_claims WHERE ad_session_id=$1 AND user_id=$2 AND target_server_id=$3 AND target_generation=$4',[adSessionId,userId,scope.serverId,scope.generation]);
             if(existing.length)return existing[0];
             const rows=nk.sqlQuery(`INSERT INTO monetization_daily_reward_claims(user_id,placement_id,ad_session_id,reward_date,claim_slot,target_server_id,target_generation)
-              SELECT $1,$2,$3,(NOW() AT TIME ZONE 'UTC')::DATE,slot,$5,$6 FROM generate_series(1,$4::INT) slot
+              SELECT $1,$2,$3,(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE,slot,$5,$6 FROM generate_series(1,$4::INT) slot
               WHERE NOT EXISTS(SELECT 1 FROM monetization_daily_reward_claims c WHERE c.user_id=$1 AND c.placement_id=$2
-                AND c.target_server_id=$5 AND c.target_generation=$6 AND c.reward_date=(NOW() AT TIME ZONE 'UTC')::DATE AND c.claim_slot=slot)
+                AND c.target_server_id=$5 AND c.target_generation=$6 AND c.reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE AND c.claim_slot=slot)
               ORDER BY slot LIMIT 1 ON CONFLICT DO NOTHING RETURNING claim_slot,reward_date::TEXT AS reward_date`,[userId,placementId,adSessionId,limit,scope.serverId,scope.generation]);
             if(rows.length)return rows[0];
         }
@@ -163,10 +163,10 @@ function reserveDailyRewardClaim(nk: nkruntime.Nakama, userId: string, placement
     for (let attempt = 0; attempt < limit; attempt++) {
         const rows = nk.sqlQuery(`INSERT INTO monetization_daily_reward_claims
             (user_id, placement_id, ad_session_id, reward_date, claim_slot)
-            SELECT $1,$2,$3,(NOW() AT TIME ZONE 'UTC')::DATE, slot
+            SELECT $1,$2,$3,(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE, slot
             FROM generate_series(1,$4::INT) slot
             WHERE NOT EXISTS (SELECT 1 FROM monetization_daily_reward_claims c
-                WHERE c.user_id=$1 AND c.placement_id=$2 AND c.reward_date=(NOW() AT TIME ZONE 'UTC')::DATE AND c.claim_slot=slot)
+                WHERE c.user_id=$1 AND c.placement_id=$2 AND c.reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE AND c.claim_slot=slot)
             ORDER BY slot LIMIT 1 ON CONFLICT DO NOTHING
             RETURNING claim_slot, reward_date::TEXT AS reward_date`, [userId, placementId, adSessionId, limit]);
         if (rows.length) return rows[0];
@@ -264,14 +264,14 @@ function buildDailyRewardStatus(nk: nkruntime.Nakama, userId: string): any {
           AND target_generation=$3 AND status='verified' ORDER BY created_at LIMIT 32`,[userId,scope.serverId,scope.generation]);
         for(const session of interrupted){try{grantPreparedReward(nk,userId,String(session.ad_session_id),'');}catch(_e){/* Retry CAS on next sync. */}}
         const claims=nk.sqlQuery(`SELECT placement_id FROM monetization_daily_reward_claims
-          WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3 AND reward_date=(NOW() AT TIME ZONE 'UTC')::DATE`,[userId,scope.serverId,scope.generation]);
+          WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3 AND reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE`,[userId,scope.serverId,scope.generation]);
         const daily:any={};const definitions=objectValue(rewardedAdsConfig(nk).placements);
         for(const id in definitions) {
             const limit=Math.max(0,Number(definitions[id].daily_limit||0));
             if(limit>0) {const used=claims.filter((row:any)=>canonicalRewardPlacement(String(row.placement_id))===id).length;daily[id]={limit,claimed:Math.min(limit,used),remaining:Math.max(0,limit-used)};}
         }
         const mission=nk.sqlQuery(`SELECT item_id,granted_at IS NOT NULL AS completed FROM monetization_daily_fragment_rewards
-          WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3 AND reward_date=(NOW() AT TIME ZONE 'UTC')::DATE`,[userId,scope.serverId,scope.generation]);
+          WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3 AND reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE`,[userId,scope.serverId,scope.generation]);
         if(daily.daily_mission_talisman_fragment_ad)Object.assign(daily.daily_mission_talisman_fragment_ad,{completed:mission.length>0&&mission[0].completed===true,item_id:mission.length?String(mission[0].item_id):''});
         return daily;
     }
@@ -284,7 +284,7 @@ function buildDailyRewardStatus(nk: nkruntime.Nakama, userId: string): any {
     }
     const claims = nk.sqlQuery(
         `SELECT placement_id, ad_session_id FROM monetization_daily_reward_claims
-         WHERE user_id = $1 AND reward_date = (NOW() AT TIME ZONE 'UTC')::DATE`, [userId]);
+         WHERE user_id = $1 AND reward_date = (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE`, [userId]);
     const claimed: { [key: string]: number } = {};
     for (const claim of claims) {
         const id = canonicalRewardPlacement(String(claim.placement_id || ""));
@@ -301,7 +301,7 @@ function buildDailyRewardStatus(nk: nkruntime.Nakama, userId: string): any {
             dailyRewards[placementId].blocked_by_account_link = true;
         }
     }
-    const mission = nk.sqlQuery("SELECT item_id, granted_at IS NOT NULL AS completed FROM monetization_daily_fragment_rewards WHERE user_id=$1 AND reward_date=(NOW() AT TIME ZONE 'UTC')::DATE", [userId]);
+    const mission = nk.sqlQuery("SELECT item_id, granted_at IS NOT NULL AS completed FROM monetization_daily_fragment_rewards WHERE user_id=$1 AND reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE", [userId]);
     if (dailyRewards.daily_mission_talisman_fragment_ad) Object.assign(dailyRewards.daily_mission_talisman_fragment_ad,
         { completed: mission.length > 0 && mission[0].completed === true, item_id: mission.length ? String(mission[0].item_id) : "" });
     return dailyRewards;
@@ -459,7 +459,7 @@ function buildMonetizationResponse(nk: nkruntime.Nakama, userId: string, mode: s
             interstitial_min_interval_seconds: 120,
         },
         daily_rewards: buildDailyRewardStatus(nk, userId),
-        daily_rewards_date: new Date(serverTime * 1000).toISOString().slice(0, 10),
+        daily_rewards_date: new Date((serverTime + 7 * 3600) * 1000).toISOString().slice(0, 10),
     };
 }
 

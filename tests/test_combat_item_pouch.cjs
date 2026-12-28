@@ -82,6 +82,9 @@ for(const invalidate of [
  assert.deepEqual(db,before,'wrong identity cannot close old pouch');
  assert(call(forfeit,{run_id:'r'}).success);
  assert(pouch().closed&&!pouch().valid);assert.equal(qty('heal'),5);
+ const closedSnapshot=clone(db);
+ assert(call(forfeit,{run_id:'superseded-run'}).success);
+ assert.deepEqual(db,closedSnapshot,'obsolete journal cleanup cannot alter inventory or closed pouch');
  put('player_stage_runs','active',{run_id:'next',status:'active',expires_at_ms:now+3600000});
  assert(call(prepare,{run_id:'next',mode:'campaign'}).success);
  assert.equal(pouch().run_id,'next');

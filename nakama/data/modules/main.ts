@@ -1775,6 +1775,11 @@ function InitModule(
     initializer.registerRpc("admin_lang_manifest", diagnosticRpc_admin_lang_manifest);
     initializer.registerRpc("admin_lang_publish", diagnosticRpc_admin_lang_publish);
     initializer.registerRpc("admin_lang_export_seed", diagnosticRpc_admin_lang_export_seed);
+    // Lore System RPCs (public HTTP catalog + admin management)
+    initializer.registerRpc("get_lore_catalog", publicRpc_get_lore_catalog);
+    initializer.registerRpc("admin_lore_list", diagnosticRpc_admin_lore_list);
+    initializer.registerRpc("admin_lore_upsert", diagnosticRpc_admin_lore_upsert);
+    initializer.registerRpc("admin_lore_delete", diagnosticRpc_admin_lore_delete);
 
     initializer.registerRpc("sync_all_leaderboards", linkedRpc_sync_all_leaderboards);
 
@@ -1880,4 +1885,17 @@ function diagnosticRpc_admin_lang_publish(ctx:nkruntime.Context, logger:nkruntim
 }
 function diagnosticRpc_admin_lang_export_seed(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
     return withRpcDiagnostics("admin_lang_export_seed", rpcAdminLangExportSeed)(ctx, logger, nk, payload);
+}
+// Named wrappers for Lore System RPCs (required by verify_runtime.cjs).
+function publicRpc_get_lore_catalog(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("get_lore_catalog", rpcGetLoreCatalog)(ctx, logger, c277WithStaticCatalog(nk), payload);
+}
+function diagnosticRpc_admin_lore_list(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lore_list", rpcAdminLoreList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lore_upsert(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lore_upsert", rpcAdminLoreUpsert)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lore_delete(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_lore_delete", rpcAdminLoreDelete)(ctx, logger, nk, payload);
 }

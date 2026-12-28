@@ -4957,6 +4957,7 @@ function createGameConfigTables(nk, logger) {
   logger.info("Game config tables created/verified.");
 }
 const BOOTSTRAP_SETTING_DESCRIPTIONS = {
+  "game_play.linh_co_general": 'Linh C\u01A1 \xB7 S4. JSON ghi \u0111\xE8 c\xE1c th\xF4ng s\u1ED1 Th\u1EA7n T\u01B0\u1EDBng cho m\u1ECDi c\u1EA5p. V\xED d\u1EE5 {"quake_radius":244,"fists_count":6}. D\xF9ng {} \u0111\u1EC3 l\u1EA5y m\u1EB7c \u0111\u1ECBnh t\u1EEBng c\u1EA5p.',
   "game_play.boss_enrage_after_sec": "Th\u1EDDi gian (gi\xE2y) t\u1EEB l\xFAc Boss xu\u1EA5t hi\u1EC7n \u0111\u1EBFn khi k\xEDch ho\u1EA1t tr\u1EA1ng th\xE1i Cu\u1ED3ng N\u1ED9 (m\u1EB7c \u0111\u1ECBnh 240s cho m\u1ECDi Boss)",
   "game_play.boss_enrage_hero_atk_per_sec": "[Legacy] H\u1EC7 s\u1ED1 c\u0169; hi\u1EC7n d\xF9ng boss_enrage_atk_pct_per_sec (t\u0103ng % Base ATK Boss m\u1ED7i gi\xE2y)",
   "game_play.boss_enrage_atk_pct_per_sec": "H\u1EC7 s\u1ED1 t\u0103ng Base ATK Boss m\u1ED7i gi\xE2y sau khi Cu\u1ED3ng N\u1ED9 (0.01 = +1%/gi\xE2y)",
@@ -5047,6 +5048,7 @@ function seedBootstrapDefaults(nk) {
       }
     },
     game_play: {
+      linh_co_general: {},
       boss_enrage_after_sec: 240,
       boss_enrage_hero_atk_per_sec: 0.01,
       boss_enrage_atk_pct_per_sec: 0.01,
@@ -5254,7 +5256,7 @@ function createMonetizationTables(nk, logger) {
         )
     `, []);
   nk.sqlExec("ALTER TABLE monetization_daily_reward_claims ADD COLUMN IF NOT EXISTS claim_slot INT NOT NULL DEFAULT 1", []);
-  nk.sqlExec("ALTER TABLE monetization_daily_reward_claims ALTER COLUMN reward_date SET DEFAULT (NOW() AT TIME ZONE 'UTC')::DATE", []);
+  nk.sqlExec("ALTER TABLE monetization_daily_reward_claims ALTER COLUMN reward_date SET DEFAULT (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE", []);
   nk.sqlExec(`DO $$ BEGIN
         IF EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid='monetization_daily_reward_claims'::regclass AND contype='p' AND pg_get_constraintdef(oid) NOT LIKE '%claim_slot%') THEN
             ALTER TABLE monetization_daily_reward_claims DROP CONSTRAINT monetization_daily_reward_claims_pkey;
@@ -5263,11 +5265,11 @@ function createMonetizationTables(nk, logger) {
     END $$`, []);
   nk.sqlExec(`INSERT INTO monetization_daily_reward_claims (user_id,placement_id,reward_date,claim_slot,ad_session_id)
         SELECT user_id,'stamina_dialog_ad',reward_date,slot,ad_session_id FROM (
-            SELECT user_id,(granted_at AT TIME ZONE 'UTC')::DATE AS reward_date,ad_session_id,
-                ROW_NUMBER() OVER (PARTITION BY user_id,(granted_at AT TIME ZONE 'UTC')::DATE ORDER BY granted_at,ad_session_id) AS slot
+            SELECT user_id,(granted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE AS reward_date,ad_session_id,
+                ROW_NUMBER() OVER (PARTITION BY user_id,(granted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE ORDER BY granted_at,ad_session_id) AS slot
             FROM monetization_ad_rewards WHERE placement_id IN ('stamina_dialog_ad','main_menu_stamina')
                 AND status='granted' AND granted_at IS NOT NULL
-                AND (granted_at AT TIME ZONE 'UTC')::DATE=(NOW() AT TIME ZONE 'UTC')::DATE
+                AND (granted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE
         ) history WHERE slot<=3 ON CONFLICT DO NOTHING`, []);
   nk.sqlExec(`CREATE TABLE IF NOT EXISTS monetization_daily_fragment_rewards (
         user_id TEXT NOT NULL,
@@ -10096,10 +10098,42 @@ function validCampaignWavePressure(value) {
     if (typeof value[key] !== "number" || !Number.isFinite(value[key]) || value[key] < 0 || value[key] > 1) return false;
   return value.opening_count_multiplier > 0;
 }
+function validLinhCoGeneral(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const limits = {
+    leash: [100, 1500],
+    charge_hits: [1, 20, 1],
+    needle_count: [1, 12, 1],
+    needle_delay: [0, 1],
+    quake_start: [0, 30],
+    quake_range: [1, 1500],
+    quake_radius: [1, 1e3],
+    quake_stun: [0, 5],
+    quake_cooldown: [1, 60],
+    quake_waves: [1, 8, 1],
+    quake_interval: [0.05, 2],
+    quake_ratio: [0.01, 5],
+    fists_start: [0, 30],
+    fists_count: [1, 16, 1],
+    fists_radius: [1, 1e3],
+    fists_interval: [0.05, 2],
+    fists_flight: [0.05, 3],
+    fists_cooldown: [1, 60],
+    fists_ratio: [0.01, 5]
+  };
+  return Object.keys(value).every((key) => {
+    if (!Object.prototype.hasOwnProperty.call(limits, key)) return false;
+    const n = value[key];
+    const bounds = limits[key];
+    return typeof n === "number" && n >= bounds[0] && n <= bounds[1] && (!bounds[2] || Number.isInteger(n)) && Math.round(n * 1e4) / 1e4 === n;
+  });
+}
 function validateReleaseSnapshot(nk, snapshot) {
   var _a;
   if (!snapshot || !snapshot.system || typeof snapshot.system !== "object")
     return JSON.stringify({ status: "error", code: 422, message: "Missing system config" });
+  if (snapshot.game_play && snapshot.game_play.linh_co_general !== void 0 && !validLinhCoGeneral(snapshot.game_play.linh_co_general))
+    return JSON.stringify({ status: "error", code: 422, message: "Invalid game_play.linh_co_general" });
   if (snapshot.system.payment_financials !== void 0) {
     try {
       financialPolicy(snapshot.system.payment_financials);
@@ -10260,6 +10294,8 @@ function rpcAdminConfigUpdate(ctx, _l, nk, payload) {
     if (!item.module || !item.key || item.value === void 0) {
       return JSON.stringify({ success: false, status: "error", code: 400, message: "Module, key and value are required" });
     }
+    if (item.module === "game_play" && item.key === "linh_co_general" && (item.value_type && item.value_type !== "json" || !validLinhCoGeneral(item.value)))
+      return JSON.stringify({ success: false, status: "error", code: 422, message: "Invalid game_play.linh_co_general" });
     if (String(item.module) === "system" && String(item.key) === "bonus_pct") {
       const bp = Number(item.value);
       if (!Number.isSafeInteger(bp) || bp < 0 || bp > 500) {
@@ -10355,6 +10391,8 @@ function rpcAdminConfigRollback(ctx, _l, nk, payload) {
   if (!snapshot || !snapshot.system) {
     return JSON.stringify({ success: false, status: "error", code: 500, message: "Target release snapshot corrupted" });
   }
+  if (!snapshot.game_play || snapshot.game_play.linh_co_general === void 0)
+    nk.sqlExec("UPDATE remote_config_settings SET value = '{}' WHERE module = 'game_play' AND key = 'linh_co_general'", []);
   for (const mod of ["system", "game_play"]) {
     const section = snapshot[mod] || {};
     for (const [k, v] of Object.entries(section)) {
@@ -11922,13 +11960,13 @@ function createAccountLinkTables(nk) {
         UPDATE monetization_purchases SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
         UPDATE player_vip_credits SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
         IF EXISTS(SELECT 1 FROM monetization_daily_reward_claims c WHERE c.user_id IN(a.id::TEXT,b.id::TEXT)
-            AND c.reward_date=(NOW() AT TIME ZONE 'UTC')::DATE
+            AND c.reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE
             AND COALESCE((SELECT (snapshot->'system'->'rewarded_ads'->'placements'->(CASE WHEN c.placement_id='main_menu_stamina' THEN 'stamina_dialog_ad' ELSE c.placement_id END)->>'daily_limit')::INT
                 FROM remote_config_releases ORDER BY config_version DESC LIMIT 1),0)<=0) THEN RAISE EXCEPTION 'Reward quota config unavailable; retry after server config update'; END IF;
         -- Conservative spent quota is reserved under fresh marker sessions; do not grant any reward.
         INSERT INTO monetization_daily_reward_claims(user_id,placement_id,reward_date,claim_slot,ad_session_id)
-        SELECT w.id::TEXT,p.placement_id,(NOW() AT TIME ZONE 'UTC')::DATE,s.slot,'merge:'||t.id::TEXT||':'||p.placement_id||':'||s.slot
-        FROM (SELECT DISTINCT CASE WHEN placement_id='main_menu_stamina' THEN 'stamina_dialog_ad' ELSE placement_id END AS placement_id FROM monetization_daily_reward_claims WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND reward_date=(NOW() AT TIME ZONE 'UTC')::DATE) p
+        SELECT w.id::TEXT,p.placement_id,(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE,s.slot,'merge:'||t.id::TEXT||':'||p.placement_id||':'||s.slot
+        FROM (SELECT DISTINCT CASE WHEN placement_id='main_menu_stamina' THEN 'stamina_dialog_ad' ELSE placement_id END AS placement_id FROM monetization_daily_reward_claims WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE) p
         CROSS JOIN LATERAL generate_series(1,COALESCE((SELECT (snapshot->'system'->'rewarded_ads'->'placements'->p.placement_id->>'daily_limit')::INT FROM remote_config_releases ORDER BY config_version DESC LIMIT 1),0)) s(slot)
         ON CONFLICT DO NOTHING;
         -- Clear loser credentials before assigning unique provider/email columns to winner.
@@ -12465,13 +12503,13 @@ function createMultiAccountLinkFunctions(nk) {
       UPDATE player_vip_credits SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
       UPDATE store_receipt_reservations SET user_id=w.id::TEXT WHERE user_id=l.id::TEXT;
       IF EXISTS(SELECT 1 FROM monetization_daily_reward_claims c WHERE user_id IN(a.id::TEXT,b.id::TEXT)
-        AND reward_date=(NOW() AT TIME ZONE 'UTC')::DATE AND COALESCE((SELECT (snapshot->'system'->'rewarded_ads'->'placements'->c.placement_id->>'daily_limit')::INT
+        AND reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE AND COALESCE((SELECT (snapshot->'system'->'rewarded_ads'->'placements'->c.placement_id->>'daily_limit')::INT
           FROM remote_config_releases ORDER BY config_version DESC LIMIT 1),0)<=0) THEN RAISE EXCEPTION 'REWARD_QUOTA_CONFIG_UNAVAILABLE'; END IF;
       INSERT INTO monetization_daily_reward_claims(user_id,target_server_id,target_generation,placement_id,reward_date,claim_slot,ad_session_id)
-        SELECT w.id::TEXT,q.target_server_id,q.target_generation,q.placement_id,(NOW() AT TIME ZONE 'UTC')::DATE,slot,
+        SELECT w.id::TEXT,q.target_server_id,q.target_generation,q.placement_id,(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE,slot,
           'merge:'||t.id||':'||md5(q.target_server_id||':'||q.target_generation||':'||q.placement_id)||':'||slot
         FROM (SELECT DISTINCT target_server_id,target_generation,placement_id FROM monetization_daily_reward_claims
-          WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND reward_date=(NOW() AT TIME ZONE 'UTC')::DATE) q
+          WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE) q
         CROSS JOIN LATERAL generate_series(1,(SELECT (snapshot->'system'->'rewarded_ads'->'placements'->q.placement_id->>'daily_limit')::INT
           FROM remote_config_releases ORDER BY config_version DESC LIMIT 1)) slot ON CONFLICT DO NOTHING;
       INSERT INTO monetization_daily_fragment_rewards(user_id,target_server_id,target_generation,reward_date,item_id,granted_at)
@@ -15147,7 +15185,7 @@ function rpcAdminHeroDomainAuditList(ctx, _logger, nk, payload) {
 const I18N_LOCALES = ["vi", "en", "zh"];
 const I18N_DEFAULT_LOCALE = "vi";
 const I18N_SCHEMA_VERSION = 1;
-const I18N_CORE_MODULES = ["common", "auth", "error", "hud", "setting"];
+const I18N_CORE_MODULES = ["common", "auth", "error", "hud", "setting", "lore"];
 const I18N_FEATURE_MODULES = [
   "hero",
   "skill",
@@ -15727,6 +15765,348 @@ function rpcAdminLangExportSeed(ctx, _logger, nk, _payload) {
     manifest,
     bundles
   });
+}
+
+const LORE_ID_RE = /^lore_[a-z0-9_]{1,60}$/;
+const LORE_HEX_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
+const LORE_TYPES = [
+  "general",
+  "login",
+  "campaign",
+  "arc_1",
+  "arc_2",
+  "arc_3",
+  "arc_4",
+  "arc_5",
+  "arc_6",
+  "arc_7",
+  "arc_8",
+  "arc_9",
+  "arc_10",
+  "tribulation",
+  "tower",
+  "ruins",
+  "thien_dao"
+];
+const LORE_FONT_WEIGHTS = ["regular", "medium", "bold"];
+const LORE_FORMAT_ALLOWED_KEYS = [
+  "text_color",
+  "tag_color",
+  "outline_color",
+  "font_size",
+  "tag_font_size",
+  "font_weight"
+];
+function loreValidateId(id) {
+  return LORE_ID_RE.test(id);
+}
+function loreValidateType(type) {
+  return LORE_TYPES.indexOf(type) >= 0;
+}
+function loreValidateFormat(raw) {
+  if (raw === void 0 || raw === null) {
+    return { ok: true, value: {} };
+  }
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, value: {}, error: "LORE_FORMAT_INVALID: format ph\u1EA3i l\xE0 JSON object" };
+  }
+  const obj = raw;
+  const keys = Object.keys(obj);
+  const out = {};
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (LORE_FORMAT_ALLOWED_KEYS.indexOf(k) < 0) {
+      return {
+        ok: false,
+        value: {},
+        error: `LORE_FORMAT_INVALID: field kh\xF4ng h\u1EE3p l\u1EC7 '${k}' (ch\u1EC9 h\u1ED7 tr\u1EE3 m\xE0u ch\u1EEF, m\xE0u nh\xE3n, m\xE0u vi\u1EC1n, c\u1EE1 ch\u1EEF, \u0111\u1ED9 \u0111\u1EADm)`
+      };
+    }
+    const v = obj[k];
+    if (v === void 0 || v === null || v === "") {
+      continue;
+    }
+    if (k === "text_color" || k === "tag_color" || k === "outline_color") {
+      const color = String(v).trim();
+      if (!LORE_HEX_COLOR_RE.test(color)) {
+        return { ok: false, value: {}, error: `LORE_FORMAT_INVALID: '${k}' ph\u1EA3i c\xF3 d\u1EA1ng #RRGGBB` };
+      }
+      out[k] = color.toUpperCase();
+    } else if (k === "font_size") {
+      const num = Number(v);
+      if (!isFinite(num) || Math.floor(num) !== num || num < 14 || num > 32) {
+        return { ok: false, value: {}, error: "LORE_FORMAT_INVALID: 'font_size' ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn t\u1EEB 14 \u0111\u1EBFn 32" };
+      }
+      out[k] = num;
+    } else if (k === "tag_font_size") {
+      const num = Number(v);
+      if (!isFinite(num) || Math.floor(num) !== num || num < 12 || num > 28) {
+        return { ok: false, value: {}, error: "LORE_FORMAT_INVALID: 'tag_font_size' ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn t\u1EEB 12 \u0111\u1EBFn 28" };
+      }
+      out[k] = num;
+    } else if (k === "font_weight") {
+      const w = String(v).trim().toLowerCase();
+      if (LORE_FONT_WEIGHTS.indexOf(w) < 0) {
+        return { ok: false, value: {}, error: "LORE_FORMAT_INVALID: 'font_weight' ch\u1EC9 nh\u1EADn regular, medium ho\u1EB7c bold" };
+      }
+      out[k] = w;
+    }
+  }
+  return { ok: true, value: out };
+}
+function loreParseFormatJson(raw) {
+  if (typeof raw === "string") {
+    try {
+      const parsed = JSON.parse(raw);
+      return i18nIsObj(parsed);
+    } catch (_e) {
+      return {};
+    }
+  }
+  return i18nIsObj(raw);
+}
+function rpcGetLoreCatalog(_ctx, _logger, nk, _payload) {
+  const rows = nk.sqlQuery(
+    `SELECT id, type, format, weight
+         FROM lore_entries
+         WHERE enabled = true
+         ORDER BY sort_order ASC, id ASC`,
+    []
+  );
+  const entries = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    entries.push({
+      id: String(r.id || ""),
+      type: String(r.type || "general"),
+      format: loreParseFormatJson(r.format),
+      weight: Number(r.weight || 1)
+    });
+  }
+  const version = i18nComputeHash(JSON.stringify(entries));
+  return JSON.stringify({
+    success: true,
+    version,
+    entries
+  });
+}
+function rpcAdminLoreList(ctx, _logger, nk, payload) {
+  i18nAssertAdmin(ctx);
+  let req = {};
+  try {
+    req = i18nIsObj(JSON.parse(payload || "{}"));
+  } catch (_e) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const typeFilter = String(req.type || "all").trim().toLowerCase();
+  const enabledFilter = req.enabled;
+  const search = String(req.search || "").trim().toLowerCase();
+  const where = [];
+  const params = [];
+  let pIdx = 1;
+  if (typeFilter && typeFilter !== "all") {
+    if (!loreValidateType(typeFilter)) {
+      return JSON.stringify({ success: false, code: 422, message: `Type kh\xF4ng h\u1EE3p l\u1EC7: ${typeFilter}` });
+    }
+    where.push(`l.type = $${pIdx++}`);
+    params.push(typeFilter);
+  }
+  if (enabledFilter === true || enabledFilter === false) {
+    where.push(`l.enabled = $${pIdx++}`);
+    params.push(enabledFilter);
+  }
+  if (search.length > 0) {
+    where.push(`(
+            LOWER(l.id) LIKE $${pIdx}
+            OR LOWER(COALESCE(kc.vi, '')) LIKE $${pIdx}
+            OR LOWER(COALESCE(kc.en, '')) LIKE $${pIdx}
+            OR LOWER(COALESCE(kc.zh, '')) LIKE $${pIdx}
+            OR LOWER(COALESCE(kt.vi, '')) LIKE $${pIdx}
+            OR LOWER(COALESCE(kt.en, '')) LIKE $${pIdx}
+            OR LOWER(COALESCE(kt.zh, '')) LIKE $${pIdx}
+        )`);
+    params.push(`%${search}%`);
+    pIdx++;
+  }
+  const whereSql = where.length > 0 ? `WHERE ${where.join(" AND ")}` : "";
+  const rows = nk.sqlQuery(
+    `SELECT
+            l.id,
+            l.type,
+            l.format,
+            l.weight,
+            l.enabled,
+            l.sort_order,
+            l.updated_at::TEXT AS updated_at,
+            COALESCE(kc.vi, '') AS content_vi,
+            COALESCE(kc.en, '') AS content_en,
+            COALESCE(kc.zh, '') AS content_zh,
+            COALESCE(kt.vi, '') AS tag_vi,
+            COALESCE(kt.en, '') AS tag_en,
+            COALESCE(kt.zh, '') AS tag_zh
+         FROM lore_entries l
+         LEFT JOIN lang_keys kc ON kc.module = 'lore' AND kc.key = l.id || '_content'
+         LEFT JOIN lang_keys kt ON kt.module = 'lore' AND kt.key = l.id || '_tag'
+         ${whereSql}
+         ORDER BY l.sort_order ASC, l.id ASC`,
+    params
+  );
+  const items = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    items.push({
+      id: String(r.id || ""),
+      type: String(r.type || "general"),
+      format: loreParseFormatJson(r.format),
+      weight: Number(r.weight || 1),
+      enabled: Boolean(r.enabled),
+      sort_order: Number(r.sort_order || 0),
+      updated_at: String(r.updated_at || ""),
+      texts: {
+        content: {
+          vi: String(r.content_vi || ""),
+          en: String(r.content_en || ""),
+          zh: String(r.content_zh || "")
+        },
+        tag: {
+          vi: String(r.tag_vi || ""),
+          en: String(r.tag_en || ""),
+          zh: String(r.tag_zh || "")
+        }
+      }
+    });
+  }
+  return JSON.stringify({
+    success: true,
+    total: items.length,
+    items
+  });
+}
+function rpcAdminLoreUpsert(ctx, _logger, nk, payload) {
+  var _a, _b, _c, _d, _e, _f;
+  i18nAssertAdmin(ctx);
+  let req = {};
+  try {
+    req = i18nIsObj(JSON.parse(payload || "{}"));
+  } catch (_e2) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const entry = i18nIsObj(req.entry);
+  const texts = i18nIsObj(req.texts);
+  const content = i18nIsObj(texts.content);
+  const tag = i18nIsObj(texts.tag);
+  const id = String(entry.id || "").trim().toLowerCase();
+  const type = String(entry.type || "general").trim().toLowerCase();
+  const weight = entry.weight === void 0 ? 1 : Number(entry.weight);
+  const enabled = entry.enabled === void 0 ? true : Boolean(entry.enabled);
+  const sortOrder = entry.sort_order === void 0 ? 0 : Number(entry.sort_order);
+  if (!loreValidateId(id)) {
+    return JSON.stringify({ success: false, code: 422, message: `ID kh\xF4ng h\u1EE3p l\u1EC7 (d\xF9ng lore_snake_case): ${id}` });
+  }
+  if (!loreValidateType(type)) {
+    return JSON.stringify({ success: false, code: 422, message: `Type kh\xF4ng h\u1EE3p l\u1EC7: ${type}` });
+  }
+  if (!isFinite(weight) || Math.floor(weight) !== weight || weight < 1 || weight > 100) {
+    return JSON.stringify({ success: false, code: 422, message: "Weight ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn t\u1EEB 1 \u0111\u1EBFn 100" });
+  }
+  if (!isFinite(sortOrder) || Math.floor(sortOrder) !== sortOrder) {
+    return JSON.stringify({ success: false, code: 422, message: "sort_order ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn" });
+  }
+  const fmtCheck = loreValidateFormat(entry.format);
+  if (!fmtCheck.ok) {
+    return JSON.stringify({ success: false, code: 422, message: fmtCheck.error || "LORE_FORMAT_INVALID" });
+  }
+  const contentVi = String((_a = content.vi) != null ? _a : "").trim();
+  const contentEn = String((_b = content.en) != null ? _b : "").trim();
+  const contentZh = String((_c = content.zh) != null ? _c : "").trim();
+  if (!contentVi) {
+    return JSON.stringify({ success: false, code: 422, message: "N\u1ED9i dung ti\u1EBFng Vi\u1EC7t (content.vi) kh\xF4ng \u0111\u01B0\u1EE3c \u0111\u1EC3 tr\u1ED1ng" });
+  }
+  const tagVi = String((_d = tag.vi) != null ? _d : "").trim();
+  const tagEn = String((_e = tag.en) != null ? _e : "").trim();
+  const tagZh = String((_f = tag.zh) != null ? _f : "").trim();
+  if (!tagVi && (tagEn.length > 0 || tagZh.length > 0)) {
+    return JSON.stringify({ success: false, code: 422, message: "Khi nh\u1EADp nh\xE3n c\u1ED5 t\u1ECBch (en/zh), vui l\xF2ng nh\u1EADp c\u1EA3 nh\xE3n ti\u1EBFng Vi\u1EC7t (tag.vi)" });
+  }
+  const actor = String(ctx.userId || "admin");
+  const fmtJson = JSON.stringify(fmtCheck.value);
+  nk.sqlExec(
+    `INSERT INTO lore_entries (id, type, format, weight, enabled, sort_order, updated_at)
+         VALUES ($1, $2, $3::jsonb, $4, $5, $6, NOW())
+         ON CONFLICT (id) DO UPDATE SET
+            type = EXCLUDED.type,
+            format = EXCLUDED.format,
+            weight = EXCLUDED.weight,
+            enabled = EXCLUDED.enabled,
+            sort_order = EXCLUDED.sort_order,
+            updated_at = NOW()`,
+    [id, type, fmtJson, weight, enabled, sortOrder]
+  );
+  nk.sqlExec(
+    `INSERT INTO lang_keys (module, key, vi, en, zh, note, updated_by, updated_at)
+         VALUES ('lore', $1, $2, $3, $4, $5, $6, NOW())
+         ON CONFLICT (module, key) DO UPDATE SET
+            vi = EXCLUDED.vi,
+            en = EXCLUDED.en,
+            zh = EXCLUDED.zh,
+            note = EXCLUDED.note,
+            updated_by = EXCLUDED.updated_by,
+            updated_at = NOW()`,
+    [`${id}_content`, contentVi, contentEn, contentZh, `Lore content (${type})`, actor]
+  );
+  if (tagVi.length > 0) {
+    nk.sqlExec(
+      `INSERT INTO lang_keys (module, key, vi, en, zh, note, updated_by, updated_at)
+             VALUES ('lore', $1, $2, $3, $4, $5, $6, NOW())
+             ON CONFLICT (module, key) DO UPDATE SET
+                vi = EXCLUDED.vi,
+                en = EXCLUDED.en,
+                zh = EXCLUDED.zh,
+                note = EXCLUDED.note,
+                updated_by = EXCLUDED.updated_by,
+                updated_at = NOW()`,
+      [`${id}_tag`, tagVi, tagEn, tagZh, `Lore tag (${type})`, actor]
+    );
+  } else if (tagEn.length === 0 && tagZh.length === 0) {
+    nk.sqlExec(`DELETE FROM lang_keys WHERE module = 'lore' AND key = $1`, [`${id}_tag`]);
+  }
+  const warnings = i18nCheckPlaceholderWarnings(contentVi, contentEn, contentZh).concat(tagVi ? i18nCheckPlaceholderWarnings(tagVi, tagEn, tagZh) : []);
+  return JSON.stringify({
+    success: true,
+    item: {
+      id,
+      type,
+      format: fmtCheck.value,
+      weight,
+      enabled,
+      sort_order: sortOrder,
+      updated_at: (/* @__PURE__ */ new Date()).toISOString(),
+      texts: {
+        content: { vi: contentVi, en: contentEn, zh: contentZh },
+        tag: { vi: tagVi, en: tagEn, zh: tagZh }
+      }
+    },
+    placeholder_warnings: warnings
+  });
+}
+function rpcAdminLoreDelete(ctx, _logger, nk, payload) {
+  i18nAssertAdmin(ctx);
+  let req = {};
+  try {
+    req = i18nIsObj(JSON.parse(payload || "{}"));
+  } catch (_e) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7" });
+  }
+  const id = String(req.id || "").trim().toLowerCase();
+  if (!loreValidateId(id)) {
+    return JSON.stringify({ success: false, code: 422, message: `ID kh\xF4ng h\u1EE3p l\u1EC7: ${id}` });
+  }
+  nk.sqlExec(`DELETE FROM lore_entries WHERE id = $1`, [id]);
+  nk.sqlExec(
+    `DELETE FROM lang_keys WHERE module = 'lore' AND key IN ($1, $2)`,
+    [`${id}_content`, `${id}_tag`]
+  );
+  return JSON.stringify({ success: true, id });
 }
 
 var __defProp = Object.defineProperty;
@@ -17284,7 +17664,7 @@ const settleCombatItems = (ctx, _logger, nk, payload) => {
 const forfeitCombatItems = (ctx, _logger, nk, payload) => {
   try {
     const req = JSON.parse(payload || "{}"), objects = combatPouchObjects(nk, ctx.userId), pouch = objects.pouch && objects.pouch.value;
-    if (!pouch) return JSON.stringify({ success: true });
+    if (!pouch || pouch.closed === true) return JSON.stringify({ success: true });
     if (req.run_id && req.run_id !== pouch.run_id) throw Error("POUCH_IDENTITY_MISMATCH");
     if (!pouch.closed) {
       pouch.closed = true;
@@ -20717,7 +21097,7 @@ function c277BuildCatalog(nk, stamp, rawBundle) {
         return [{ cfg_tbl: tlCfgRows.length ? "game_than_luan_config" : null, lvl_tbl: tlLvlRows.length ? "game_than_luan_levels" : null }];
       if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
         return tlCfgRows;
-      if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction, crit_rate, crit_damage FROM game_than_luan_levels ORDER BY level ASC")
+      if (q === TL_LEVELS_SQL)
         return tlLvlRows;
       if (q === "SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC")
         return srTplRows;
@@ -21073,7 +21453,7 @@ function c277WithStaticCatalog(nk, logger, settlementPreflight = false, forceSta
       return [{ cfg_tbl: catalog.thanLuanCfgRows.length ? "game_than_luan_config" : null, lvl_tbl: catalog.thanLuanLevelRows.length ? "game_than_luan_levels" : null }];
     if (q === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'")
       return catalog.thanLuanCfgRows;
-    if (q === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC")
+    if (q === TL_LEVELS_SQL)
       return catalog.thanLuanLevelRows;
     if (q === "SELECT attributes, level_up_stats, balance_x FROM game_heroes WHERE id = $1" || q === "SELECT attributes, level_up_stats, balance_x, formula_version, balance_stats, combat_rates FROM game_heroes WHERE id = $1" || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2" || q === "SELECT id,element,auto_basic_attack,basic_attack_range,attributes,level_up_stats,balance_x,formula_version,balance_stats,combat_rates,starting_skills,skill_pool FROM game_heroes WHERE id=$1 LIMIT 2") {
       const h = catalog.heroesById[String(params[0])];
@@ -23974,9 +24354,7 @@ function economyCampaignLoadoutInputs(nk, userId, heroId, profile, heroes, inven
     ), law_config AS (
         SELECT unlock_level,max_level,charm_item_id,charm_multiplier FROM game_than_luan_config WHERE id='default' LIMIT 2
     ), law_levels AS (
-        SELECT level,aura_id,gold_cost::TEXT AS gold_cost,success_rate,materials,
-            persistent_damage_reduction,dot_damage_reduction,control_duration_reduction
-        FROM game_than_luan_levels ORDER BY level ASC LIMIT 101
+        ${TL_LEVELS_SQL} LIMIT 101
     ), config AS (
         SELECT jsonb_build_object('persistent_leveling',value->'persistent_leveling',
             'combat_speed',value->'combat_speed','element_combat',value->'element_combat','talisman_system',
@@ -24033,7 +24411,7 @@ function economyCampaignLoadoutInputs(nk, userId, heroId, profile, heroes, inven
       return [{ cfg_tbl: "game_than_luan_config", lvl_tbl: "game_than_luan_levels" }];
     if (query === "SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'" && params.length === 0)
       return catalog.law_config;
-    if (query === "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction FROM game_than_luan_levels ORDER BY level ASC" && params.length === 0)
+    if (query === TL_LEVELS_SQL && params.length === 0)
       return catalog.law_levels;
     if (query === "SELECT level, gold_cost::TEXT, success_rate_bps, base_amplification_pct, materials FROM game_spirit_root_level_templates ORDER BY level ASC" && params.length === 0) return catalog.templates;
     if (query === `SELECT r.id,r.display_name,r.description,r.icon_id,r.max_level,r.active,r.sort_order, r.material_prefix,r.amplification_multiplier,r.use_template, COALESCE(jsonb_agg(jsonb_build_object('level',l.level,'gold_cost',l.gold_cost::TEXT, 'success_rate_bps',l.success_rate_bps,'materials',l.materials,'attributes',l.attributes) ORDER BY l.level) FILTER(WHERE l.level IS NOT NULL),'[]'::jsonb) AS levels FROM game_spirit_roots r LEFT JOIN game_spirit_root_levels l ON l.root_id=r.id WHERE ($1='' OR r.id=$1) GROUP BY r.id ORDER BY r.sort_order,r.id` && params.length === 1 && params[0] === "") return catalog.roots;
@@ -25086,18 +25464,13 @@ function progressionReconcileLevelUnlocks(nk, profile) {
   profile.unlocked_stages = unlockedStages;
 }
 const TL_VALID_AURAS = ["tl_1", "tl_2", "tl_3", "tl_4", "tl_5"];
+const TL_LEVELS_SQL = "SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials, persistent_damage_reduction, dot_damage_reduction, control_duration_reduction, crit_rate, crit_damage FROM game_than_luan_levels ORDER BY level ASC";
 function tlReadRelationalConfig(nk) {
   const existsRows = nk.sqlQuery("SELECT to_regclass('game_than_luan_config') AS cfg_tbl, to_regclass('game_than_luan_levels') AS lvl_tbl", []);
   if (!existsRows.length || !existsRows[0].cfg_tbl || !existsRows[0].lvl_tbl) return null;
   const cfgRows = nk.sqlQuery("SELECT unlock_level, max_level, charm_item_id, charm_multiplier FROM game_than_luan_config WHERE id = 'default'", []);
   if (!cfgRows.length) return null;
-  const lvlRows = nk.sqlQuery(
-    `SELECT level, aura_id, gold_cost::text AS gold_cost, success_rate, materials,
-            persistent_damage_reduction, dot_damage_reduction, control_duration_reduction,
-            crit_rate, crit_damage
-         FROM game_than_luan_levels ORDER BY level ASC`,
-    []
-  );
+  const lvlRows = nk.sqlQuery(TL_LEVELS_SQL, []);
   if (!lvlRows.length) return null;
   const c = cfgRows[0];
   return {
@@ -27674,9 +28047,9 @@ function reserveDailyRewardClaim(nk, userId, placementId, adSessionId, limit) {
       const existing2 = nk.sqlQuery("SELECT claim_slot,reward_date::TEXT AS reward_date FROM monetization_daily_reward_claims WHERE ad_session_id=$1 AND user_id=$2 AND target_server_id=$3 AND target_generation=$4", [adSessionId, userId, scope.serverId, scope.generation]);
       if (existing2.length) return existing2[0];
       const rows = nk.sqlQuery(`INSERT INTO monetization_daily_reward_claims(user_id,placement_id,ad_session_id,reward_date,claim_slot,target_server_id,target_generation)
-              SELECT $1,$2,$3,(NOW() AT TIME ZONE 'UTC')::DATE,slot,$5,$6 FROM generate_series(1,$4::INT) slot
+              SELECT $1,$2,$3,(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE,slot,$5,$6 FROM generate_series(1,$4::INT) slot
               WHERE NOT EXISTS(SELECT 1 FROM monetization_daily_reward_claims c WHERE c.user_id=$1 AND c.placement_id=$2
-                AND c.target_server_id=$5 AND c.target_generation=$6 AND c.reward_date=(NOW() AT TIME ZONE 'UTC')::DATE AND c.claim_slot=slot)
+                AND c.target_server_id=$5 AND c.target_generation=$6 AND c.reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE AND c.claim_slot=slot)
               ORDER BY slot LIMIT 1 ON CONFLICT DO NOTHING RETURNING claim_slot,reward_date::TEXT AS reward_date`, [userId, placementId, adSessionId, limit, scope.serverId, scope.generation]);
       if (rows.length) return rows[0];
     }
@@ -27687,10 +28060,10 @@ function reserveDailyRewardClaim(nk, userId, placementId, adSessionId, limit) {
   for (let attempt = 0; attempt < limit; attempt++) {
     const rows = nk.sqlQuery(`INSERT INTO monetization_daily_reward_claims
             (user_id, placement_id, ad_session_id, reward_date, claim_slot)
-            SELECT $1,$2,$3,(NOW() AT TIME ZONE 'UTC')::DATE, slot
+            SELECT $1,$2,$3,(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE, slot
             FROM generate_series(1,$4::INT) slot
             WHERE NOT EXISTS (SELECT 1 FROM monetization_daily_reward_claims c
-                WHERE c.user_id=$1 AND c.placement_id=$2 AND c.reward_date=(NOW() AT TIME ZONE 'UTC')::DATE AND c.claim_slot=slot)
+                WHERE c.user_id=$1 AND c.placement_id=$2 AND c.reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE AND c.claim_slot=slot)
             ORDER BY slot LIMIT 1 ON CONFLICT DO NOTHING
             RETURNING claim_slot, reward_date::TEXT AS reward_date`, [userId, placementId, adSessionId, limit]);
     if (rows.length) return rows[0];
@@ -27785,7 +28158,7 @@ function buildDailyRewardStatus(nk, userId) {
       }
     }
     const claims2 = nk.sqlQuery(`SELECT placement_id FROM monetization_daily_reward_claims
-          WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3 AND reward_date=(NOW() AT TIME ZONE 'UTC')::DATE`, [userId, scope.serverId, scope.generation]);
+          WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3 AND reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE`, [userId, scope.serverId, scope.generation]);
     const daily = {};
     const definitions2 = objectValue(rewardedAdsConfig(nk).placements);
     for (const id in definitions2) {
@@ -27796,7 +28169,7 @@ function buildDailyRewardStatus(nk, userId) {
       }
     }
     const mission2 = nk.sqlQuery(`SELECT item_id,granted_at IS NOT NULL AS completed FROM monetization_daily_fragment_rewards
-          WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3 AND reward_date=(NOW() AT TIME ZONE 'UTC')::DATE`, [userId, scope.serverId, scope.generation]);
+          WHERE user_id=$1 AND target_server_id=$2 AND target_generation=$3 AND reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE`, [userId, scope.serverId, scope.generation]);
     if (daily.daily_mission_talisman_fragment_ad) Object.assign(daily.daily_mission_talisman_fragment_ad, { completed: mission2.length > 0 && mission2[0].completed === true, item_id: mission2.length ? String(mission2[0].item_id) : "" });
     return daily;
   }
@@ -27811,7 +28184,7 @@ function buildDailyRewardStatus(nk, userId) {
   }
   const claims = nk.sqlQuery(
     `SELECT placement_id, ad_session_id FROM monetization_daily_reward_claims
-         WHERE user_id = $1 AND reward_date = (NOW() AT TIME ZONE 'UTC')::DATE`,
+         WHERE user_id = $1 AND reward_date = (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE`,
     [userId]
   );
   const claimed = {};
@@ -27830,7 +28203,7 @@ function buildDailyRewardStatus(nk, userId) {
       dailyRewards[placementId].blocked_by_account_link = true;
     }
   }
-  const mission = nk.sqlQuery("SELECT item_id, granted_at IS NOT NULL AS completed FROM monetization_daily_fragment_rewards WHERE user_id=$1 AND reward_date=(NOW() AT TIME ZONE 'UTC')::DATE", [userId]);
+  const mission = nk.sqlQuery("SELECT item_id, granted_at IS NOT NULL AS completed FROM monetization_daily_fragment_rewards WHERE user_id=$1 AND reward_date=(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::DATE", [userId]);
   if (dailyRewards.daily_mission_talisman_fragment_ad) Object.assign(
     dailyRewards.daily_mission_talisman_fragment_ad,
     { completed: mission.length > 0 && mission[0].completed === true, item_id: mission.length ? String(mission[0].item_id) : "" }
@@ -27992,7 +28365,7 @@ function buildMonetizationResponse(nk, userId, mode) {
       interstitial_min_interval_seconds: 120
     },
     daily_rewards: buildDailyRewardStatus(nk, userId),
-    daily_rewards_date: new Date(serverTime * 1e3).toISOString().slice(0, 10)
+    daily_rewards_date: new Date((serverTime + 7 * 3600) * 1e3).toISOString().slice(0, 10)
   };
 }
 function mirrorEntitlementStorage(nk, userId, value) {
@@ -42145,6 +42518,10 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("admin_lang_manifest", diagnosticRpc_admin_lang_manifest);
   initializer.registerRpc("admin_lang_publish", diagnosticRpc_admin_lang_publish);
   initializer.registerRpc("admin_lang_export_seed", diagnosticRpc_admin_lang_export_seed);
+  initializer.registerRpc("get_lore_catalog", publicRpc_get_lore_catalog);
+  initializer.registerRpc("admin_lore_list", diagnosticRpc_admin_lore_list);
+  initializer.registerRpc("admin_lore_upsert", diagnosticRpc_admin_lore_upsert);
+  initializer.registerRpc("admin_lore_delete", diagnosticRpc_admin_lore_delete);
   initializer.registerRpc("sync_all_leaderboards", linkedRpc_sync_all_leaderboards);
   const warmStarted = Date.now();
   try {
@@ -42280,4 +42657,16 @@ function diagnosticRpc_admin_lang_publish(ctx, logger, nk, payload) {
 }
 function diagnosticRpc_admin_lang_export_seed(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_lang_export_seed", rpcAdminLangExportSeed)(ctx, logger, nk, payload);
+}
+function publicRpc_get_lore_catalog(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("get_lore_catalog", rpcGetLoreCatalog)(ctx, logger, c277WithStaticCatalog(nk), payload);
+}
+function diagnosticRpc_admin_lore_list(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lore_list", rpcAdminLoreList)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lore_upsert(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lore_upsert", rpcAdminLoreUpsert)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_lore_delete(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_lore_delete", rpcAdminLoreDelete)(ctx, logger, nk, payload);
 }

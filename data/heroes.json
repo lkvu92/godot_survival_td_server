@@ -81,9 +81,9 @@
       }
     ],
     "level_up_stats": {
-      "hp": 439.0848,
-      "atk": 13.2299,
-      "def": 1.6632,
+      "hp": 651.2344,
+      "atk": 19.6221,
+      "def": 2.4668,
       "luck": 0,
       "crit_rate": 0.004,
       "move_speed": 0.56,
@@ -260,156 +260,156 @@
     "balance_stats": {
       "hp": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "atk": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "def": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
@@ -605,9 +605,9 @@
       }
     ],
     "level_up_stats": {
-      "hp": 193.4064,
-      "atk": 28.4811,
-      "def": 1.9305,
+      "hp": 286.8533,
+      "atk": 42.2421,
+      "def": 2.8632,
       "luck": 0,
       "crit_rate": 0.0033,
       "move_speed": 0.59,
@@ -784,156 +784,156 @@
     "balance_stats": {
       "hp": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "atk": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "def": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
@@ -1130,9 +1130,9 @@
       }
     ],
     "level_up_stats": {
-      "hp": 203.8608,
-      "atk": 11.9437,
-      "def": 4.9896,
+      "hp": 302.3588,
+      "atk": 17.7145,
+      "def": 7.4004,
       "luck": 0,
       "crit_rate": 0.004,
       "move_speed": 0.58,
@@ -1309,156 +1309,156 @@
     "balance_stats": {
       "hp": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "atk": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "def": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
@@ -1655,9 +1655,9 @@
       }
     ],
     "level_up_stats": {
-      "hp": 206.4744,
-      "atk": 13.2299,
-      "def": 2.1384,
+      "hp": 306.2352,
+      "atk": 19.6221,
+      "def": 3.1716,
       "luck": 0,
       "crit_rate": 0.005,
       "move_speed": 1.005,
@@ -1834,156 +1834,156 @@
     "balance_stats": {
       "hp": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "atk": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "def": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
@@ -2180,9 +2180,9 @@
       }
     ],
     "level_up_stats": {
-      "hp": 261.36,
-      "atk": 18.3749,
-      "def": 2.97,
+      "hp": 387.6396,
+      "atk": 27.253,
+      "def": 4.405,
       "luck": 0,
       "crit_rate": 0.004,
       "move_speed": 0.57,
@@ -2359,156 +2359,156 @@
     "balance_stats": {
       "hp": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "atk": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "def": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
@@ -2638,11 +2638,11 @@
     "display_name": "Cơ Kim Tuyền",
     "role": "Kim Môn Trận Sư",
     "element": "metal",
-    "description": "Trận Pháp Sư. Trọng số C366 chuẩn: 50% Công, 25% HP, 25% Phòng thủ. Nữ thiên kiêu Kim Môn tinh thông Tứ Tượng trận đạo, phóng Kim Bàn Truy Kích bật nẩy khắc ấn kích nổ Tứ Tượng Phong Trận, bày Mê Hồn Đại Trận khiến địch hỗn loạn, mở bốn vòng Thiên Cơ Đại Trận chấn choáng kiểm soát khoảng cách và triệu hồi Vạn Tượng Kiếm Trận tụ kiếm quy nhất kết khiên hộ thân.",
+    "description": "Trận Pháp Sư hệ Kim. Cơ Kim Tuyền phóng Kim Bàn khắc ấn, dùng trận pháp gây hỗn loạn rồi dồn địch vào kiếm trận. Khi trận tan, những thanh kiếm còn lại lao vào kẻ địch nhiều máu nhất và tạo khiên cho nàng.",
     "attributes": {
-      "hp": 620,
-      "atk": 34.5,
-      "def": 14.5,
+      "hp": 550,
+      "atk": 35,
+      "def": 12,
       "luck": 0,
       "crit_rate": 0.08,
       "move_speed": 285,
@@ -2705,9 +2705,9 @@
       }
     ],
     "level_up_stats": {
-      "hp": 280,
-      "atk": 19.5,
-      "def": 3.3,
+      "hp": 355.9592,
+      "atk": 29.6633,
+      "def": 3.8562,
       "luck": 0,
       "crit_rate": 0.004,
       "move_speed": 0.57,
@@ -2884,156 +2884,156 @@
     "balance_stats": {
       "hp": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "atk": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "def": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
@@ -3162,10 +3162,10 @@
     "display_name": "Linh Cơ",
     "role": "Khôi Lỗi Sư",
     "element": "earth",
-    "description": "Khôi Lỗi Sư. Phòng thủ vững vàng, sinh lực dồi dào, lấy Thần ngự Vật. Nàng dẫn Thiên Cơ Liên Nỗ bắn loạt linh châm, giăng Thiên Ti Võng làm chậm và cắt nổ gây choáng, triệu hồi Khôi Lỗi chia sẻ hỏa lực và quăng Thiên Cơ Thần Tướng chấn lùi phá trận, làm chủ chiến trường bằng trận pháp khôi lỗi hệ Thổ.",
+    "description": "Khôi Lỗi Sư hệ Thổ. Linh Cơ giăng lưới tơ làm chậm kẻ địch để khôi lỗi áp sát. Nàng có thể triệu hồi Thần Tướng đẩy lùi cả nhóm địch. HP tối đa của nàng quyết định sức bền của các khôi lỗi.",
     "attributes": {
-      "hp": 620,
-      "atk": 26.5,
+      "hp": 560,
+      "atk": 25.5,
       "def": 21,
       "luck": 0,
       "crit_rate": 0.08,
@@ -3174,7 +3174,7 @@
       "attack_range": 380,
       "attack_speed": 100,
       "element_resist_pct": 10,
-      "regen_percent_per_10s": 0.01
+      "regen_percent_per_10s": 0.009
     },
     "balance_x": [
       {
@@ -3229,17 +3229,17 @@
       }
     ],
     "level_up_stats": {
-      "hp": 280,
-      "atk": 14.2,
-      "def": 4.2,
+      "hp": 363.375,
+      "atk": 20.0227,
+      "def": 6.2293,
       "luck": 0,
-      "crit_rate": 0.004,
+      "crit_rate": 0.0035,
       "move_speed": 0.57,
-      "crit_damage": 0.0075,
+      "crit_damage": 0.007,
       "attack_range": 0,
       "attack_speed": 1,
       "element_resist_pct": 0,
-      "regen_percent_per_10s": 0.00022
+      "regen_percent_per_10s": 0.0002
     },
     "starting_skills": [
       "hero_7_skill_1"
@@ -3408,156 +3408,156 @@
     "balance_stats": {
       "hp": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "atk": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "def": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
@@ -3687,19 +3687,19 @@
     "display_name": "Bạch Linh Nữ",
     "role": "Ngự Thú Sư",
     "element": "wood",
-    "description": "Ngự Thú Sư hệ Mộc. Thổi ngọc tiêu dẫn dắt linh hồ hiệp chiến, tích tụ Thú Ấn để kích nổ Tâm Linh Đồng Khế, bày đại trận Vạn Linh Triều Tông hút địch phá giáp và gọi Vạn Linh Hộ Chủ hồi sinh lực đẩy lùi kẻ địch.",
+    "description": "Bạch Linh Nữ dùng lá ngọc và linh hồ để tích Thú Ấn. Đủ 4 ấn, linh tiễn đánh vào một mục tiêu. Địch ở gần đã có 3 ấn nhận thêm 1 ấn và có thể kích hoạt mũi tên tiếp theo.",
     "attributes": {
-      "hp": 580,
-      "atk": 29.5,
-      "def": 18,
+      "hp": 570,
+      "atk": 30,
+      "def": 13,
       "luck": 0,
-      "crit_rate": 0.09,
-      "move_speed": 295,
+      "crit_rate": 0.1,
+      "move_speed": 300,
       "crit_damage": 1.5,
       "attack_range": 420,
       "attack_speed": 105,
-      "element_resist_pct": 10,
-      "regen_percent_per_10s": 0.012
+      "element_resist_pct": 5,
+      "regen_percent_per_10s": 0.01
     },
     "balance_x": [
       {
@@ -3754,17 +3754,17 @@
       }
     ],
     "level_up_stats": {
-      "hp": 255,
-      "atk": 15.6,
-      "def": 3.6,
+      "hp": 370.7908,
+      "atk": 24.4722,
+      "def": 4.1529,
       "luck": 0,
       "crit_rate": 0.004,
-      "move_speed": 0.6,
+      "move_speed": 0.62,
       "crit_damage": 0.0075,
       "attack_range": 0,
       "attack_speed": 1.05,
       "element_resist_pct": 0,
-      "regen_percent_per_10s": 0.00025
+      "regen_percent_per_10s": 0.0002
     },
     "starting_skills": [
       "hero_8_skill_1"
@@ -3933,156 +3933,156 @@
     "balance_stats": {
       "hp": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "atk": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
       ],
       "def": [
         {
-          "factor": 1.05,
+          "factor": 1,
           "to_level": 10,
           "from_level": 1
         },
         {
-          "factor": 1.1,
+          "factor": 1,
           "to_level": 20,
           "from_level": 11
         },
         {
-          "factor": 1.15,
+          "factor": 1,
           "to_level": 30,
           "from_level": 21
         },
         {
-          "factor": 1.2,
+          "factor": 1,
           "to_level": 40,
           "from_level": 31
         },
         {
-          "factor": 1.35,
+          "factor": 1,
           "to_level": 50,
           "from_level": 41
         },
         {
-          "factor": 1.5,
+          "factor": 1,
           "to_level": 60,
           "from_level": 51
         },
         {
-          "factor": 1.65,
+          "factor": 1,
           "to_level": 70,
           "from_level": 61
         },
         {
-          "factor": 1.8,
+          "factor": 1,
           "to_level": 80,
           "from_level": 71
         },
         {
-          "factor": 1.95,
+          "factor": 1,
           "to_level": 90,
           "from_level": 81
         },
         {
-          "factor": 2.1,
+          "factor": 1,
           "to_level": 99,
           "from_level": 91
         }
@@ -4193,6 +4193,1056 @@
       ]
     },
     "profession_id": "ngu_thu_su",
+    "formula_version": 2,
+    "scaling_override": {},
+    "visual_scale": 0.88
+  },
+  {
+    "id": "hero_9",
+    "auto_basic_attack": true,
+    "basic_attack_range": 280,
+    "price": {
+      "gems": 9000,
+      "gold": 0
+    },
+    "require": {
+      "vip": 0,
+      "level": 80
+    },
+    "display_name": "Xích Vũ",
+    "role": "Luyện Thể Sư",
+    "element": "fire",
+    "description": "Đấu sĩ hệ Hỏa thuộc nghề Cường Công. Xích Vũ liên kích để tích Hỏa Ấn, phá giáp đối thủ và tăng sức mạnh cho đôi quyền. Đủ 25 ấn, kỹ năng kế tiếp giúp nàng hồi máu. Đủ 50 ấn, nàng tự động tung năm chưởng Hỏa Long.",
+    "attributes": {
+      "hp": 640,
+      "atk": 36,
+      "def": 18,
+      "luck": 0,
+      "crit_rate": 0.1,
+      "move_speed": 305,
+      "crit_damage": 1.55,
+      "attack_range": 280,
+      "attack_speed": 110,
+      "element_resist_pct": 10,
+      "regen_percent_per_10s": 0.01
+    },
+    "balance_x": [
+      {
+        "factor": 1,
+        "to_level": 10,
+        "from_level": 1
+      },
+      {
+        "factor": 1,
+        "to_level": 20,
+        "from_level": 11
+      },
+      {
+        "factor": 1,
+        "to_level": 30,
+        "from_level": 21
+      },
+      {
+        "factor": 1,
+        "to_level": 40,
+        "from_level": 31
+      },
+      {
+        "factor": 1,
+        "to_level": 50,
+        "from_level": 41
+      },
+      {
+        "factor": 1,
+        "to_level": 60,
+        "from_level": 51
+      },
+      {
+        "factor": 1,
+        "to_level": 70,
+        "from_level": 61
+      },
+      {
+        "factor": 1,
+        "to_level": 80,
+        "from_level": 71
+      },
+      {
+        "factor": 1,
+        "to_level": 90,
+        "from_level": 81
+      },
+      {
+        "factor": 1,
+        "to_level": 99,
+        "from_level": 91
+      }
+    ],
+    "level_up_stats": {
+      "hp": 422.7015,
+      "atk": 31.1464,
+      "def": 5.4877,
+      "luck": 0,
+      "crit_rate": 0.004,
+      "move_speed": 0.65,
+      "crit_damage": 0.0085,
+      "attack_range": 0,
+      "attack_speed": 1.1,
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.0002
+    },
+    "starting_skills": [
+      "hero_9_skill_1"
+    ],
+    "skill_pool": [
+      "hero_9_skill_1",
+      "hero_9_skill_2",
+      "hero_9_skill_3",
+      "hero_9_skill_4"
+    ],
+    "combat_rates": {
+      "hp": [
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015
+      ],
+      "atk": [
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875
+      ],
+      "def": [
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125
+      ]
+    },
+    "balance_stats": {
+      "hp": [
+        {
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
+          "to_level": 20,
+          "from_level": 11
+        },
+        {
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
+          "to_level": 40,
+          "from_level": 31
+        },
+        {
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
+          "to_level": 60,
+          "from_level": 51
+        },
+        {
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
+          "to_level": 80,
+          "from_level": 71
+        },
+        {
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
+          "to_level": 99,
+          "from_level": 91
+        }
+      ],
+      "atk": [
+        {
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
+          "to_level": 20,
+          "from_level": 11
+        },
+        {
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
+          "to_level": 40,
+          "from_level": 31
+        },
+        {
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
+          "to_level": 60,
+          "from_level": 51
+        },
+        {
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
+          "to_level": 80,
+          "from_level": 71
+        },
+        {
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
+          "to_level": 99,
+          "from_level": 91
+        }
+      ],
+      "def": [
+        {
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
+          "to_level": 20,
+          "from_level": 11
+        },
+        {
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
+          "to_level": 40,
+          "from_level": 31
+        },
+        {
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
+          "to_level": 60,
+          "from_level": 51
+        },
+        {
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
+          "to_level": 80,
+          "from_level": 71
+        },
+        {
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
+          "to_level": 99,
+          "from_level": 91
+        }
+      ],
+      "move_speed": [
+        {
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
+          "to_level": 20,
+          "from_level": 11
+        },
+        {
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
+          "to_level": 40,
+          "from_level": 31
+        },
+        {
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
+          "to_level": 60,
+          "from_level": 51
+        },
+        {
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
+          "to_level": 80,
+          "from_level": 71
+        },
+        {
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
+          "to_level": 99,
+          "from_level": 91
+        }
+      ],
+      "attack_speed": [
+        {
+          "factor": 1,
+          "to_level": 10,
+          "from_level": 1
+        },
+        {
+          "factor": 1,
+          "to_level": 20,
+          "from_level": 11
+        },
+        {
+          "factor": 1,
+          "to_level": 30,
+          "from_level": 21
+        },
+        {
+          "factor": 1,
+          "to_level": 40,
+          "from_level": 31
+        },
+        {
+          "factor": 1,
+          "to_level": 50,
+          "from_level": 41
+        },
+        {
+          "factor": 1,
+          "to_level": 60,
+          "from_level": 51
+        },
+        {
+          "factor": 1,
+          "to_level": 70,
+          "from_level": 61
+        },
+        {
+          "factor": 1,
+          "to_level": 80,
+          "from_level": 71
+        },
+        {
+          "factor": 1,
+          "to_level": 90,
+          "from_level": 81
+        },
+        {
+          "factor": 1,
+          "to_level": 99,
+          "from_level": 91
+        }
+      ]
+    },
+    "profession_id": "cuong_cong",
+    "formula_version": 2,
+    "scaling_override": {},
+    "visual_scale": 0.88
+  },
+  {
+    "id": "hero_10",
+    "auto_basic_attack": true,
+    "basic_attack_range": 420,
+    "price": {
+      "gems": 5000,
+      "gold": 2000000
+    },
+    "require": {
+      "vip": 0,
+      "level": 40
+    },
+    "display_name": "Bạch Thanh",
+    "role": "Pháp Sư Khống Chế",
+    "element": "water",
+    "description": "Pháp Tu hệ Thủy. Bạch Thanh gảy đàn tạo xoáy nước gom địch, rồi giáng thủy kiếm và phóng âm nhận xuyên hàng. Kẻ địch càng tụ sát nhau, càng dễ trúng nhiều đợt làm chậm và đóng băng.",
+    "attributes": {
+      "hp": 490,
+      "atk": 40,
+      "def": 9.5,
+      "luck": 0,
+      "crit_rate": 0.09,
+      "move_speed": 290,
+      "crit_damage": 1.5,
+      "attack_range": 420,
+      "attack_speed": 100,
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.006
+    },
+    "balance_x": [
+      {
+        "from_level": 1,
+        "to_level": 10,
+        "factor": 1
+      },
+      {
+        "from_level": 11,
+        "to_level": 20,
+        "factor": 1
+      },
+      {
+        "from_level": 21,
+        "to_level": 30,
+        "factor": 1
+      },
+      {
+        "from_level": 31,
+        "to_level": 40,
+        "factor": 1
+      },
+      {
+        "from_level": 41,
+        "to_level": 50,
+        "factor": 1
+      },
+      {
+        "from_level": 51,
+        "to_level": 60,
+        "factor": 1
+      },
+      {
+        "from_level": 61,
+        "to_level": 70,
+        "factor": 1
+      },
+      {
+        "from_level": 71,
+        "to_level": 80,
+        "factor": 1
+      },
+      {
+        "from_level": 81,
+        "to_level": 90,
+        "factor": 1
+      },
+      {
+        "from_level": 91,
+        "to_level": 99,
+        "factor": 1
+      }
+    ],
+    "level_up_stats": {
+      "hp": 304.0485,
+      "atk": 34.8543,
+      "def": 2.9663,
+      "luck": 0,
+      "crit_rate": 0.004,
+      "move_speed": 0.58,
+      "crit_damage": 0.009,
+      "attack_range": 0,
+      "attack_speed": 1,
+      "element_resist_pct": 0,
+      "regen_percent_per_10s": 0.0002
+    },
+    "starting_skills": [
+      "hero_10_skill_1"
+    ],
+    "skill_pool": [
+      "hero_10_skill_1",
+      "hero_10_skill_2",
+      "hero_10_skill_3",
+      "hero_10_skill_4"
+    ],
+    "combat_rates": {
+      "hp": [
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015,
+        0.015
+      ],
+      "atk": [
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875,
+        0.01875
+      ],
+      "def": [
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125,
+        0.0125
+      ]
+    },
+    "balance_stats": {
+      "hp": [
+        {
+          "from_level": 1,
+          "to_level": 10,
+          "factor": 1
+        },
+        {
+          "from_level": 11,
+          "to_level": 20,
+          "factor": 1
+        },
+        {
+          "from_level": 21,
+          "to_level": 30,
+          "factor": 1
+        },
+        {
+          "from_level": 31,
+          "to_level": 40,
+          "factor": 1
+        },
+        {
+          "from_level": 41,
+          "to_level": 50,
+          "factor": 1
+        },
+        {
+          "from_level": 51,
+          "to_level": 60,
+          "factor": 1
+        },
+        {
+          "from_level": 61,
+          "to_level": 70,
+          "factor": 1
+        },
+        {
+          "from_level": 71,
+          "to_level": 80,
+          "factor": 1
+        },
+        {
+          "from_level": 81,
+          "to_level": 90,
+          "factor": 1
+        },
+        {
+          "from_level": 91,
+          "to_level": 99,
+          "factor": 1
+        }
+      ],
+      "atk": [
+        {
+          "from_level": 1,
+          "to_level": 10,
+          "factor": 1
+        },
+        {
+          "from_level": 11,
+          "to_level": 20,
+          "factor": 1
+        },
+        {
+          "from_level": 21,
+          "to_level": 30,
+          "factor": 1
+        },
+        {
+          "from_level": 31,
+          "to_level": 40,
+          "factor": 1
+        },
+        {
+          "from_level": 41,
+          "to_level": 50,
+          "factor": 1
+        },
+        {
+          "from_level": 51,
+          "to_level": 60,
+          "factor": 1
+        },
+        {
+          "from_level": 61,
+          "to_level": 70,
+          "factor": 1
+        },
+        {
+          "from_level": 71,
+          "to_level": 80,
+          "factor": 1
+        },
+        {
+          "from_level": 81,
+          "to_level": 90,
+          "factor": 1
+        },
+        {
+          "from_level": 91,
+          "to_level": 99,
+          "factor": 1
+        }
+      ],
+      "def": [
+        {
+          "from_level": 1,
+          "to_level": 10,
+          "factor": 1
+        },
+        {
+          "from_level": 11,
+          "to_level": 20,
+          "factor": 1
+        },
+        {
+          "from_level": 21,
+          "to_level": 30,
+          "factor": 1
+        },
+        {
+          "from_level": 31,
+          "to_level": 40,
+          "factor": 1
+        },
+        {
+          "from_level": 41,
+          "to_level": 50,
+          "factor": 1
+        },
+        {
+          "from_level": 51,
+          "to_level": 60,
+          "factor": 1
+        },
+        {
+          "from_level": 61,
+          "to_level": 70,
+          "factor": 1
+        },
+        {
+          "from_level": 71,
+          "to_level": 80,
+          "factor": 1
+        },
+        {
+          "from_level": 81,
+          "to_level": 90,
+          "factor": 1
+        },
+        {
+          "from_level": 91,
+          "to_level": 99,
+          "factor": 1
+        }
+      ],
+      "move_speed": [
+        {
+          "from_level": 1,
+          "to_level": 10,
+          "factor": 1
+        },
+        {
+          "from_level": 11,
+          "to_level": 20,
+          "factor": 1
+        },
+        {
+          "from_level": 21,
+          "to_level": 30,
+          "factor": 1
+        },
+        {
+          "from_level": 31,
+          "to_level": 40,
+          "factor": 1
+        },
+        {
+          "from_level": 41,
+          "to_level": 50,
+          "factor": 1
+        },
+        {
+          "from_level": 51,
+          "to_level": 60,
+          "factor": 1
+        },
+        {
+          "from_level": 61,
+          "to_level": 70,
+          "factor": 1
+        },
+        {
+          "from_level": 71,
+          "to_level": 80,
+          "factor": 1
+        },
+        {
+          "from_level": 81,
+          "to_level": 90,
+          "factor": 1
+        },
+        {
+          "from_level": 91,
+          "to_level": 99,
+          "factor": 1
+        }
+      ],
+      "attack_speed": [
+        {
+          "from_level": 1,
+          "to_level": 10,
+          "factor": 1
+        },
+        {
+          "from_level": 11,
+          "to_level": 20,
+          "factor": 1
+        },
+        {
+          "from_level": 21,
+          "to_level": 30,
+          "factor": 1
+        },
+        {
+          "from_level": 31,
+          "to_level": 40,
+          "factor": 1
+        },
+        {
+          "from_level": 41,
+          "to_level": 50,
+          "factor": 1
+        },
+        {
+          "from_level": 51,
+          "to_level": 60,
+          "factor": 1
+        },
+        {
+          "from_level": 61,
+          "to_level": 70,
+          "factor": 1
+        },
+        {
+          "from_level": 71,
+          "to_level": 80,
+          "factor": 1
+        },
+        {
+          "from_level": 81,
+          "to_level": 90,
+          "factor": 1
+        },
+        {
+          "from_level": 91,
+          "to_level": 99,
+          "factor": 1
+        }
+      ]
+    },
+    "profession_id": "phap_tu",
     "formula_version": 2,
     "scaling_override": {},
     "visual_scale": 0.88

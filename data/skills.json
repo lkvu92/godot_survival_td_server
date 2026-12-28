@@ -4110,7 +4110,7 @@
       }
     ],
     "element": "wood",
-    "description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +0.5% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +1% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
     "ui_description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +0.5% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
     "levels": [
       {
@@ -4121,7 +4121,7 @@
           "vfx_scale": 0.19,
           "max_shield_pct": 0.1,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 6,
+          "shield_duration": 6.0,
           "max_visual_darts": 40,
           "anti_heal_duration": 2.5,
           "poison_burst_radius": 90,
@@ -4195,7 +4195,7 @@
           "vfx_scale": 0.19,
           "max_shield_pct": 0.14,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 7,
+          "shield_duration": 7.0,
           "max_visual_darts": 40,
           "anti_heal_duration": 3.5,
           "poison_burst_radius": 106,
@@ -4269,7 +4269,7 @@
           "vfx_scale": 0.19,
           "max_shield_pct": 0.2,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 8,
+          "shield_duration": 8.0,
           "max_visual_darts": 40,
           "anti_heal_duration": 4.5,
           "poison_burst_radius": 122,
@@ -22572,26 +22572,24 @@
           "bounce_count": 2,
           "bounce_radius": 270,
           "bounce_decay": 0.85,
-          "seal_trigger_stacks": 3,
+          "seal_trigger_stacks": 4,
           "seal_mark_window": 6,
           "seal_aoe_damage_pct": 72,
           "seal_aoe_radius": 165,
           "seal_stun_chance": 0.4,
           "seal_stun_duration": 1,
           "seal_vfx_duration": 1.6,
-          "seal_trigger_chance": 0.5
+          "seal_trigger_chance": 1,
+          "return_decay": 0.65
         },
         "effects": [],
         "description_rows": [
-          "Disc bounces 2 times within 270px (decay 85%/hop) | Range 760px",
-          "Base hit 46% skill power | 3 consecutive marks: 50% chance to trigger Tu Tuong Phong Tran (resets marks otherwise)",
-          "Tu Tuong Phong Tran: 72.0% skill power AoE (r=165px) + 40% stun 1s",
-          "CD 2.0s"
+          "46% × (1 + 2) · 270px · ✦ 72% · ↻ 2s",
+          "Each hit adds a 6s seal. Four trigger a blast with 40% chance to stun for 1s. Bounces retain 85% damage or 65% on the same enemy."
         ],
         "ui_description_rows": [
-          "Phóng Kim Bàn gây 46.0% sức mạnh kỹ năng, nẩy tối đa 2 lượt trong bán kính 270 đơn vị (giảm dần 15%/lượt)",
-          "Mục tiêu trúng liên tiếp 3 ấn có 50% tỷ lệ kích nổ Tứ Tượng Phong Trận gây 72% sức mạnh kỹ năng (bán kính 165 đơn vị) + 40% choáng 1 giây (không nổ sẽ reset ấn)",
-          "Hồi chiêu: 2.0 giây"
+          "46% × (1 + 2) · 270px · ✦ 72% · ↻ 2s",
+          "Mỗi lần trúng thêm 1 Kim Ấn trong 6 giây. Đủ 4 ấn chắc chắn nổ, 40% gây choáng 1 giây. Nảy sang địch khác giữ 85% sát thương, quay lại cùng địch giữ 65%."
         ]
       },
       {
@@ -22606,26 +22604,24 @@
           "bounce_count": 2,
           "bounce_radius": 285,
           "bounce_decay": 0.85,
-          "seal_trigger_stacks": 3,
+          "seal_trigger_stacks": 4,
           "seal_mark_window": 6,
           "seal_aoe_damage_pct": 86,
           "seal_aoe_radius": 175,
           "seal_stun_chance": 0.4,
           "seal_stun_duration": 1,
           "seal_vfx_duration": 1.6,
-          "seal_trigger_chance": 0.5
+          "seal_trigger_chance": 1,
+          "return_decay": 0.65
         },
         "effects": [],
         "description_rows": [
-          "Disc bounces 2 times within 285px (decay 85%/hop) | Range 785px",
-          "Base hit 56% skill power | 3 consecutive marks: 50% chance to trigger Tu Tuong Phong Tran (resets marks otherwise)",
-          "Tu Tuong Phong Tran: 86.0% skill power AoE (r=175px) + 40% stun 1s",
-          "CD 1.9s"
+          "56% × (1 + 2) · 285px · ✦ 86% · ↻ 1.9s",
+          "Each hit adds a 6s seal. Four trigger a blast with 40% chance to stun for 1s. Bounces retain 85% damage or 65% on the same enemy."
         ],
         "ui_description_rows": [
-          "Phóng Kim Bàn gây 56.0% sức mạnh kỹ năng, nẩy tối đa 2 lượt trong bán kính 285 đơn vị (giảm dần 15%/lượt)",
-          "Mục tiêu trúng liên tiếp 3 ấn có 50% tỷ lệ kích nổ Tứ Tượng Phong Trận gây 86% sức mạnh kỹ năng (bán kính 175 đơn vị) + 40% choáng 1 giây (không nổ sẽ reset ấn)",
-          "Hồi chiêu: 1.9 giây"
+          "56% × (1 + 2) · 285px · ✦ 86% · ↻ 1.9s",
+          "Mỗi lần trúng thêm 1 Kim Ấn trong 6 giây. Đủ 4 ấn chắc chắn nổ, 40% gây choáng 1 giây. Nảy sang địch khác giữ 85% sát thương, quay lại cùng địch giữ 65%."
         ]
       },
       {
@@ -22640,26 +22636,24 @@
           "bounce_count": 3,
           "bounce_radius": 300,
           "bounce_decay": 0.85,
-          "seal_trigger_stacks": 3,
+          "seal_trigger_stacks": 4,
           "seal_mark_window": 6,
           "seal_aoe_damage_pct": 102,
           "seal_aoe_radius": 185,
           "seal_stun_chance": 0.4,
           "seal_stun_duration": 1,
           "seal_vfx_duration": 1.6,
-          "seal_trigger_chance": 0.5
+          "seal_trigger_chance": 1,
+          "return_decay": 0.65
         },
         "effects": [],
         "description_rows": [
-          "Disc bounces 3 times within 300px (decay 85%/hop) | Range 810px",
-          "Base hit 66% skill power | 3 consecutive marks: 50% chance to trigger Tu Tuong Phong Tran (resets marks otherwise)",
-          "Tu Tuong Phong Tran: 102.0% skill power AoE (r=185px) + 40% stun 1s",
-          "CD 1.8s"
+          "66% × (1 + 3) · 300px · ✦ 102% · ↻ 1.8s",
+          "Each hit adds a 6s seal. Four trigger a blast with 40% chance to stun for 1s. Bounces retain 85% damage or 65% on the same enemy."
         ],
         "ui_description_rows": [
-          "Phóng Kim Bàn gây 66.0% sức mạnh kỹ năng, nẩy tối đa 3 lượt trong bán kính 300 đơn vị (giảm dần 15%/lượt)",
-          "Mục tiêu trúng liên tiếp 3 ấn có 50% tỷ lệ kích nổ Tứ Tượng Phong Trận gây 102% sức mạnh kỹ năng (bán kính 185 đơn vị) + 40% choáng 1 giây (không nổ sẽ reset ấn)",
-          "Hồi chiêu: 1.8 giây"
+          "66% × (1 + 3) · 300px · ✦ 102% · ↻ 1.8s",
+          "Mỗi lần trúng thêm 1 Kim Ấn trong 6 giây. Đủ 4 ấn chắc chắn nổ, 40% gây choáng 1 giây. Nảy sang địch khác giữ 85% sát thương, quay lại cùng địch giữ 65%."
         ]
       },
       {
@@ -22674,26 +22668,24 @@
           "bounce_count": 3,
           "bounce_radius": 315,
           "bounce_decay": 0.85,
-          "seal_trigger_stacks": 3,
+          "seal_trigger_stacks": 4,
           "seal_mark_window": 6,
           "seal_aoe_damage_pct": 118,
           "seal_aoe_radius": 195,
           "seal_stun_chance": 0.4,
           "seal_stun_duration": 1,
           "seal_vfx_duration": 1.6,
-          "seal_trigger_chance": 0.5
+          "seal_trigger_chance": 1,
+          "return_decay": 0.65
         },
         "effects": [],
         "description_rows": [
-          "Disc bounces 3 times within 315px (decay 85%/hop) | Range 835px",
-          "Base hit 78% skill power | 3 consecutive marks: 50% chance to trigger Tu Tuong Phong Tran (resets marks otherwise)",
-          "Tu Tuong Phong Tran: 118.0% skill power AoE (r=195px) + 40% stun 1s",
-          "CD 1.7s"
+          "78% × (1 + 3) · 315px · ✦ 118% · ↻ 1.7s",
+          "Each hit adds a 6s seal. Four trigger a blast with 40% chance to stun for 1s. Bounces retain 85% damage or 65% on the same enemy."
         ],
         "ui_description_rows": [
-          "Phóng Kim Bàn gây 78.0% sức mạnh kỹ năng, nẩy tối đa 3 lượt trong bán kính 315 đơn vị (giảm dần 15%/lượt)",
-          "Mục tiêu trúng liên tiếp 3 ấn có 50% tỷ lệ kích nổ Tứ Tượng Phong Trận gây 118% sức mạnh kỹ năng (bán kính 195 đơn vị) + 40% choáng 1 giây (không nổ sẽ reset ấn)",
-          "Hồi chiêu: 1.7 giây"
+          "78% × (1 + 3) · 315px · ✦ 118% · ↻ 1.7s",
+          "Mỗi lần trúng thêm 1 Kim Ấn trong 6 giây. Đủ 4 ấn chắc chắn nổ, 40% gây choáng 1 giây. Nảy sang địch khác giữ 85% sát thương, quay lại cùng địch giữ 65%."
         ]
       },
       {
@@ -22708,26 +22700,24 @@
           "bounce_count": 4,
           "bounce_radius": 330,
           "bounce_decay": 0.85,
-          "seal_trigger_stacks": 3,
+          "seal_trigger_stacks": 4,
           "seal_mark_window": 6,
           "seal_aoe_damage_pct": 138,
           "seal_aoe_radius": 205,
           "seal_stun_chance": 0.4,
           "seal_stun_duration": 1,
           "seal_vfx_duration": 1.6,
-          "seal_trigger_chance": 0.5
+          "seal_trigger_chance": 1,
+          "return_decay": 0.65
         },
         "effects": [],
         "description_rows": [
-          "Disc bounces 4 times within 330px (decay 85%/hop) | Range 860px",
-          "Base hit 92% skill power | 3 consecutive marks: 50% chance to trigger Tu Tuong Phong Tran (resets marks otherwise)",
-          "Tu Tuong Phong Tran: 138.0% skill power AoE (r=205px) + 40% stun 1s",
-          "CD 1.6s"
+          "92% × (1 + 4) · 330px · ✦ 138% · ↻ 1.6s",
+          "Each hit adds a 6s seal. Four trigger a blast with 40% chance to stun for 1s. Bounces retain 85% damage or 65% on the same enemy."
         ],
         "ui_description_rows": [
-          "Phóng Kim Bàn gây 92.0% sức mạnh kỹ năng, nẩy tối đa 4 lượt trong bán kính 330 đơn vị (giảm dần 15%/lượt)",
-          "Mục tiêu trúng liên tiếp 3 ấn có 50% tỷ lệ kích nổ Tứ Tượng Phong Trận gây 138% sức mạnh kỹ năng (bán kính 205 đơn vị) + 40% choáng 1 giây (không nổ sẽ reset ấn)",
-          "Hồi chiêu: 1.6 giây"
+          "92% × (1 + 4) · 330px · ✦ 138% · ↻ 1.6s",
+          "Mỗi lần trúng thêm 1 Kim Ấn trong 6 giây. Đủ 4 ấn chắc chắn nổ, 40% gây choáng 1 giây. Nảy sang địch khác giữ 85% sát thương, quay lại cùng địch giữ 65%."
         ]
       }
     ],
@@ -22742,8 +22732,8 @@
       }
     ],
     "element": "metal",
-    "description": "Phóng trận bàn xoay bật nẩy giữa kẻ địch trong phạm vi, sát thương yếu dần qua từng lượt nẩy. Mục tiêu trúng liên tiếp 3 ấn có 50% tỷ lệ kích nổ Tứ Tượng Phong Trận gây sát thương diện rộng và 40% tỷ lệ choáng 1 giây (nếu không kích nổ sẽ đặt lại ấn). Trọng số Trận Pháp Sư: 50% Công, 25% HP, 25% Phòng thủ.",
-    "ui_description": "Phóng trận bàn xoay bật nẩy giữa kẻ địch trong phạm vi, sát thương yếu dần qua từng lượt nẩy. Mục tiêu trúng liên tiếp 3 ấn có 50% tỷ lệ kích nổ Tứ Tượng Phong Trận gây sát thương diện rộng và 40% tỷ lệ choáng 1 giây (nếu không kích nổ sẽ đặt lại ấn).",
+    "description": "Kim bàn nảy giữa các mục tiêu và khắc Kim Ấn. Khi tích đủ ấn, mục tiêu phát nổ và có thể làm choáng địch xung quanh.",
+    "ui_description": "Kim bàn nảy giữa các mục tiêu và khắc Kim Ấn. Khi tích đủ ấn, mục tiêu phát nổ và có thể làm choáng địch xung quanh.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -22784,30 +22774,28 @@
           "damage_pct": 32,
           "tick_damage_pct": 18,
           "tick_interval": 0.5,
-          "radius": 165,
-          "duration": 2.5,
+          "radius": 180,
+          "duration": 3,
           "range": 760,
           "cooldown": 7.5,
-          "confuse_chance": 0.5,
+          "confuse_chance": 0.6,
           "confuse_duration": 1.5,
           "vfx_scale": 1
         },
         "effects": [
           {
             "id": "confuse",
-            "chance": 0.5,
+            "chance": 0.6,
             "duration": 1.5
           }
         ],
         "description_rows": [
-          "Illusion array r=165px for 2.5s | Initial 32.0% + 18.0%/0.5s skill power",
-          "50% chance to Confuse targets (random wandering) for 1.5s",
-          "CD 7.5s"
+          "180px · 3s · 32% + 18% × 5 · ↻ 7.5s",
+          "Opening adds one seal. Each enemy rolls once for 60% confusion for 1.5s. Immune bosses lose 15% ATK and attack speed for 3s."
         ],
         "ui_description_rows": [
-          "Triển khai Mê Hồn Đại Trận (bán kính 165 đơn vị, 2.5 giây), nổ 32.0% và gây 18.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "50% tỷ lệ khiến kẻ địch trong trận Hỗn Loạn và di chuyển lung tung trong 1.5 giây",
-          "Hồi chiêu: 7.5 giây"
+          "180px · 3s · 32% + 18% × 5 · ↻ 7.5s",
+          "Khai trận thêm 1 Kim Ấn. Mỗi địch có 60% cơ hội bị mê hoặc 1,5 giây. Boss miễn mê hoặc bị giảm 15% công và tốc đánh trong 3 giây."
         ]
       },
       {
@@ -22816,30 +22804,28 @@
           "damage_pct": 40,
           "tick_damage_pct": 22,
           "tick_interval": 0.5,
-          "radius": 175,
-          "duration": 2.5,
+          "radius": 195,
+          "duration": 3,
           "range": 780,
           "cooldown": 7,
-          "confuse_chance": 0.5,
+          "confuse_chance": 0.6,
           "confuse_duration": 1.5,
           "vfx_scale": 1
         },
         "effects": [
           {
             "id": "confuse",
-            "chance": 0.5,
+            "chance": 0.6,
             "duration": 1.5
           }
         ],
         "description_rows": [
-          "Illusion array r=175px for 2.5s | Initial 40.0% + 22.0%/0.5s skill power",
-          "50% chance to Confuse targets (random wandering) for 1.5s",
-          "CD 7.0s"
+          "195px · 3s · 40% + 22% × 5 · ↻ 7s",
+          "Opening adds one seal. Each enemy rolls once for 60% confusion for 1.5s. Immune bosses lose 15% ATK and attack speed for 3s."
         ],
         "ui_description_rows": [
-          "Triển khai Mê Hồn Đại Trận (bán kính 175 đơn vị, 2.5 giây), nổ 40.0% và gây 22.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "50% tỷ lệ khiến kẻ địch trong trận Hỗn Loạn và di chuyển lung tung trong 1.5 giây",
-          "Hồi chiêu: 7.0 giây"
+          "195px · 3s · 40% + 22% × 5 · ↻ 7s",
+          "Khai trận thêm 1 Kim Ấn. Mỗi địch có 60% cơ hội bị mê hoặc 1,5 giây. Boss miễn mê hoặc bị giảm 15% công và tốc đánh trong 3 giây."
         ]
       },
       {
@@ -22848,30 +22834,28 @@
           "damage_pct": 48,
           "tick_damage_pct": 27,
           "tick_interval": 0.5,
-          "radius": 185,
-          "duration": 3,
+          "radius": 210,
+          "duration": 3.5,
           "range": 800,
           "cooldown": 6.5,
-          "confuse_chance": 0.5,
+          "confuse_chance": 0.6,
           "confuse_duration": 1.5,
           "vfx_scale": 1
         },
         "effects": [
           {
             "id": "confuse",
-            "chance": 0.5,
+            "chance": 0.6,
             "duration": 1.5
           }
         ],
         "description_rows": [
-          "Illusion array r=185px for 3.0s | Initial 48.0% + 27.0%/0.5s skill power",
-          "50% chance to Confuse targets (random wandering) for 1.5s",
-          "CD 6.5s"
+          "210px · 3.5s · 48% + 27% × 6 · ↻ 6.5s",
+          "Opening adds one seal. Each enemy rolls once for 60% confusion for 1.5s. Immune bosses lose 15% ATK and attack speed for 3s."
         ],
         "ui_description_rows": [
-          "Triển khai Mê Hồn Đại Trận (bán kính 185 đơn vị, 3.0 giây), nổ 48.0% và gây 27.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "50% tỷ lệ khiến kẻ địch trong trận Hỗn Loạn và di chuyển lung tung trong 1.5 giây",
-          "Hồi chiêu: 6.5 giây"
+          "210px · 3.5s · 48% + 27% × 6 · ↻ 6.5s",
+          "Khai trận thêm 1 Kim Ấn. Mỗi địch có 60% cơ hội bị mê hoặc 1,5 giây. Boss miễn mê hoặc bị giảm 15% công và tốc đánh trong 3 giây."
         ]
       },
       {
@@ -22880,30 +22864,28 @@
           "damage_pct": 58,
           "tick_damage_pct": 32,
           "tick_interval": 0.5,
-          "radius": 195,
-          "duration": 3,
+          "radius": 225,
+          "duration": 3.5,
           "range": 820,
           "cooldown": 6,
-          "confuse_chance": 0.5,
+          "confuse_chance": 0.6,
           "confuse_duration": 1.5,
           "vfx_scale": 1
         },
         "effects": [
           {
             "id": "confuse",
-            "chance": 0.5,
+            "chance": 0.6,
             "duration": 1.5
           }
         ],
         "description_rows": [
-          "Illusion array r=195px for 3.0s | Initial 58.0% + 32.0%/0.5s skill power",
-          "50% chance to Confuse targets (random wandering) for 1.5s",
-          "CD 6.0s"
+          "225px · 3.5s · 58% + 32% × 6 · ↻ 6s",
+          "Opening adds one seal. Each enemy rolls once for 60% confusion for 1.5s. Immune bosses lose 15% ATK and attack speed for 3s."
         ],
         "ui_description_rows": [
-          "Triển khai Mê Hồn Đại Trận (bán kính 195 đơn vị, 3.0 giây), nổ 58.0% và gây 32.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "50% tỷ lệ khiến kẻ địch trong trận Hỗn Loạn và di chuyển lung tung trong 1.5 giây",
-          "Hồi chiêu: 6.0 giây"
+          "225px · 3.5s · 58% + 32% × 6 · ↻ 6s",
+          "Khai trận thêm 1 Kim Ấn. Mỗi địch có 60% cơ hội bị mê hoặc 1,5 giây. Boss miễn mê hoặc bị giảm 15% công và tốc đánh trong 3 giây."
         ]
       },
       {
@@ -22912,30 +22894,28 @@
           "damage_pct": 70,
           "tick_damage_pct": 38,
           "tick_interval": 0.5,
-          "radius": 210,
-          "duration": 3,
+          "radius": 240,
+          "duration": 4,
           "range": 840,
           "cooldown": 5.5,
-          "confuse_chance": 0.5,
+          "confuse_chance": 0.6,
           "confuse_duration": 1.5,
           "vfx_scale": 1
         },
         "effects": [
           {
             "id": "confuse",
-            "chance": 0.5,
+            "chance": 0.6,
             "duration": 1.5
           }
         ],
         "description_rows": [
-          "Illusion array r=210px for 3.0s | Initial 70.0% + 38.0%/0.5s skill power",
-          "50% chance to Confuse targets (random wandering) for 1.5s",
-          "CD 5.5s"
+          "240px · 4s · 70% + 38% × 7 · ↻ 5.5s",
+          "Opening adds one seal. Each enemy rolls once for 60% confusion for 1.5s. Immune bosses lose 15% ATK and attack speed for 3s."
         ],
         "ui_description_rows": [
-          "Triển khai Mê Hồn Đại Trận (bán kính 210 đơn vị, 3.0 giây), nổ 70.0% và gây 38.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "50% tỷ lệ khiến kẻ địch trong trận Hỗn Loạn và di chuyển lung tung trong 1.5 giây",
-          "Hồi chiêu: 5.5 giây"
+          "240px · 4s · 70% + 38% × 7 · ↻ 5.5s",
+          "Khai trận thêm 1 Kim Ấn. Mỗi địch có 60% cơ hội bị mê hoặc 1,5 giây. Boss miễn mê hoặc bị giảm 15% công và tốc đánh trong 3 giây."
         ]
       }
     ],
@@ -22946,8 +22926,8 @@
       }
     ],
     "element": "metal",
-    "description": "Bày Mê Hồn Đại Trận cổ tự vàng tử kim gây sát thương kẻ địch trong trận, kèm 50% tỷ lệ khiến mục tiêu hỗn loạn di chuyển lung tung trong 1.5 giây. Trọng số Trận Pháp Sư: 50% Công, 25% HP, 25% Phòng thủ.",
-    "ui_description": "Bày Mê Hồn Đại Trận cổ tự vàng tử kim gây sát thương kẻ địch trong trận, kèm 50% tỷ lệ khiến mục tiêu hỗn loạn di chuyển lung tung trong 1.5 giây.",
+    "description": "Trận pháp gây sát thương khi mở trận và theo từng nhịp. Mỗi địch có một lần chịu hiệu ứng mê hoặc trong mỗi trận pháp.",
+    "ui_description": "Trận pháp gây sát thương khi mở trận và theo từng nhịp. Mỗi địch có một lần chịu hiệu ứng mê hoặc trong mỗi trận pháp.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -22987,9 +22967,9 @@
         "stats": {
           "damage_pct": 44,
           "ring_radii": [
-            75,
-            130,
-            185,
+            100,
+            140,
+            190,
             240
           ],
           "ring_count": 4,
@@ -23004,18 +22984,21 @@
           "range": 820,
           "radius": 240,
           "cooldown": 10.5,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "union_cd": 10,
+          "union_radius": 180,
+          "union_damage_pct": 150.0,
+          "union_pull": 60,
+          "union_stun": 0.5
         },
         "effects": [],
         "description_rows": [
-          "4 expanding rings (75/130/185/240px), shockwave reaches 120% ring radius",
-          "Each ring deals 44.0% skill power + 25% stun (0.5s) + light knockback (30px, clamped inside next ring)",
-          "CD 10.5s"
+          "4 × 44% · 240px × 120% · ✦ 150.0% · ↻ 10.5s",
+          "Waves pull, cut DEF by 15%, cut ATK by 15% with 25% stun chance, then slow by 35%. First and last add seals. Two or three fields grant 15% or 30% bonus damage. Triple burst cooldown 10s."
         ],
         "ui_description_rows": [
-          "Mở tuần tự 4 vòng Thiên Cơ (75→240 đơn vị), mỗi vòng phát sóng gây 44.0% sức mạnh kỹ năng",
-          "25% tỷ lệ choáng (0.5 giây) và đẩy lùi nhẹ tối đa 30 đơn vị (giữ gọn trong tầm vòng tiếp theo)",
-          "Hồi chiêu: 10.5 giây"
+          "4 × 44% · 240px × 120% · ✦ 150.0% · ↻ 10.5s",
+          "Bốn sóng lần lượt kéo, giảm 15% thủ, giảm 15% công kèm 25% choáng và làm chậm 35%. Sóng đầu và cuối thêm Kim Ấn. Hai hoặc ba trận tăng 15% hoặc 30% sát thương. Tam Trận Quy Nhất hồi 10 giây."
         ]
       },
       {
@@ -23023,9 +23006,9 @@
         "stats": {
           "damage_pct": 54,
           "ring_radii": [
-            80,
-            140,
-            200,
+            110,
+            155,
+            205,
             260
           ],
           "ring_count": 4,
@@ -23034,24 +23017,27 @@
           "wave_reach_mult": 1.2,
           "stun_chance": 0.25,
           "stun_duration": 0.55,
-          "knockback_distance": 32,
+          "knockback_distance": 30,
           "knockback_duration": 0.14,
           "next_ring_clamp_ratio": 0.9,
           "range": 840,
           "radius": 260,
           "cooldown": 9.8,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "union_cd": 10,
+          "union_radius": 195,
+          "union_damage_pct": 187.5,
+          "union_pull": 70,
+          "union_stun": 0.625
         },
         "effects": [],
         "description_rows": [
-          "4 expanding rings (80/140/200/260px), shockwave reaches 120% ring radius",
-          "Each ring deals 54.0% skill power + 25% stun (0.55s) + light knockback (32px, clamped inside next ring)",
-          "CD 9.8s"
+          "4 × 54% · 260px × 120% · ✦ 187.5% · ↻ 9.8s",
+          "Waves pull, cut DEF by 15%, cut ATK by 15% with 25% stun chance, then slow by 35%. First and last add seals. Two or three fields grant 15% or 30% bonus damage. Triple burst cooldown 10s."
         ],
         "ui_description_rows": [
-          "Mở tuần tự 4 vòng Thiên Cơ (80→260 đơn vị), mỗi vòng phát sóng gây 54.0% sức mạnh kỹ năng",
-          "25% tỷ lệ choáng (0.55 giây) và đẩy lùi nhẹ tối đa 32 đơn vị (giữ gọn trong tầm vòng tiếp theo)",
-          "Hồi chiêu: 9.8 giây"
+          "4 × 54% · 260px × 120% · ✦ 187.5% · ↻ 9.8s",
+          "Bốn sóng lần lượt kéo, giảm 15% thủ, giảm 15% công kèm 25% choáng và làm chậm 35%. Sóng đầu và cuối thêm Kim Ấn. Hai hoặc ba trận tăng 15% hoặc 30% sát thương. Tam Trận Quy Nhất hồi 10 giây."
         ]
       },
       {
@@ -23059,9 +23045,9 @@
         "stats": {
           "damage_pct": 64,
           "ring_radii": [
-            85,
-            148,
-            212,
+            120,
+            170,
+            220,
             275
           ],
           "ring_count": 4,
@@ -23070,24 +23056,27 @@
           "wave_reach_mult": 1.2,
           "stun_chance": 0.25,
           "stun_duration": 0.6,
-          "knockback_distance": 34,
+          "knockback_distance": 30,
           "knockback_duration": 0.14,
           "next_ring_clamp_ratio": 0.9,
           "range": 860,
           "radius": 275,
           "cooldown": 9,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "union_cd": 10,
+          "union_radius": 210,
+          "union_damage_pct": 225.0,
+          "union_pull": 80,
+          "union_stun": 0.75
         },
         "effects": [],
         "description_rows": [
-          "4 expanding rings (85/148/212/275px), shockwave reaches 120% ring radius",
-          "Each ring deals 64.0% skill power + 25% stun (0.6s) + light knockback (34px, clamped inside next ring)",
-          "CD 9.0s"
+          "4 × 64% · 275px × 120% · ✦ 225.0% · ↻ 9s",
+          "Waves pull, cut DEF by 15%, cut ATK by 15% with 25% stun chance, then slow by 35%. First and last add seals. Two or three fields grant 15% or 30% bonus damage. Triple burst cooldown 10s."
         ],
         "ui_description_rows": [
-          "Mở tuần tự 4 vòng Thiên Cơ (85→275 đơn vị), mỗi vòng phát sóng gây 64.0% sức mạnh kỹ năng",
-          "25% tỷ lệ choáng (0.6 giây) và đẩy lùi nhẹ tối đa 34 đơn vị (giữ gọn trong tầm vòng tiếp theo)",
-          "Hồi chiêu: 9.0 giây"
+          "4 × 64% · 275px × 120% · ✦ 225.0% · ↻ 9s",
+          "Bốn sóng lần lượt kéo, giảm 15% thủ, giảm 15% công kèm 25% choáng và làm chậm 35%. Sóng đầu và cuối thêm Kim Ấn. Hai hoặc ba trận tăng 15% hoặc 30% sát thương. Tam Trận Quy Nhất hồi 10 giây."
         ]
       },
       {
@@ -23095,9 +23084,9 @@
         "stats": {
           "damage_pct": 76,
           "ring_radii": [
-            90,
-            155,
-            222,
+            130,
+            185,
+            235,
             288
           ],
           "ring_count": 4,
@@ -23106,24 +23095,27 @@
           "wave_reach_mult": 1.2,
           "stun_chance": 0.25,
           "stun_duration": 0.65,
-          "knockback_distance": 36,
+          "knockback_distance": 30,
           "knockback_duration": 0.14,
           "next_ring_clamp_ratio": 0.9,
           "range": 880,
           "radius": 288,
           "cooldown": 8.2,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "union_cd": 10,
+          "union_radius": 225,
+          "union_damage_pct": 262.5,
+          "union_pull": 90,
+          "union_stun": 0.875
         },
         "effects": [],
         "description_rows": [
-          "4 expanding rings (90/155/222/288px), shockwave reaches 120% ring radius",
-          "Each ring deals 76.0% skill power + 25% stun (0.65s) + light knockback (36px, clamped inside next ring)",
-          "CD 8.2s"
+          "4 × 76% · 288px × 120% · ✦ 262.5% · ↻ 8.2s",
+          "Waves pull, cut DEF by 15%, cut ATK by 15% with 25% stun chance, then slow by 35%. First and last add seals. Two or three fields grant 15% or 30% bonus damage. Triple burst cooldown 10s."
         ],
         "ui_description_rows": [
-          "Mở tuần tự 4 vòng Thiên Cơ (90→288 đơn vị), mỗi vòng phát sóng gây 76.0% sức mạnh kỹ năng",
-          "25% tỷ lệ choáng (0.65 giây) và đẩy lùi nhẹ tối đa 36 đơn vị (giữ gọn trong tầm vòng tiếp theo)",
-          "Hồi chiêu: 8.2 giây"
+          "4 × 76% · 288px × 120% · ✦ 262.5% · ↻ 8.2s",
+          "Bốn sóng lần lượt kéo, giảm 15% thủ, giảm 15% công kèm 25% choáng và làm chậm 35%. Sóng đầu và cuối thêm Kim Ấn. Hai hoặc ba trận tăng 15% hoặc 30% sát thương. Tam Trận Quy Nhất hồi 10 giây."
         ]
       },
       {
@@ -23131,9 +23123,9 @@
         "stats": {
           "damage_pct": 90,
           "ring_radii": [
-            95,
-            162,
-            232,
+            140,
+            200,
+            250,
             300
           ],
           "ring_count": 4,
@@ -23142,24 +23134,27 @@
           "wave_reach_mult": 1.2,
           "stun_chance": 0.25,
           "stun_duration": 0.7,
-          "knockback_distance": 38,
+          "knockback_distance": 30,
           "knockback_duration": 0.14,
           "next_ring_clamp_ratio": 0.9,
           "range": 900,
           "radius": 300,
           "cooldown": 7.5,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "union_cd": 10,
+          "union_radius": 240,
+          "union_damage_pct": 300.0,
+          "union_pull": 100,
+          "union_stun": 1.0
         },
         "effects": [],
         "description_rows": [
-          "4 expanding rings (95/162/232/300px), shockwave reaches 120% ring radius",
-          "Each ring deals 90.0% skill power + 25% stun (0.7s) + light knockback (38px, clamped inside next ring)",
-          "CD 7.5s"
+          "4 × 90% · 300px × 120% · ✦ 300.0% · ↻ 7.5s",
+          "Waves pull, cut DEF by 15%, cut ATK by 15% with 25% stun chance, then slow by 35%. First and last add seals. Two or three fields grant 15% or 30% bonus damage. Triple burst cooldown 10s."
         ],
         "ui_description_rows": [
-          "Mở tuần tự 4 vòng Thiên Cơ (95→300 đơn vị), mỗi vòng phát sóng gây 90.0% sức mạnh kỹ năng",
-          "25% tỷ lệ choáng (0.7 giây) và đẩy lùi nhẹ tối đa 38 đơn vị (giữ gọn trong tầm vòng tiếp theo)",
-          "Hồi chiêu: 7.5 giây"
+          "4 × 90% · 300px × 120% · ✦ 300.0% · ↻ 7.5s",
+          "Bốn sóng lần lượt kéo, giảm 15% thủ, giảm 15% công kèm 25% choáng và làm chậm 35%. Sóng đầu và cuối thêm Kim Ấn. Hai hoặc ba trận tăng 15% hoặc 30% sát thương. Tam Trận Quy Nhất hồi 10 giây."
         ]
       }
     ],
@@ -23174,8 +23169,8 @@
       }
     ],
     "element": "metal",
-    "description": "Khai mở 4 vòng Thiên Cơ từ trong ra ngoài, mỗi vòng phóng sóng xung kích gây sát thương, 25% tỷ lệ choáng và đẩy lùi nhẹ giữ mục tiêu trong tầm vòng tiếp theo. Trọng số Trận Pháp Sư: 50% Công, 25% HP, 25% Phòng thủ.",
-    "ui_description": "Khai mở 4 vòng Thiên Cơ từ trong ra ngoài, mỗi vòng phóng sóng xung kích gây sát thương, 25% tỷ lệ choáng và đẩy lùi nhẹ giữ mục tiêu trong tầm vòng tiếp theo.",
+    "description": "Bốn vòng sóng lần lượt hút địch, giảm phòng thủ, giảm công rồi làm chậm. Vòng thứ ba có thể gây choáng. Vòng đầu và cuối khắc Kim Ấn.",
+    "ui_description": "Bốn vòng sóng lần lượt hút địch, giảm phòng thủ, giảm công rồi làm chậm. Vòng thứ ba có thể gây choáng. Vòng đầu và cuối khắc Kim Ấn.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -23213,23 +23208,24 @@
       {
         "level": 1,
         "stats": {
-          "damage_pct": 24,
-          "converge_damage_pct": 56,
+          "damage_pct": 22,
+          "converge_damage_pct": 46,
           "sword_count": 4,
           "max_hits_per_sword": 3,
           "tick_interval": 0.5,
           "orbit_duration": 3.6,
-          "sword_hit_radius": 58,
+          "sword_hit_radius": 72,
           "slow_percent": 0.3,
           "slow_duration": 0.8,
           "converge_flight_duration": 0.72,
           "converge_stagger": 0.055,
-          "shield_max_hp_pct_per_sword": 0.0025,
-          "shield_duration": 5,
+          "shield_duration": 6,
           "radius": 190,
           "range": 860,
           "cooldown": 14,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "shield_cap_pct": 0.04,
+          "hit_bonus": 0.1
         },
         "effects": [
           {
@@ -23239,36 +23235,35 @@
           }
         ],
         "description_rows": [
-          "Sword array (4 swords, r=190px, 3.6s): 30% Slow, 24.0% skill power burst every 0.5s",
-          "Each sword disappears after hitting 3 times; remaining swords converge on highest-HP target in range",
-          "Converge: 56.0% skill power/sword + 0.25% Hero Max HP Shield per sword (5s) | CD 14.0s"
+          "4 × (22% → 46%) · 3.6s · ↻ 14s",
+          "Slows by 30%. Each sword keeps orbiting after three hits. Each hit boosts convergence by 10%. Final arrival grants a 6s shield capped at 4% max HP."
         ],
         "ui_description_rows": [
-          "Triệu hồi 4 linh kiếm trong trận (bán kính 190 đơn vị, 3.6 giây): làm chậm 30%, gây 24.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "Mỗi thanh kiếm trúng tối đa 3 lượt sẽ biến mất; hết giờ, các thanh kiếm còn lại lao cắm vào mục tiêu nhiều máu nhất trong phạm vi",
-          "Mỗi kiếm quy nhất gây 56.0% sức mạnh kỹ năng và tạo 0.25% Max HP lá chắn (5 giây) · Hồi chiêu: 14.0 giây"
+          "4 × (22% → 46%) · 3.6s · ↻ 14s",
+          "Kiếm trận làm chậm 30%. Mỗi kiếm đánh tối đa 3 lần rồi tiếp tục xoay. Mỗi lần trúng tăng 10% sát thương hội tụ. Khi hội tụ xong nhận khiên tối đa 4% HP trong 6 giây."
         ]
       },
       {
         "level": 2,
         "stats": {
-          "damage_pct": 30,
-          "converge_damage_pct": 68,
+          "damage_pct": 27,
+          "converge_damage_pct": 56,
           "sword_count": 4,
           "max_hits_per_sword": 3,
           "tick_interval": 0.5,
           "orbit_duration": 3.8,
-          "sword_hit_radius": 58,
+          "sword_hit_radius": 72,
           "slow_percent": 0.3,
           "slow_duration": 0.8,
           "converge_flight_duration": 0.72,
           "converge_stagger": 0.055,
-          "shield_max_hp_pct_per_sword": 0.0025,
-          "shield_duration": 5,
+          "shield_duration": 6,
           "radius": 200,
           "range": 880,
           "cooldown": 13,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "shield_cap_pct": 0.04,
+          "hit_bonus": 0.1
         },
         "effects": [
           {
@@ -23278,36 +23273,35 @@
           }
         ],
         "description_rows": [
-          "Sword array (4 swords, r=200px, 3.8s): 30% Slow, 30.0% skill power burst every 0.5s",
-          "Each sword disappears after hitting 3 times; remaining swords converge on highest-HP target in range",
-          "Converge: 68.0% skill power/sword + 0.25% Hero Max HP Shield per sword (5s) | CD 13.0s"
+          "4 × (27% → 56%) · 3.8s · ↻ 13s",
+          "Slows by 30%. Each sword keeps orbiting after three hits. Each hit boosts convergence by 10%. Final arrival grants a 6s shield capped at 4% max HP."
         ],
         "ui_description_rows": [
-          "Triệu hồi 4 linh kiếm trong trận (bán kính 200 đơn vị, 3.8 giây): làm chậm 30%, gây 30.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "Mỗi thanh kiếm trúng tối đa 3 lượt sẽ biến mất; hết giờ, các thanh kiếm còn lại lao cắm vào mục tiêu nhiều máu nhất trong phạm vi",
-          "Mỗi kiếm quy nhất gây 68.0% sức mạnh kỹ năng và tạo 0.25% Max HP lá chắn (5 giây) · Hồi chiêu: 13.0 giây"
+          "4 × (27% → 56%) · 3.8s · ↻ 13s",
+          "Kiếm trận làm chậm 30%. Mỗi kiếm đánh tối đa 3 lần rồi tiếp tục xoay. Mỗi lần trúng tăng 10% sát thương hội tụ. Khi hội tụ xong nhận khiên tối đa 4% HP trong 6 giây."
         ]
       },
       {
         "level": 3,
         "stats": {
-          "damage_pct": 36,
-          "converge_damage_pct": 82,
+          "damage_pct": 32,
+          "converge_damage_pct": 66,
           "sword_count": 7,
           "max_hits_per_sword": 3,
           "tick_interval": 0.5,
           "orbit_duration": 4,
-          "sword_hit_radius": 58,
+          "sword_hit_radius": 72,
           "slow_percent": 0.3,
           "slow_duration": 0.8,
           "converge_flight_duration": 0.72,
           "converge_stagger": 0.055,
-          "shield_max_hp_pct_per_sword": 0.0025,
-          "shield_duration": 5,
+          "shield_duration": 6,
           "radius": 215,
           "range": 900,
           "cooldown": 12,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "shield_cap_pct": 0.04,
+          "hit_bonus": 0.1
         },
         "effects": [
           {
@@ -23317,36 +23311,35 @@
           }
         ],
         "description_rows": [
-          "Sword array (7 swords, r=215px, 4.0s): 30% Slow, 36.0% skill power burst every 0.5s",
-          "Each sword disappears after hitting 3 times; remaining swords converge on highest-HP target in range",
-          "Converge: 82.0% skill power/sword + 0.25% Hero Max HP Shield per sword (5s) | CD 12.0s"
+          "7 × (32% → 66%) · 4s · ↻ 12s",
+          "Slows by 30%. Each sword keeps orbiting after three hits. Each hit boosts convergence by 10%. Final arrival grants a 6s shield capped at 4% max HP."
         ],
         "ui_description_rows": [
-          "Triệu hồi 7 linh kiếm trong trận (bán kính 215 đơn vị, 4.0 giây): làm chậm 30%, gây 36.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "Mỗi thanh kiếm trúng tối đa 3 lượt sẽ biến mất; hết giờ, các thanh kiếm còn lại lao cắm vào mục tiêu nhiều máu nhất trong phạm vi",
-          "Mỗi kiếm quy nhất gây 82.0% sức mạnh kỹ năng và tạo 0.25% Max HP lá chắn (5 giây) · Hồi chiêu: 12.0 giây"
+          "7 × (32% → 66%) · 4s · ↻ 12s",
+          "Kiếm trận làm chậm 30%. Mỗi kiếm đánh tối đa 3 lần rồi tiếp tục xoay. Mỗi lần trúng tăng 10% sát thương hội tụ. Khi hội tụ xong nhận khiên tối đa 4% HP trong 6 giây."
         ]
       },
       {
         "level": 4,
         "stats": {
-          "damage_pct": 44,
-          "converge_damage_pct": 98,
+          "damage_pct": 38,
+          "converge_damage_pct": 78,
           "sword_count": 7,
           "max_hits_per_sword": 3,
           "tick_interval": 0.5,
           "orbit_duration": 4.2,
-          "sword_hit_radius": 58,
+          "sword_hit_radius": 72,
           "slow_percent": 0.3,
           "slow_duration": 0.8,
           "converge_flight_duration": 0.72,
           "converge_stagger": 0.055,
-          "shield_max_hp_pct_per_sword": 0.0025,
-          "shield_duration": 5,
+          "shield_duration": 6,
           "radius": 228,
           "range": 920,
           "cooldown": 11,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "shield_cap_pct": 0.04,
+          "hit_bonus": 0.1
         },
         "effects": [
           {
@@ -23356,36 +23349,35 @@
           }
         ],
         "description_rows": [
-          "Sword array (7 swords, r=228px, 4.2s): 30% Slow, 44.0% skill power burst every 0.5s",
-          "Each sword disappears after hitting 3 times; remaining swords converge on highest-HP target in range",
-          "Converge: 98.0% skill power/sword + 0.25% Hero Max HP Shield per sword (5s) | CD 11.0s"
+          "7 × (38% → 78%) · 4.2s · ↻ 11s",
+          "Slows by 30%. Each sword keeps orbiting after three hits. Each hit boosts convergence by 10%. Final arrival grants a 6s shield capped at 4% max HP."
         ],
         "ui_description_rows": [
-          "Triệu hồi 7 linh kiếm trong trận (bán kính 228 đơn vị, 4.2 giây): làm chậm 30%, gây 44.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "Mỗi thanh kiếm trúng tối đa 3 lượt sẽ biến mất; hết giờ, các thanh kiếm còn lại lao cắm vào mục tiêu nhiều máu nhất trong phạm vi",
-          "Mỗi kiếm quy nhất gây 98.0% sức mạnh kỹ năng và tạo 0.25% Max HP lá chắn (5 giây) · Hồi chiêu: 11.0 giây"
+          "7 × (38% → 78%) · 4.2s · ↻ 11s",
+          "Kiếm trận làm chậm 30%. Mỗi kiếm đánh tối đa 3 lần rồi tiếp tục xoay. Mỗi lần trúng tăng 10% sát thương hội tụ. Khi hội tụ xong nhận khiên tối đa 4% HP trong 6 giây."
         ]
       },
       {
         "level": 5,
         "stats": {
-          "damage_pct": 52,
-          "converge_damage_pct": 118,
+          "damage_pct": 45,
+          "converge_damage_pct": 90,
           "sword_count": 9,
           "max_hits_per_sword": 3,
           "tick_interval": 0.5,
           "orbit_duration": 4.5,
-          "sword_hit_radius": 58,
+          "sword_hit_radius": 72,
           "slow_percent": 0.3,
           "slow_duration": 0.8,
           "converge_flight_duration": 0.72,
           "converge_stagger": 0.055,
-          "shield_max_hp_pct_per_sword": 0.0025,
-          "shield_duration": 5,
+          "shield_duration": 6,
           "radius": 240,
           "range": 950,
           "cooldown": 10,
-          "vfx_scale": 1
+          "vfx_scale": 1,
+          "shield_cap_pct": 0.04,
+          "hit_bonus": 0.1
         },
         "effects": [
           {
@@ -23395,14 +23387,12 @@
           }
         ],
         "description_rows": [
-          "Sword array (9 swords, r=240px, 4.5s): 30% Slow, 52.0% skill power burst every 0.5s",
-          "Each sword disappears after hitting 3 times; remaining swords converge on highest-HP target in range",
-          "Converge: 118.0% skill power/sword + 0.25% Hero Max HP Shield per sword (5s) | CD 10.0s"
+          "9 × (45% → 90%) · 4.5s · ↻ 10s",
+          "Slows by 30%. Each sword keeps orbiting after three hits. Each hit boosts convergence by 10%. Final arrival grants a 6s shield capped at 4% max HP."
         ],
         "ui_description_rows": [
-          "Triệu hồi 9 linh kiếm trong trận (bán kính 240 đơn vị, 4.5 giây): làm chậm 30%, gây 52.0% sức mạnh kỹ năng mỗi 0.5 giây",
-          "Mỗi thanh kiếm trúng tối đa 3 lượt sẽ biến mất; hết giờ, các thanh kiếm còn lại lao cắm vào mục tiêu nhiều máu nhất trong phạm vi",
-          "Mỗi kiếm quy nhất gây 118.0% sức mạnh kỹ năng và tạo 0.25% Max HP lá chắn (5 giây) · Hồi chiêu: 10.0 giây"
+          "9 × (45% → 90%) · 4.5s · ↻ 10s",
+          "Kiếm trận làm chậm 30%. Mỗi kiếm đánh tối đa 3 lần rồi tiếp tục xoay. Mỗi lần trúng tăng 10% sát thương hội tụ. Khi hội tụ xong nhận khiên tối đa 4% HP trong 6 giây."
         ]
       }
     ],
@@ -23417,8 +23407,8 @@
       }
     ],
     "element": "metal",
-    "description": "Triệu hồi Vạn Tượng Kiếm Trận làm chậm 30% và nổ sát thương mỗi 0.5 giây; mỗi thanh kiếm trúng tối đa 3 lượt sẽ biến mất. Hết thời gian trận, các thanh kiếm còn lại lao cắm vào mục tiêu nhiều máu nhất trong phạm vi, gây sát thương và tạo 0.25% Max HP lá chắn mỗi kiếm. Trọng số Trận Pháp Sư: 50% Công, 25% HP, 25% Phòng thủ.",
-    "ui_description": "Triệu hồi Vạn Tượng Kiếm Trận làm chậm 30% và nổ sát thương mỗi 0.5 giây; mỗi thanh kiếm trúng tối đa 3 lượt sẽ biến mất. Hết thời gian trận, các thanh kiếm còn lại lao cắm vào mục tiêu nhiều máu nhất trong phạm vi, gây sát thương và tạo 0.25% Max HP lá chắn mỗi kiếm.",
+    "description": "Phi kiếm xoay quanh trận, gây sát thương và làm chậm địch. Kiếm hội tụ để tấn công lần cuối và tạo khiên cho chủ trận.",
+    "ui_description": "Phi kiếm xoay quanh trận, gây sát thương và làm chậm địch. Kiếm hội tụ để tấn công lần cuối và tạo khiên cho chủ trận.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -23451,8 +23441,8 @@
     "deployment": {
       "type": "line_area"
     },
-    "description": "Bán thân khôi lỗi sau vai dẫn linh tuyến phóng loạt phi châm hình nón 60° gây sát thương hệ Thổ. Lv1 bắn 1 đợt 3 tia, Lv3 đánh 2 đợt 4 tia, Lv5 đánh 2 đợt 5 tia. Trọng số Khôi Lỗi Sư: 50% Phòng thủ, 30% HP, 20% Công.",
-    "ui_description": "Bán thân khôi lỗi phóng loạt phi châm hình nón 60° gây sát thương hệ Thổ. Lv1: 1 đợt 3 tia · Lv3: 2 đợt 4 tia · Lv5: 2 đợt 5 tia.",
+    "description": "Phi châm đầu tiên của mỗi đợt đánh dấu mục tiêu trong 4 giây. Quân triệu hồi ưu tiên mục tiêu này và gây thêm 15% sát thương. Châm có thể đổi mục tiêu một lần nếu địch chết.",
+    "ui_description": "Phi châm đầu tiên của mỗi đợt đánh dấu mục tiêu trong 4 giây. Quân triệu hồi ưu tiên mục tiêu này và gây thêm 15% sát thương. Châm có thể đổi mục tiêu một lần nếu địch chết.",
     "vfx_frames": [
       "hero_7_s0_dart"
     ],
@@ -23488,7 +23478,11 @@
           "damage_pct": 58,
           "cooldown": 3,
           "radius": 26,
-          "vfx_scale": 0.34
+          "vfx_scale": 0.34,
+          "command_duration": 4,
+          "command_damage_bonus": 0.15,
+          "command_range": 650,
+          "retarget_radius": 240
         },
         "effects": [],
         "description_rows": [
@@ -23497,8 +23491,8 @@
           "CD 3.0s"
         ],
         "ui_description_rows": [
-          "Bắn 1 đợt gồm 3 tia phi châm hình nón 60°, gây 58% sức mạnh kỹ năng mỗi tia (hệ Thổ)",
-          "Hồi chiêu: 3 giây"
+          "Bắn 1 đợt, mỗi đợt 3 phi châm. Mỗi châm gây 58% sát thương Thổ.",
+          "Phi châm bắn theo hình quạt 60°. Đánh dấu mục tiêu chính 4 giây để khôi lỗi ưu tiên đánh và gây thêm 15% sát thương. Khi địch chết, châm có thể đổi mục tiêu một lần trong 240 px."
         ]
       },
       {
@@ -23513,7 +23507,11 @@
           "damage_pct": 72,
           "cooldown": 2.8,
           "radius": 26,
-          "vfx_scale": 0.35
+          "vfx_scale": 0.35,
+          "command_duration": 4,
+          "command_damage_bonus": 0.15,
+          "command_range": 650,
+          "retarget_radius": 240
         },
         "effects": [],
         "description_rows": [
@@ -23522,8 +23520,8 @@
           "CD 2.8s"
         ],
         "ui_description_rows": [
-          "Bắn 1 đợt gồm 3 tia phi châm hình nón 60°, gây 72% sức mạnh kỹ năng mỗi tia (hệ Thổ)",
-          "Hồi chiêu: 2.8 giây"
+          "Bắn 1 đợt, mỗi đợt 3 phi châm. Mỗi châm gây 72% sát thương Thổ.",
+          "Phi châm bắn theo hình quạt 60°. Đánh dấu mục tiêu chính 4 giây để khôi lỗi ưu tiên đánh và gây thêm 15% sát thương. Khi địch chết, châm có thể đổi mục tiêu một lần trong 240 px."
         ]
       },
       {
@@ -23538,7 +23536,11 @@
           "damage_pct": 66,
           "cooldown": 2.6,
           "radius": 28,
-          "vfx_scale": 0.36
+          "vfx_scale": 0.36,
+          "command_duration": 4,
+          "command_damage_bonus": 0.15,
+          "command_range": 650,
+          "retarget_radius": 240
         },
         "effects": [],
         "description_rows": [
@@ -23547,8 +23549,8 @@
           "CD 2.6s"
         ],
         "ui_description_rows": [
-          "Bắn 2 đợt, mỗi đợt 4 tia phi châm hình nón 60°, gây 66% sức mạnh kỹ năng mỗi tia (hệ Thổ)",
-          "Hồi chiêu: 2.6 giây"
+          "Bắn 2 đợt, mỗi đợt 4 phi châm. Mỗi châm gây 66% sát thương Thổ.",
+          "Phi châm bắn theo hình quạt 60°. Đánh dấu mục tiêu chính 4 giây để khôi lỗi ưu tiên đánh và gây thêm 15% sát thương. Khi địch chết, châm có thể đổi mục tiêu một lần trong 240 px."
         ]
       },
       {
@@ -23563,7 +23565,11 @@
           "damage_pct": 78,
           "cooldown": 2.4,
           "radius": 28,
-          "vfx_scale": 0.37
+          "vfx_scale": 0.37,
+          "command_duration": 4,
+          "command_damage_bonus": 0.15,
+          "command_range": 650,
+          "retarget_radius": 240
         },
         "effects": [],
         "description_rows": [
@@ -23572,8 +23578,8 @@
           "CD 2.4s"
         ],
         "ui_description_rows": [
-          "Bắn 2 đợt, mỗi đợt 4 tia phi châm hình nón 60°, gây 78% sức mạnh kỹ năng mỗi tia (hệ Thổ)",
-          "Hồi chiêu: 2.4 giây"
+          "Bắn 2 đợt, mỗi đợt 4 phi châm. Mỗi châm gây 78% sát thương Thổ.",
+          "Phi châm bắn theo hình quạt 60°. Đánh dấu mục tiêu chính 4 giây để khôi lỗi ưu tiên đánh và gây thêm 15% sát thương. Khi địch chết, châm có thể đổi mục tiêu một lần trong 240 px."
         ]
       },
       {
@@ -23588,7 +23594,11 @@
           "damage_pct": 84,
           "cooldown": 2.2,
           "radius": 30,
-          "vfx_scale": 0.38
+          "vfx_scale": 0.38,
+          "command_duration": 4,
+          "command_damage_bonus": 0.15,
+          "command_range": 650,
+          "retarget_radius": 240
         },
         "effects": [],
         "description_rows": [
@@ -23597,8 +23607,8 @@
           "CD 2.2s"
         ],
         "ui_description_rows": [
-          "Bắn 2 đợt, mỗi đợt 5 tia phi châm hình nón 60°, gây 84% sức mạnh kỹ năng mỗi tia (hệ Thổ)",
-          "Hồi chiêu: 2.2 giây"
+          "Bắn 2 đợt, mỗi đợt 5 phi châm. Mỗi châm gây 84% sát thương Thổ.",
+          "Phi châm bắn theo hình quạt 60°. Đánh dấu mục tiêu chính 4 giây để khôi lỗi ưu tiên đánh và gây thêm 15% sát thương. Khi địch chết, châm có thể đổi mục tiêu một lần trong 240 px."
         ]
       }
     ]
@@ -23625,8 +23635,8 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Bố trí 3 trụ khép trận pháp Thiên Ti Võng làm chậm 30% địch trong phạm vi; Thiên Ti cắt ngang 6 nhát gây sát thương hệ Thổ kèm hiệu ứng nổ và 20% xác suất choáng 0.5 giây.",
-    "ui_description": "Dựng Thiên Ti Võng làm chậm 30% địch trong phạm vi; Thiên Ti cắt ngang gây sát thương hệ Thổ + nổ + 20% choáng 0.5s.",
+    "description": "Lưới tơ làm chậm địch và cắt 6 lần. Mỗi nhát có 20% cơ hội gây choáng 0,5 giây. Quân triệu hồi trong lưới đánh nhanh hơn, nhận ít sát thương hơn và hồi máu.",
+    "ui_description": "Lưới tơ làm chậm địch và cắt 6 lần. Mỗi nhát có 20% cơ hội gây choáng 0,5 giây. Quân triệu hồi trong lưới đánh nhanh hơn, nhận ít sát thương hơn và hồi máu.",
     "vfx_frames": [
       "hero_7_s2_silk"
     ],
@@ -23667,164 +23677,169 @@
         "stats": {
           "range": 500,
           "radius": 175,
-          "duration": 2.7,
+          "duration": 3,
           "cut_count": 6,
           "cut_delay": 0.52,
           "cut_interval": 0.32,
           "damage_pct": 36,
-          "slow_percent": 0.3,
+          "slow_percent": 0.4,
           "stun_chance": 0.2,
           "stun_duration": 0.5,
-          "cooldown": 8.5
+          "cooldown": 8.5,
+          "ally_bonus": 0.1,
+          "ally_regen": 0.02
         },
         "effects": [
           {
             "id": "slow",
-            "slow_percent": 0.3,
+            "slow_percent": 0.4,
             "duration": 1
           }
         ],
         "description_rows": [
-          "Web r=175px (2.7s), Slow 30% inside web",
+          "Web r=175px (3s), Slow 40% inside web",
           "6 silk cuts: 36% skill power + burst + 20% stun 0.5s",
           "CD 8.5s"
         ],
         "ui_description_rows": [
-          "Trận pháp bán kính 175 làm chậm 30% địch trong phạm vi",
-          "Thiên Ti cắt ngang 6 nhát, mỗi nhát gây 36% sát thương + nổ + 20% choáng 0.5 giây",
-          "Hồi chiêu: 8.5 giây"
+          "Lưới tơ bán kính 175, mỗi nhát cắt gây 36% sát thương Thổ.",
+          "Lưới tồn tại 3 giây, làm chậm 40%. Mỗi nhát trong 6 nhát cắt có 20% gây choáng 0,5 giây. Khôi lỗi trong trận tăng tốc đánh, giảm sát thương nhận và hồi HP."
         ]
       },
       {
         "level": 2,
         "stats": {
           "range": 510,
-          "radius": 182,
-          "duration": 2.7,
+          "radius": 185,
+          "duration": 3,
           "cut_count": 6,
           "cut_delay": 0.52,
           "cut_interval": 0.32,
           "damage_pct": 44,
-          "slow_percent": 0.3,
+          "slow_percent": 0.4,
           "stun_chance": 0.2,
           "stun_duration": 0.5,
-          "cooldown": 8
+          "cooldown": 8,
+          "ally_bonus": 0.12,
+          "ally_regen": 0.025
         },
         "effects": [
           {
             "id": "slow",
-            "slow_percent": 0.3,
+            "slow_percent": 0.4,
             "duration": 1
           }
         ],
         "description_rows": [
-          "Web r=182px (2.7s), Slow 30% inside web",
+          "Web r=185px (3s), Slow 40% inside web",
           "6 silk cuts: 44% skill power + burst + 20% stun 0.5s",
           "CD 8.0s"
         ],
         "ui_description_rows": [
-          "Trận pháp bán kính 182 làm chậm 30% địch trong phạm vi",
-          "Thiên Ti cắt ngang 6 nhát, mỗi nhát gây 44% sát thương + nổ + 20% choáng 0.5 giây",
-          "Hồi chiêu: 8 giây"
+          "Lưới tơ bán kính 185, mỗi nhát cắt gây 44% sát thương Thổ.",
+          "Lưới tồn tại 3 giây, làm chậm 40%. Mỗi nhát trong 6 nhát cắt có 20% gây choáng 0,5 giây. Khôi lỗi trong trận tăng tốc đánh, giảm sát thương nhận và hồi HP."
         ]
       },
       {
         "level": 3,
         "stats": {
           "range": 520,
-          "radius": 190,
-          "duration": 2.7,
+          "radius": 195,
+          "duration": 3,
           "cut_count": 6,
           "cut_delay": 0.52,
           "cut_interval": 0.32,
           "damage_pct": 52,
-          "slow_percent": 0.3,
+          "slow_percent": 0.4,
           "stun_chance": 0.2,
           "stun_duration": 0.5,
-          "cooldown": 7.5
+          "cooldown": 7.5,
+          "ally_bonus": 0.15,
+          "ally_regen": 0.03
         },
         "effects": [
           {
             "id": "slow",
-            "slow_percent": 0.3,
+            "slow_percent": 0.4,
             "duration": 1
           }
         ],
         "description_rows": [
-          "Web r=190px (2.7s), Slow 30% inside web",
+          "Web r=195px (3s), Slow 40% inside web",
           "6 silk cuts: 52% skill power + burst + 20% stun 0.5s",
           "CD 7.5s"
         ],
         "ui_description_rows": [
-          "Trận pháp bán kính 190 làm chậm 30% địch trong phạm vi",
-          "Thiên Ti cắt ngang 6 nhát, mỗi nhát gây 52% sát thương + nổ + 20% choáng 0.5 giây",
-          "Hồi chiêu: 7.5 giây"
+          "Lưới tơ bán kính 195, mỗi nhát cắt gây 52% sát thương Thổ.",
+          "Lưới tồn tại 3 giây, làm chậm 40%. Mỗi nhát trong 6 nhát cắt có 20% gây choáng 0,5 giây. Khôi lỗi trong trận tăng tốc đánh, giảm sát thương nhận và hồi HP."
         ]
       },
       {
         "level": 4,
         "stats": {
           "range": 530,
-          "radius": 198,
-          "duration": 2.7,
+          "radius": 205,
+          "duration": 3,
           "cut_count": 6,
           "cut_delay": 0.52,
           "cut_interval": 0.32,
           "damage_pct": 60,
-          "slow_percent": 0.3,
+          "slow_percent": 0.4,
           "stun_chance": 0.2,
           "stun_duration": 0.5,
-          "cooldown": 7
+          "cooldown": 7,
+          "ally_bonus": 0.18,
+          "ally_regen": 0.035
         },
         "effects": [
           {
             "id": "slow",
-            "slow_percent": 0.3,
+            "slow_percent": 0.4,
             "duration": 1
           }
         ],
         "description_rows": [
-          "Web r=198px (2.7s), Slow 30% inside web",
+          "Web r=205px (3s), Slow 40% inside web",
           "6 silk cuts: 60% skill power + burst + 20% stun 0.5s",
           "CD 7.0s"
         ],
         "ui_description_rows": [
-          "Trận pháp bán kính 198 làm chậm 30% địch trong phạm vi",
-          "Thiên Ti cắt ngang 6 nhát, mỗi nhát gây 60% sát thương + nổ + 20% choáng 0.5 giây",
-          "Hồi chiêu: 7 giây"
+          "Lưới tơ bán kính 205, mỗi nhát cắt gây 60% sát thương Thổ.",
+          "Lưới tồn tại 3 giây, làm chậm 40%. Mỗi nhát trong 6 nhát cắt có 20% gây choáng 0,5 giây. Khôi lỗi trong trận tăng tốc đánh, giảm sát thương nhận và hồi HP."
         ]
       },
       {
         "level": 5,
         "stats": {
           "range": 540,
-          "radius": 205,
-          "duration": 2.7,
+          "radius": 220,
+          "duration": 3,
           "cut_count": 6,
           "cut_delay": 0.52,
           "cut_interval": 0.32,
           "damage_pct": 68,
-          "slow_percent": 0.3,
+          "slow_percent": 0.4,
           "stun_chance": 0.2,
           "stun_duration": 0.5,
-          "cooldown": 6.5
+          "cooldown": 6.5,
+          "ally_bonus": 0.2,
+          "ally_regen": 0.04
         },
         "effects": [
           {
             "id": "slow",
-            "slow_percent": 0.3,
+            "slow_percent": 0.4,
             "duration": 1
           }
         ],
         "description_rows": [
-          "Web r=205px (2.7s), Slow 30% inside web",
+          "Web r=220px (3s), Slow 40% inside web",
           "6 silk cuts: 68% skill power + burst + 20% stun 0.5s",
           "CD 6.5s"
         ],
         "ui_description_rows": [
-          "Trận pháp bán kính 205 làm chậm 30% địch trong phạm vi",
-          "Thiên Ti cắt ngang 6 nhát, mỗi nhát gây 68% sát thương + nổ + 20% choáng 0.5 giây",
-          "Hồi chiêu: 6.5 giây"
+          "Lưới tơ bán kính 220, mỗi nhát cắt gây 68% sát thương Thổ.",
+          "Lưới tồn tại 3 giây, làm chậm 40%. Mỗi nhát trong 6 nhát cắt có 20% gây choáng 0,5 giây. Khôi lỗi trong trận tăng tốc đánh, giảm sát thương nhận và hồi HP."
         ]
       }
     ]
@@ -23851,8 +23866,8 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Triệu hồi Khôi Lỗi tự chiến đấu (HP bằng 10% HP tối đa Hero, có thể bị chọn làm mục tiêu, hết máu tan biến), tồn tại 10 giây. Lv1 triệu hồi 2 bộ, Lv3 triệu hồi 3 bộ, Lv5 triệu hồi 4 bộ. Tái kích hoạt sẽ thu hồi Khôi Lỗi từ kỹ năng 3 trước đó (không ảnh hưởng Khôi Lỗi từ Lĩnh Vực).",
-    "ui_description": "Triệu hồi Khôi Lỗi (10% HP Hero, có thể bị nhắm mục tiêu) tồn tại 10s. Lv1: 2 bộ · Lv3: 3 bộ · Lv5: 4 bộ.",
+    "description": "Gọi 2–4 khôi lỗi trong 10 giây. Mỗi con kế thừa 10% máu tối đa và 10% phòng thủ của Linh Cơ. Dùng lại hồi 40% máu cho quân còn sống, bổ sung quân thiếu và bắn châm đồng loạt. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây.",
+    "ui_description": "Gọi 2–4 khôi lỗi trong 10 giây. Mỗi con kế thừa 10% máu tối đa và 10% phòng thủ của Linh Cơ. Dùng lại hồi 40% máu cho quân còn sống, bổ sung quân thiếu và bắn châm đồng loạt. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây.",
     "vfx_frames": [
       "hero_7_s3_puppet_0"
     ],
@@ -23882,22 +23897,29 @@
           "summon_count": 2,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "damage_pct": 62,
+          "def_pct_of_hero": 0.1,
+          "damage_pct": 49.6,
           "attack_interval": 1,
           "attack_range": 260,
           "move_speed": 190,
-          "cooldown": 10.5
+          "cooldown": 10.5,
+          "repair_ratio": 0.4,
+          "sync_ratio": 0.75,
+          "resonance_duration": 5,
+          "resonance_heal": 0.2,
+          "resonance_damage": 0.2,
+          "resonance_speed": 0.3,
+          "resonance_guard": 0.2
         },
         "effects": [],
         "description_rows": [
           "Summon 2 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 62% skill power (Earth)",
-          "Re-cast replaces previous S3 puppets only | CD 10.5s"
+          "Puppet needle attack: 49.6% skill power (Earth)",
+          "Recast repairs 40% and replaces lost puppets | CD 10.5s"
         ],
         "ui_description_rows": [
-          "Triệu hồi 2 Khôi Lỗi (10% HP Hero, có thể bị chọn mục tiêu) tồn tại 10 giây",
-          "Mỗi phát bắn của Khôi Lỗi gây 62% sức mạnh kỹ năng (hệ Thổ)",
-          "Tái kích hoạt sẽ làm tan biến Khôi Lỗi S3 cũ (không xóa Khôi Lỗi Lĩnh Vực) · Hồi chiêu: 10.5 giây"
+          "Gọi 2 khôi lỗi. Mỗi con đánh mỗi 1 giây, gây 49.6% sát thương.",
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
       {
@@ -23906,22 +23928,29 @@
           "summon_count": 2,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "damage_pct": 76,
+          "def_pct_of_hero": 0.1,
+          "damage_pct": 60.8,
           "attack_interval": 0.95,
           "attack_range": 265,
           "move_speed": 195,
-          "cooldown": 9.8
+          "cooldown": 9.8,
+          "repair_ratio": 0.4,
+          "sync_ratio": 0.75,
+          "resonance_duration": 5,
+          "resonance_heal": 0.2,
+          "resonance_damage": 0.2,
+          "resonance_speed": 0.3,
+          "resonance_guard": 0.2
         },
         "effects": [],
         "description_rows": [
           "Summon 2 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 76% skill power (Earth)",
-          "Re-cast replaces previous S3 puppets only | CD 9.8s"
+          "Puppet needle attack: 60.8% skill power (Earth)",
+          "Recast repairs 40% and replaces lost puppets | CD 9.8s"
         ],
         "ui_description_rows": [
-          "Triệu hồi 2 Khôi Lỗi (10% HP Hero, có thể bị chọn mục tiêu) tồn tại 10 giây",
-          "Mỗi phát bắn của Khôi Lỗi gây 76% sức mạnh kỹ năng (hệ Thổ)",
-          "Tái kích hoạt sẽ làm tan biến Khôi Lỗi S3 cũ · Hồi chiêu: 9.8 giây"
+          "Gọi 2 khôi lỗi. Mỗi con đánh mỗi 0.95 giây, gây 60.8% sát thương.",
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
       {
@@ -23930,22 +23959,29 @@
           "summon_count": 3,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "damage_pct": 72,
+          "def_pct_of_hero": 0.1,
+          "damage_pct": 57.6,
           "attack_interval": 0.92,
           "attack_range": 270,
           "move_speed": 200,
-          "cooldown": 9.2
+          "cooldown": 9.2,
+          "repair_ratio": 0.4,
+          "sync_ratio": 0.75,
+          "resonance_duration": 5,
+          "resonance_heal": 0.2,
+          "resonance_damage": 0.2,
+          "resonance_speed": 0.3,
+          "resonance_guard": 0.2
         },
         "effects": [],
         "description_rows": [
           "Summon 3 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 72% skill power (Earth)",
-          "Re-cast replaces previous S3 puppets only | CD 9.2s"
+          "Puppet needle attack: 57.6% skill power (Earth)",
+          "Recast repairs 40% and replaces lost puppets | CD 9.2s"
         ],
         "ui_description_rows": [
-          "Triệu hồi 3 Khôi Lỗi (10% HP Hero, có thể bị chọn mục tiêu) tồn tại 10 giây",
-          "Mỗi phát bắn của Khôi Lỗi gây 72% sức mạnh kỹ năng (hệ Thổ)",
-          "Tái kích hoạt sẽ làm tan biến Khôi Lỗi S3 cũ · Hồi chiêu: 9.2 giây"
+          "Gọi 3 khôi lỗi. Mỗi con đánh mỗi 0.92 giây, gây 57.6% sát thương.",
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
       {
@@ -23954,22 +23990,29 @@
           "summon_count": 3,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "damage_pct": 84,
+          "def_pct_of_hero": 0.1,
+          "damage_pct": 67.2,
           "attack_interval": 0.88,
           "attack_range": 275,
           "move_speed": 205,
-          "cooldown": 8.6
+          "cooldown": 8.6,
+          "repair_ratio": 0.4,
+          "sync_ratio": 0.75,
+          "resonance_duration": 5,
+          "resonance_heal": 0.2,
+          "resonance_damage": 0.2,
+          "resonance_speed": 0.3,
+          "resonance_guard": 0.2
         },
         "effects": [],
         "description_rows": [
           "Summon 3 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 84% skill power (Earth)",
-          "Re-cast replaces previous S3 puppets only | CD 8.6s"
+          "Puppet needle attack: 67.2% skill power (Earth)",
+          "Recast repairs 40% and replaces lost puppets | CD 8.6s"
         ],
         "ui_description_rows": [
-          "Triệu hồi 3 Khôi Lỗi (10% HP Hero, có thể bị chọn mục tiêu) tồn tại 10 giây",
-          "Mỗi phát bắn của Khôi Lỗi gây 84% sức mạnh kỹ năng (hệ Thổ)",
-          "Tái kích hoạt sẽ làm tan biến Khôi Lỗi S3 cũ · Hồi chiêu: 8.6 giây"
+          "Gọi 3 khôi lỗi. Mỗi con đánh mỗi 0.88 giây, gây 67.2% sát thương.",
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
       {
@@ -23978,22 +24021,29 @@
           "summon_count": 4,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "damage_pct": 88,
+          "def_pct_of_hero": 0.1,
+          "damage_pct": 70.4,
           "attack_interval": 0.85,
           "attack_range": 280,
           "move_speed": 210,
-          "cooldown": 8
+          "cooldown": 8,
+          "repair_ratio": 0.4,
+          "sync_ratio": 0.75,
+          "resonance_duration": 5,
+          "resonance_heal": 0.2,
+          "resonance_damage": 0.2,
+          "resonance_speed": 0.3,
+          "resonance_guard": 0.2
         },
         "effects": [],
         "description_rows": [
           "Summon 4 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 88% skill power (Earth)",
-          "Re-cast replaces previous S3 puppets only | CD 8.0s"
+          "Puppet needle attack: 70.4% skill power (Earth)",
+          "Recast repairs 40% and replaces lost puppets | CD 8.0s"
         ],
         "ui_description_rows": [
-          "Triệu hồi 4 Khôi Lỗi (10% HP Hero, có thể bị chọn mục tiêu) tồn tại 10 giây",
-          "Mỗi phát bắn của Khôi Lỗi gây 88% sức mạnh kỹ năng (hệ Thổ)",
-          "Tái kích hoạt sẽ làm tan biến Khôi Lỗi S3 cũ · Hồi chiêu: 8 giây"
+          "Gọi 4 khôi lỗi. Mỗi con đánh mỗi 0.85 giây, gây 70.4% sát thương.",
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       }
     ]
@@ -24020,8 +24070,8 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Quăng Thiên Cơ Thần Tướng lao thẳng vào mục tiêu, đẩy lùi địch 1 khoảng lớn, tạo vết nứt mặt đất cùng sóng xung kích và triệu hồi Thần Tướng ngay tại vị trí nổ (HP bằng 25% HP tối đa Hero, tồn tại 15 giây). Tái kích hoạt sẽ thu hồi Thần Tướng từ kỹ năng 4 trước đó (không ảnh hưởng Thần Tướng từ Lĩnh Vực).",
-    "ui_description": "Quăng Thiên Cơ Thần Tướng vào mục tiêu đẩy lùi lớn, tạo nứt đất + shockwave và triệu hồi Thần Tướng (25% HP Hero, 15s) tại vị trí nổ.",
+    "description": "Thần Tướng kế thừa 25% máu tối đa và 15% phòng thủ của Linh Cơ, chiến đấu 15 giây. Đáp đất đẩy lùi địch hoặc kéo địch về tâm lưới. Đánh trúng 3 quyền sẽ phóng 3 châm. Dùng lại hồi 50% máu cho Thần Tướng còn sống.",
+    "ui_description": "Thần Tướng kế thừa 25% máu tối đa và 15% phòng thủ của Linh Cơ, chiến đấu 15 giây. Đáp đất đẩy lùi địch hoặc kéo địch về tâm lưới. Đánh trúng 3 quyền sẽ phóng 3 châm. Dùng lại hồi 50% máu cho Thần Tướng còn sống.",
     "vfx_frames": [
       "hero_7_s4_general_attack_0"
     ],
@@ -24067,13 +24117,34 @@
           "knockback_duration": 0.28,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "punch_damage_pct": 82,
+          "def_pct_of_hero": 0.15,
+          "punch_damage_pct": 69.7,
           "punch_radius": 85,
           "attack_interval": 0.92,
           "attack_range": 120,
           "move_speed": 225,
-          "triple_needle_pct": 52,
-          "cooldown": 16.5
+          "triple_needle_pct": 44.2,
+          "cooldown": 16.5,
+          "repair_ratio": 0.5,
+          "leash": 650,
+          "charge_hits": 3,
+          "needle_count": 3,
+          "needle_delay": 0.08,
+          "quake_start": 2.9,
+          "quake_range": 200,
+          "quake_radius": 244,
+          "quake_stun": 1.1,
+          "quake_cooldown": 8,
+          "quake_waves": 2,
+          "quake_interval": 0.5,
+          "quake_ratio": 1,
+          "fists_start": 5.35,
+          "fists_count": 6,
+          "fists_radius": 105,
+          "fists_interval": 0.235,
+          "fists_flight": 0.68,
+          "fists_cooldown": 10,
+          "fists_ratio": 1
         },
         "effects": [
           {
@@ -24084,13 +24155,12 @@
         ],
         "description_rows": [
           "Hurl General to target: 145% skill power AoE (r=185px), large knockback 165px, crack + shockwave",
-          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 82% AoE + Tam Chuyển 3 needles",
-          "Re-cast recalls previous S4 General only | CD 16.5s"
+          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 69.7% AoE + Tam Chuyển 3 needles",
+          "Recast heals 50% and repositions the General | CD 16.5s"
         ],
         "ui_description_rows": [
-          "Quăng Thần Tướng vào mục tiêu gây 145% sát thương vùng, đẩy lùi lớn 165 đơn vị, tạo nứt đất & sóng xung kích",
-          "Triệu hồi Thiên Cơ Thần Tướng tại vị trí nổ (25% HP Hero, tồn tại 15 giây) đánh Cơ Quyền 82% và Tam Chuyển",
-          "Tái kích hoạt sẽ thu hồi Thần Tướng S4 cũ (không gồm Thần Tướng Lĩnh Vực) · Hồi chiêu: 16.5 giây"
+          "Thần Tướng gây 145% sát thương khi đáp đất, 69.7% mỗi quyền và 44.2% mỗi phi châm.",
+          "Thần Tướng có 25% HP tối đa của Linh Cơ và chiến đấu 15 giây. Đáp đất đẩy lùi địch hoặc hút về tâm lưới. Sau 3 quyền phóng 3 châm, có Địa Chấn và Lục Quyền. Tái lâm hồi 50% HP."
         ]
       },
       {
@@ -24103,13 +24173,34 @@
           "knockback_duration": 0.28,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "punch_damage_pct": 94,
+          "def_pct_of_hero": 0.15,
+          "punch_damage_pct": 79.9,
           "punch_radius": 88,
           "attack_interval": 0.9,
           "attack_range": 122,
           "move_speed": 230,
-          "triple_needle_pct": 60,
-          "cooldown": 15.5
+          "triple_needle_pct": 51,
+          "cooldown": 15.5,
+          "repair_ratio": 0.5,
+          "leash": 650,
+          "charge_hits": 3,
+          "needle_count": 3,
+          "needle_delay": 0.08,
+          "quake_start": 2.9,
+          "quake_range": 200,
+          "quake_radius": 244,
+          "quake_stun": 1.1,
+          "quake_cooldown": 8,
+          "quake_waves": 2,
+          "quake_interval": 0.5,
+          "quake_ratio": 1,
+          "fists_start": 5.35,
+          "fists_count": 6,
+          "fists_radius": 105,
+          "fists_interval": 0.235,
+          "fists_flight": 0.68,
+          "fists_cooldown": 10,
+          "fists_ratio": 1
         },
         "effects": [
           {
@@ -24120,13 +24211,12 @@
         ],
         "description_rows": [
           "Hurl General to target: 170% skill power AoE (r=190px), large knockback 170px, crack + shockwave",
-          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 94% AoE + Tam Chuyển 3 needles",
-          "Re-cast recalls previous S4 General only | CD 15.5s"
+          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 79.9% AoE + Tam Chuyển 3 needles",
+          "Recast heals 50% and repositions the General | CD 15.5s"
         ],
         "ui_description_rows": [
-          "Quăng Thần Tướng vào mục tiêu gây 170% sát thương vùng, đẩy lùi lớn 170 đơn vị, tạo nứt đất & sóng xung kích",
-          "Triệu hồi Thiên Cơ Thần Tướng tại vị trí nổ (25% HP Hero, tồn tại 15 giây) đánh Cơ Quyền 94% và Tam Chuyển",
-          "Hồi chiêu: 15.5 giây"
+          "Thần Tướng gây 170% sát thương khi đáp đất, 79.9% mỗi quyền và 51% mỗi phi châm.",
+          "Thần Tướng có 25% HP tối đa của Linh Cơ và chiến đấu 15 giây. Đáp đất đẩy lùi địch hoặc hút về tâm lưới. Sau 3 quyền phóng 3 châm, có Địa Chấn và Lục Quyền. Tái lâm hồi 50% HP."
         ]
       },
       {
@@ -24139,13 +24229,34 @@
           "knockback_duration": 0.3,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "punch_damage_pct": 106,
+          "def_pct_of_hero": 0.15,
+          "punch_damage_pct": 90.1,
           "punch_radius": 90,
           "attack_interval": 0.88,
           "attack_range": 124,
           "move_speed": 235,
-          "triple_needle_pct": 68,
-          "cooldown": 14.5
+          "triple_needle_pct": 57.8,
+          "cooldown": 14.5,
+          "repair_ratio": 0.5,
+          "leash": 650,
+          "charge_hits": 3,
+          "needle_count": 3,
+          "needle_delay": 0.08,
+          "quake_start": 2.9,
+          "quake_range": 200,
+          "quake_radius": 244,
+          "quake_stun": 1.1,
+          "quake_cooldown": 8,
+          "quake_waves": 2,
+          "quake_interval": 0.5,
+          "quake_ratio": 1,
+          "fists_start": 5.35,
+          "fists_count": 6,
+          "fists_radius": 105,
+          "fists_interval": 0.235,
+          "fists_flight": 0.68,
+          "fists_cooldown": 10,
+          "fists_ratio": 1
         },
         "effects": [
           {
@@ -24156,13 +24267,12 @@
         ],
         "description_rows": [
           "Hurl General to target: 195% skill power AoE (r=195px), large knockback 175px, crack + shockwave",
-          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 106% AoE + Tam Chuyển 3 needles",
-          "Re-cast recalls previous S4 General only | CD 14.5s"
+          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 90.1% AoE + Tam Chuyển 3 needles",
+          "Recast heals 50% and repositions the General | CD 14.5s"
         ],
         "ui_description_rows": [
-          "Quăng Thần Tướng vào mục tiêu gây 195% sát thương vùng, đẩy lùi lớn 175 đơn vị, tạo nứt đất & sóng xung kích",
-          "Triệu hồi Thiên Cơ Thần Tướng tại vị trí nổ (25% HP Hero, tồn tại 15 giây) đánh Cơ Quyền 106% và Tam Chuyển",
-          "Hồi chiêu: 14.5 giây"
+          "Thần Tướng gây 195% sát thương khi đáp đất, 90.1% mỗi quyền và 57.8% mỗi phi châm.",
+          "Thần Tướng có 25% HP tối đa của Linh Cơ và chiến đấu 15 giây. Đáp đất đẩy lùi địch hoặc hút về tâm lưới. Sau 3 quyền phóng 3 châm, có Địa Chấn và Lục Quyền. Tái lâm hồi 50% HP."
         ]
       },
       {
@@ -24175,13 +24285,34 @@
           "knockback_duration": 0.3,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "punch_damage_pct": 118,
+          "def_pct_of_hero": 0.15,
+          "punch_damage_pct": 100.3,
           "punch_radius": 92,
           "attack_interval": 0.86,
           "attack_range": 126,
           "move_speed": 240,
-          "triple_needle_pct": 76,
-          "cooldown": 13.5
+          "triple_needle_pct": 64.6,
+          "cooldown": 13.5,
+          "repair_ratio": 0.5,
+          "leash": 650,
+          "charge_hits": 3,
+          "needle_count": 3,
+          "needle_delay": 0.08,
+          "quake_start": 2.9,
+          "quake_range": 200,
+          "quake_radius": 244,
+          "quake_stun": 1.1,
+          "quake_cooldown": 8,
+          "quake_waves": 2,
+          "quake_interval": 0.5,
+          "quake_ratio": 1,
+          "fists_start": 5.35,
+          "fists_count": 6,
+          "fists_radius": 105,
+          "fists_interval": 0.235,
+          "fists_flight": 0.68,
+          "fists_cooldown": 10,
+          "fists_ratio": 1
         },
         "effects": [
           {
@@ -24192,13 +24323,12 @@
         ],
         "description_rows": [
           "Hurl General to target: 220% skill power AoE (r=200px), large knockback 180px, crack + shockwave",
-          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 118% AoE + Tam Chuyển 3 needles",
-          "Re-cast recalls previous S4 General only | CD 13.5s"
+          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 100.3% AoE + Tam Chuyển 3 needles",
+          "Recast heals 50% and repositions the General | CD 13.5s"
         ],
         "ui_description_rows": [
-          "Quăng Thần Tướng vào mục tiêu gây 220% sát thương vùng, đẩy lùi lớn 180 đơn vị, tạo nứt đất & sóng xung kích",
-          "Triệu hồi Thiên Cơ Thần Tướng tại vị trí nổ (25% HP Hero, tồn tại 15 giây) đánh Cơ Quyền 118% và Tam Chuyển",
-          "Hồi chiêu: 13.5 giây"
+          "Thần Tướng gây 220% sát thương khi đáp đất, 100.3% mỗi quyền và 64.6% mỗi phi châm.",
+          "Thần Tướng có 25% HP tối đa của Linh Cơ và chiến đấu 15 giây. Đáp đất đẩy lùi địch hoặc hút về tâm lưới. Sau 3 quyền phóng 3 châm, có Địa Chấn và Lục Quyền. Tái lâm hồi 50% HP."
         ]
       },
       {
@@ -24211,13 +24341,34 @@
           "knockback_duration": 0.32,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "punch_damage_pct": 130,
+          "def_pct_of_hero": 0.15,
+          "punch_damage_pct": 110.5,
           "punch_radius": 95,
           "attack_interval": 0.84,
           "attack_range": 130,
           "move_speed": 245,
-          "triple_needle_pct": 84,
-          "cooldown": 12.5
+          "triple_needle_pct": 71.4,
+          "cooldown": 12.5,
+          "repair_ratio": 0.5,
+          "leash": 650,
+          "charge_hits": 3,
+          "needle_count": 3,
+          "needle_delay": 0.08,
+          "quake_start": 2.9,
+          "quake_range": 200,
+          "quake_radius": 244,
+          "quake_stun": 1.1,
+          "quake_cooldown": 8,
+          "quake_waves": 2,
+          "quake_interval": 0.5,
+          "quake_ratio": 1,
+          "fists_start": 5.35,
+          "fists_count": 6,
+          "fists_radius": 105,
+          "fists_interval": 0.235,
+          "fists_flight": 0.68,
+          "fists_cooldown": 10,
+          "fists_ratio": 1
         },
         "effects": [
           {
@@ -24228,13 +24379,12 @@
         ],
         "description_rows": [
           "Hurl General to target: 250% skill power AoE (r=210px), large knockback 190px, crack + shockwave",
-          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 130% AoE + Tam Chuyển 3 needles",
-          "Re-cast recalls previous S4 General only | CD 12.5s"
+          "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 110.5% AoE + Tam Chuyển 3 needles",
+          "Recast heals 50% and repositions the General | CD 12.5s"
         ],
         "ui_description_rows": [
-          "Quăng Thần Tướng vào mục tiêu gây 250% sát thương vùng, đẩy lùi lớn 190 đơn vị, tạo nứt đất & sóng xung kích",
-          "Triệu hồi Thiên Cơ Thần Tướng tại vị trí nổ (25% HP Hero, tồn tại 15 giây) đánh Cơ Quyền 130% và Tam Chuyển",
-          "Hồi chiêu: 12.5 giây"
+          "Thần Tướng gây 250% sát thương khi đáp đất, 110.5% mỗi quyền và 71.4% mỗi phi châm.",
+          "Thần Tướng có 25% HP tối đa của Linh Cơ và chiến đấu 15 giây. Đáp đất đẩy lùi địch hoặc hút về tâm lưới. Sau 3 quyền phóng 3 châm, có Địa Chấn và Lục Quyền. Tái lâm hồi 50% HP."
         ]
       }
     ]
@@ -24261,8 +24411,8 @@
     "deployment": {
       "type": "projectile"
     },
-    "description": "Thổi ngọc tiêu phóng lá ngọc đánh trúng mục tiêu rồi dội sang kẻ địch khác trong phạm vi chỉ định, sát thương nhánh dội giảm 50%. Lv1 dội 1 mục tiêu, Lv3 dội 2 mục tiêu, Lv5 dội 3 mục tiêu. Mỗi lần gây sát thương tích 1 Thú Ấn.",
-    "ui_description": "Phóng lá ngọc đánh dội sang kẻ địch lân cận (sát thương dội bằng 50%). Lv1: 1 mục tiêu · Lv3: 2 mục tiêu · Lv5: 3 mục tiêu. Mỗi hit tích 1 Thú Ấn.",
+    "description": "Lá ngọc dội sang địch gần đó với 50% sát thương. Nhánh thiếu mục tiêu quay lại gây 25% mỗi nhánh, cộng tối đa 1 ấn hồi kích.",
+    "ui_description": "Lá ngọc dội sang địch gần đó với 50% sát thương. Nhánh thiếu mục tiêu quay lại gây 25% mỗi nhánh, cộng tối đa 1 ấn hồi kích.",
     "vfx_frames": [
       "hero_8_jade_leaf"
     ],
@@ -24304,13 +24454,12 @@
         "effects": [],
         "description_rows": [
           "Jade leaf deals 88% skill power (Wood) and bounces to 1 nearby enemy(s) within 240px at 50% damage",
-          "Each damage hit applies +1 Beast Mark",
+          "Unused branches return at 25% each, +1 mark total on return",
           "CD 2.6s"
         ],
         "ui_description_rows": [
-          "Phóng lá ngọc gây 88% sát thương hệ Mộc, dội sang 1 kẻ địch trong 240px (50% sát thương)",
-          "Mỗi lần gây sát thương tích 1 Thú Ấn",
-          "Hồi chiêu: 2.6 giây"
+          "Lá ngọc gây 88% sát thương rồi dội sang 1 mục tiêu khác với 50% sát thương.",
+          "Lá ngọc dội sang địch gần đó với 50% sát thương. Nhánh thiếu mục tiêu quay lại gây 25% mỗi nhánh, cộng tối đa 1 ấn hồi kích."
         ]
       },
       {
@@ -24329,13 +24478,12 @@
         "effects": [],
         "description_rows": [
           "Jade leaf deals 102% skill power (Wood) and bounces to 1 nearby enemy(s) within 240px at 50% damage",
-          "Each damage hit applies +1 Beast Mark",
+          "Unused branches return at 25% each, +1 mark total on return",
           "CD 2.45s"
         ],
         "ui_description_rows": [
-          "Phóng lá ngọc gây 102% sát thương hệ Mộc, dội sang 1 kẻ địch trong 240px (50% sát thương)",
-          "Mỗi lần gây sát thương tích 1 Thú Ấn",
-          "Hồi chiêu: 2.45 giây"
+          "Lá ngọc gây 102% sát thương rồi dội sang 1 mục tiêu khác với 50% sát thương.",
+          "Lá ngọc dội sang địch gần đó với 50% sát thương. Nhánh thiếu mục tiêu quay lại gây 25% mỗi nhánh, cộng tối đa 1 ấn hồi kích."
         ]
       },
       {
@@ -24354,13 +24502,12 @@
         "effects": [],
         "description_rows": [
           "Jade leaf deals 114% skill power (Wood) and bounces to 2 nearby enemy(s) within 240px at 50% damage",
-          "Each damage hit applies +1 Beast Mark",
+          "Unused branches return at 25% each, +1 mark total on return",
           "CD 2.3s"
         ],
         "ui_description_rows": [
-          "Phóng lá ngọc gây 114% sát thương hệ Mộc, dội sang 2 kẻ địch trong 240px (50% sát thương)",
-          "Mỗi lần gây sát thương tích 1 Thú Ấn",
-          "Hồi chiêu: 2.3 giây"
+          "Lá ngọc gây 114% sát thương rồi dội sang 2 mục tiêu khác với 50% sát thương.",
+          "Lá ngọc dội sang địch gần đó với 50% sát thương. Nhánh thiếu mục tiêu quay lại gây 25% mỗi nhánh, cộng tối đa 1 ấn hồi kích."
         ]
       },
       {
@@ -24379,13 +24526,12 @@
         "effects": [],
         "description_rows": [
           "Jade leaf deals 128% skill power (Wood) and bounces to 2 nearby enemy(s) within 240px at 50% damage",
-          "Each damage hit applies +1 Beast Mark",
+          "Unused branches return at 25% each, +1 mark total on return",
           "CD 2.15s"
         ],
         "ui_description_rows": [
-          "Phóng lá ngọc gây 128% sát thương hệ Mộc, dội sang 2 kẻ địch trong 240px (50% sát thương)",
-          "Mỗi lần gây sát thương tích 1 Thú Ấn",
-          "Hồi chiêu: 2.15 giây"
+          "Lá ngọc gây 128% sát thương rồi dội sang 2 mục tiêu khác với 50% sát thương.",
+          "Lá ngọc dội sang địch gần đó với 50% sát thương. Nhánh thiếu mục tiêu quay lại gây 25% mỗi nhánh, cộng tối đa 1 ấn hồi kích."
         ]
       },
       {
@@ -24404,13 +24550,12 @@
         "effects": [],
         "description_rows": [
           "Jade leaf deals 145% skill power (Wood) and bounces to 3 nearby enemy(s) within 240px at 50% damage",
-          "Each damage hit applies +1 Beast Mark",
+          "Unused branches return at 25% each, +1 mark total on return",
           "CD 2.0s"
         ],
         "ui_description_rows": [
-          "Phóng lá ngọc gây 145% sát thương hệ Mộc, dội sang 3 kẻ địch trong 240px (50% sát thương)",
-          "Mỗi lần gây sát thương tích 1 Thú Ấn",
-          "Hồi chiêu: 2.0 giây"
+          "Lá ngọc gây 145% sát thương rồi dội sang 3 mục tiêu khác với 50% sát thương.",
+          "Lá ngọc dội sang địch gần đó với 50% sát thương. Nhánh thiếu mục tiêu quay lại gây 25% mỗi nhánh, cộng tối đa 1 ấn hồi kích."
         ]
       }
     ]
@@ -24437,8 +24582,8 @@
     "deployment": {
       "type": "melee_dash"
     },
-    "description": "Triệu linh hồ lao vồ chéo liên tiếp nhiều nhịp (Lv1: 3 nhịp, Lv3: 4 nhịp, Lv5: 5 nhịp). Nếu mục tiêu chết giữa chừng, linh hồ nhảy sang kẻ địch gần nhất trong 240px. Mỗi nhịp có 30% gây Chảy Máu và tích 1 Thú Ấn.",
-    "ui_description": "Linh hồ vồ liên tiếp (Lv1: 3 nhịp · Lv3: 4 nhịp · Lv5: 5 nhịp), tự đổi mục tiêu trong 240px nếu địch chết. 30% gây Chảy Máu, mỗi hit tích 1 Thú Ấn.",
+    "description": "Linh hồ ưu tiên địch có 3 ấn. Mỗi cú vồ tích 1 ấn và có 30% gây chảy máu. Cú cuối gây 150% sát thương một nhịp, tích 2 ấn và luôn gây chảy máu.",
+    "ui_description": "Linh hồ ưu tiên địch có 3 ấn. Mỗi cú vồ tích 1 ấn và có 30% gây chảy máu. Cú cuối gây 150% sát thương một nhịp, tích 2 ấn và luôn gây chảy máu.",
     "vfx_frames": [
       "hero_8_fox_run",
       "hero_8_claw"
@@ -24489,13 +24634,12 @@
         ],
         "description_rows": [
           "Spirit Fox strikes 3 times for 76% skill power/hit (Wood); retargets within 240px on kill",
-          "30% chance to inflict Bleed (24%/s for 4s), +1 Beast Mark per hit",
+          "30% chance to inflict Bleed (24%/s for 4s), final hit deals 150%, guarantees bleed and grants 2 marks",
           "CD 6.2s"
         ],
         "ui_description_rows": [
-          "Linh hồ nhảy 3 nhịp gây 76% sát thương mỗi nhịp, tự nhảy sang địch kế trong 240px khi hạ gục",
-          "30% gây Chảy Máu (24%/s trong 4s) và tích 1 Thú Ấn mỗi nhịp",
-          "Hồi chiêu: 6.2 giây"
+          "Linh hồ vồ 3 lần, mỗi lần gây 76% sát thương. Chảy máu gây 24% mỗi giây trong 4 giây.",
+          "Linh hồ ưu tiên địch có 3 ấn. Mỗi cú vồ tích 1 ấn và có 30% gây chảy máu. Cú cuối gây 150% sát thương một nhịp, tích 2 ấn và luôn gây chảy máu."
         ]
       },
       {
@@ -24522,13 +24666,12 @@
         ],
         "description_rows": [
           "Spirit Fox strikes 3 times for 88% skill power/hit (Wood); retargets within 240px on kill",
-          "30% chance to inflict Bleed (28%/s for 4s), +1 Beast Mark per hit",
+          "30% chance to inflict Bleed (28%/s for 4s), final hit deals 150%, guarantees bleed and grants 2 marks",
           "CD 5.9s"
         ],
         "ui_description_rows": [
-          "Linh hồ nhảy 3 nhịp gây 88% sát thương mỗi nhịp, tự nhảy sang địch kế trong 240px khi hạ gục",
-          "30% gây Chảy Máu (28%/s trong 4s) và tích 1 Thú Ấn mỗi nhịp",
-          "Hồi chiêu: 5.9 giây"
+          "Linh hồ vồ 3 lần, mỗi lần gây 88% sát thương. Chảy máu gây 28% mỗi giây trong 4 giây.",
+          "Linh hồ ưu tiên địch có 3 ấn. Mỗi cú vồ tích 1 ấn và có 30% gây chảy máu. Cú cuối gây 150% sát thương một nhịp, tích 2 ấn và luôn gây chảy máu."
         ]
       },
       {
@@ -24555,13 +24698,12 @@
         ],
         "description_rows": [
           "Spirit Fox strikes 4 times for 96% skill power/hit (Wood); retargets within 240px on kill",
-          "30% chance to inflict Bleed (32%/s for 4s), +1 Beast Mark per hit",
+          "30% chance to inflict Bleed (32%/s for 4s), final hit deals 150%, guarantees bleed and grants 2 marks",
           "CD 5.6s"
         ],
         "ui_description_rows": [
-          "Linh hồ nhảy 4 nhịp gây 96% sát thương mỗi nhịp, tự nhảy sang địch kế trong 240px khi hạ gục",
-          "30% gây Chảy Máu (32%/s trong 4s) và tích 1 Thú Ấn mỗi nhịp",
-          "Hồi chiêu: 5.6 giây"
+          "Linh hồ vồ 4 lần, mỗi lần gây 96% sát thương. Chảy máu gây 32% mỗi giây trong 4 giây.",
+          "Linh hồ ưu tiên địch có 3 ấn. Mỗi cú vồ tích 1 ấn và có 30% gây chảy máu. Cú cuối gây 150% sát thương một nhịp, tích 2 ấn và luôn gây chảy máu."
         ]
       },
       {
@@ -24588,13 +24730,12 @@
         ],
         "description_rows": [
           "Spirit Fox strikes 4 times for 108% skill power/hit (Wood); retargets within 240px on kill",
-          "30% chance to inflict Bleed (36%/s for 4s), +1 Beast Mark per hit",
+          "30% chance to inflict Bleed (36%/s for 4s), final hit deals 150%, guarantees bleed and grants 2 marks",
           "CD 5.3s"
         ],
         "ui_description_rows": [
-          "Linh hồ nhảy 4 nhịp gây 108% sát thương mỗi nhịp, tự nhảy sang địch kế trong 240px khi hạ gục",
-          "30% gây Chảy Máu (36%/s trong 4s) và tích 1 Thú Ấn mỗi nhịp",
-          "Hồi chiêu: 5.3 giây"
+          "Linh hồ vồ 4 lần, mỗi lần gây 108% sát thương. Chảy máu gây 36% mỗi giây trong 4 giây.",
+          "Linh hồ ưu tiên địch có 3 ấn. Mỗi cú vồ tích 1 ấn và có 30% gây chảy máu. Cú cuối gây 150% sát thương một nhịp, tích 2 ấn và luôn gây chảy máu."
         ]
       },
       {
@@ -24621,13 +24762,12 @@
         ],
         "description_rows": [
           "Spirit Fox strikes 5 times for 120% skill power/hit (Wood); retargets within 240px on kill",
-          "30% chance to inflict Bleed (42%/s for 4s), +1 Beast Mark per hit",
+          "30% chance to inflict Bleed (42%/s for 4s), final hit deals 150%, guarantees bleed and grants 2 marks",
           "CD 5.0s"
         ],
         "ui_description_rows": [
-          "Linh hồ nhảy 5 nhịp gây 120% sát thương mỗi nhịp, tự nhảy sang địch kế trong 240px khi hạ gục",
-          "30% gây Chảy Máu (42%/s trong 4s) và tích 1 Thú Ấn mỗi nhịp",
-          "Hồi chiêu: 5.0 giây"
+          "Linh hồ vồ 5 lần, mỗi lần gây 120% sát thương. Chảy máu gây 42% mỗi giây trong 4 giây.",
+          "Linh hồ ưu tiên địch có 3 ấn. Mỗi cú vồ tích 1 ấn và có 30% gây chảy máu. Cú cuối gây 150% sát thương một nhịp, tích 2 ấn và luôn gây chảy máu."
         ]
       }
     ]
@@ -24649,13 +24789,13 @@
     "icon_id": "hero_8_skill_3",
     "positioning": {
       "type": "enemy_position",
-      "hit_rule": "aoe"
+      "hit_rule": "single_target"
     },
     "deployment": {
       "type": "passive_proc"
     },
-    "description": "Nội tại: Khi mục tiêu tích đủ 3 Thú Ấn sẽ kích hoạt bắn Linh Khế Nhất Chỉ gây nổ vùng, đẩy lùi và có 30% gây Choáng 0.5 giây. Nếu mục tiêu tích liên tiếp bội số 3 ấn sẽ bắn liên tiếp nhiều đợt. Tăng cấp tăng bán kính nổ và sát thương.",
-    "ui_description": "Nội tại: Đủ 3 Thú Ấn bắn mũi tên linh lực gây nổ vùng, đẩy lùi và 30% choáng 0.5s. Tích x3 liên tiếp sẽ bắn liên tiếp. Tăng cấp tăng diện tích nổ và sát thương.",
+    "description": "Đủ 4 Thú Ấn, linh tiễn chỉ đánh và đẩy lùi mục tiêu mang ấn, có 30% gây choáng 0,5 giây. Ấn hết sau 6 giây không tích thêm. Địch gần đó có 3 ấn nhận thêm 1 ấn, tối đa 5 mũi tên phụ mỗi chuỗi.",
+    "ui_description": "Đủ 4 Thú Ấn, linh tiễn chỉ đánh và đẩy lùi mục tiêu mang ấn, có 30% gây choáng 0,5 giây. Ấn hết sau 6 giây không tích thêm. Địch gần đó có 3 ấn nhận thêm 1 ấn, tối đa 5 mũi tên phụ mỗi chuỗi.",
     "vfx_frames": [
       "hero_8_linh_khe_chi",
       "hero_8_spirit_paw"
@@ -24686,15 +24826,14 @@
       {
         "level": 1,
         "stats": {
-          "trigger_marks": 3,
+          "trigger_marks": 4,
           "damage_pct": 135,
           "radius": 120,
           "knockback_distance": 90,
           "knockback_duration": 0.24,
           "stun_chance": 0.3,
           "stun_duration": 0.5,
-          "chain_interval": 0.22,
-          "cooldown": 0.5
+          "chain_interval": 0.22
         },
         "effects": [
           {
@@ -24709,26 +24848,25 @@
           }
         ],
         "description_rows": [
-          "Passive: At 3 Beast Marks, fires Spirit Arrow exploding in r=120px for 135% skill power (Wood)",
-          "Knockback 90px and 30% Stun 0.5s; chains repeatedly on multiples of 3 marks"
+          "At 4 Beast Marks, a Spirit Arrow hits only the marked foe for 135% skill power (Wood). Mark spread radius 120px.",
+          "Knockback 90px and 30% chance to stun for 0.5s. Nearby foes with 3 marks gain 1 mark, up to 5 extra arrows per chain."
         ],
         "ui_description_rows": [
-          "Nội tại: Đủ 3 Thú Ấn bắn Linh Khế Nhất Chỉ gây nổ bán kính 120px với 135% sát thương hệ Mộc",
-          "Đẩy lùi 90px và 30% gây Choáng 0.5 giây; tích liên tiếp x3 ấn sẽ bắn liên tiếp"
+          "Linh tiễn gây 135% sát thương lên một mục tiêu và đẩy lùi 90 đơn vị. Bán kính truyền ấn: 120.",
+          "Đủ 4 Thú Ấn, linh tiễn chỉ đánh và đẩy lùi mục tiêu mang ấn, có 30% gây choáng 0,5 giây. Ấn hết sau 6 giây không tích thêm. Địch gần đó có 3 ấn nhận thêm 1 ấn, tối đa 5 mũi tên phụ mỗi chuỗi."
         ]
       },
       {
         "level": 2,
         "stats": {
-          "trigger_marks": 3,
+          "trigger_marks": 4,
           "damage_pct": 160,
           "radius": 135,
           "knockback_distance": 96,
           "knockback_duration": 0.24,
           "stun_chance": 0.3,
           "stun_duration": 0.5,
-          "chain_interval": 0.22,
-          "cooldown": 0.5
+          "chain_interval": 0.22
         },
         "effects": [
           {
@@ -24743,26 +24881,25 @@
           }
         ],
         "description_rows": [
-          "Passive: At 3 Beast Marks, fires Spirit Arrow exploding in r=135px for 160% skill power (Wood)",
-          "Knockback 96px and 30% Stun 0.5s; chains repeatedly on multiples of 3 marks"
+          "At 4 Beast Marks, a Spirit Arrow hits only the marked foe for 160% skill power (Wood). Mark spread radius 135px.",
+          "Knockback 96px and 30% chance to stun for 0.5s. Nearby foes with 3 marks gain 1 mark, up to 5 extra arrows per chain."
         ],
         "ui_description_rows": [
-          "Nội tại: Đủ 3 Thú Ấn bắn Linh Khế Nhất Chỉ gây nổ bán kính 135px với 160% sát thương hệ Mộc",
-          "Đẩy lùi 96px và 30% gây Choáng 0.5 giây; tích liên tiếp x3 ấn sẽ bắn liên tiếp"
+          "Linh tiễn gây 160% sát thương lên một mục tiêu và đẩy lùi 96 đơn vị. Bán kính truyền ấn: 135.",
+          "Đủ 4 Thú Ấn, linh tiễn chỉ đánh và đẩy lùi mục tiêu mang ấn, có 30% gây choáng 0,5 giây. Ấn hết sau 6 giây không tích thêm. Địch gần đó có 3 ấn nhận thêm 1 ấn, tối đa 5 mũi tên phụ mỗi chuỗi."
         ]
       },
       {
         "level": 3,
         "stats": {
-          "trigger_marks": 3,
+          "trigger_marks": 4,
           "damage_pct": 188,
           "radius": 152,
           "knockback_distance": 102,
           "knockback_duration": 0.24,
           "stun_chance": 0.3,
           "stun_duration": 0.5,
-          "chain_interval": 0.22,
-          "cooldown": 0.5
+          "chain_interval": 0.22
         },
         "effects": [
           {
@@ -24777,26 +24914,25 @@
           }
         ],
         "description_rows": [
-          "Passive: At 3 Beast Marks, fires Spirit Arrow exploding in r=152px for 188% skill power (Wood)",
-          "Knockback 102px and 30% Stun 0.5s; chains repeatedly on multiples of 3 marks"
+          "At 4 Beast Marks, a Spirit Arrow hits only the marked foe for 188% skill power (Wood). Mark spread radius 152px.",
+          "Knockback 102px and 30% chance to stun for 0.5s. Nearby foes with 3 marks gain 1 mark, up to 5 extra arrows per chain."
         ],
         "ui_description_rows": [
-          "Nội tại: Đủ 3 Thú Ấn bắn Linh Khế Nhất Chỉ gây nổ bán kính 152px với 188% sát thương hệ Mộc",
-          "Đẩy lùi 102px và 30% gây Choáng 0.5 giây; tích liên tiếp x3 ấn sẽ bắn liên tiếp"
+          "Linh tiễn gây 188% sát thương lên một mục tiêu và đẩy lùi 102 đơn vị. Bán kính truyền ấn: 152.",
+          "Đủ 4 Thú Ấn, linh tiễn chỉ đánh và đẩy lùi mục tiêu mang ấn, có 30% gây choáng 0,5 giây. Ấn hết sau 6 giây không tích thêm. Địch gần đó có 3 ấn nhận thêm 1 ấn, tối đa 5 mũi tên phụ mỗi chuỗi."
         ]
       },
       {
         "level": 4,
         "stats": {
-          "trigger_marks": 3,
+          "trigger_marks": 4,
           "damage_pct": 218,
           "radius": 170,
           "knockback_distance": 108,
           "knockback_duration": 0.24,
           "stun_chance": 0.3,
           "stun_duration": 0.5,
-          "chain_interval": 0.22,
-          "cooldown": 0.5
+          "chain_interval": 0.22
         },
         "effects": [
           {
@@ -24811,26 +24947,25 @@
           }
         ],
         "description_rows": [
-          "Passive: At 3 Beast Marks, fires Spirit Arrow exploding in r=170px for 218% skill power (Wood)",
-          "Knockback 108px and 30% Stun 0.5s; chains repeatedly on multiples of 3 marks"
+          "At 4 Beast Marks, a Spirit Arrow hits only the marked foe for 218% skill power (Wood). Mark spread radius 170px.",
+          "Knockback 108px and 30% chance to stun for 0.5s. Nearby foes with 3 marks gain 1 mark, up to 5 extra arrows per chain."
         ],
         "ui_description_rows": [
-          "Nội tại: Đủ 3 Thú Ấn bắn Linh Khế Nhất Chỉ gây nổ bán kính 170px với 218% sát thương hệ Mộc",
-          "Đẩy lùi 108px và 30% gây Choáng 0.5 giây; tích liên tiếp x3 ấn sẽ bắn liên tiếp"
+          "Linh tiễn gây 218% sát thương lên một mục tiêu và đẩy lùi 108 đơn vị. Bán kính truyền ấn: 170.",
+          "Đủ 4 Thú Ấn, linh tiễn chỉ đánh và đẩy lùi mục tiêu mang ấn, có 30% gây choáng 0,5 giây. Ấn hết sau 6 giây không tích thêm. Địch gần đó có 3 ấn nhận thêm 1 ấn, tối đa 5 mũi tên phụ mỗi chuỗi."
         ]
       },
       {
         "level": 5,
         "stats": {
-          "trigger_marks": 3,
+          "trigger_marks": 4,
           "damage_pct": 255,
           "radius": 190,
           "knockback_distance": 116,
           "knockback_duration": 0.24,
           "stun_chance": 0.3,
           "stun_duration": 0.5,
-          "chain_interval": 0.22,
-          "cooldown": 0.5
+          "chain_interval": 0.22
         },
         "effects": [
           {
@@ -24845,12 +24980,12 @@
           }
         ],
         "description_rows": [
-          "Passive: At 3 Beast Marks, fires Spirit Arrow exploding in r=190px for 255% skill power (Wood)",
-          "Knockback 116px and 30% Stun 0.5s; chains repeatedly on multiples of 3 marks"
+          "At 4 Beast Marks, a Spirit Arrow hits only the marked foe for 255% skill power (Wood). Mark spread radius 190px.",
+          "Knockback 116px and 30% chance to stun for 0.5s. Nearby foes with 3 marks gain 1 mark, up to 5 extra arrows per chain."
         ],
         "ui_description_rows": [
-          "Nội tại: Đủ 3 Thú Ấn bắn Linh Khế Nhất Chỉ gây nổ bán kính 190px với 255% sát thương hệ Mộc",
-          "Đẩy lùi 116px và 30% gây Choáng 0.5 giây; tích liên tiếp x3 ấn sẽ bắn liên tiếp"
+          "Linh tiễn gây 255% sát thương lên một mục tiêu và đẩy lùi 116 đơn vị. Bán kính truyền ấn: 190.",
+          "Đủ 4 Thú Ấn, linh tiễn chỉ đánh và đẩy lùi mục tiêu mang ấn, có 30% gây choáng 0,5 giây. Ấn hết sau 6 giây không tích thêm. Địch gần đó có 3 ấn nhận thêm 1 ấn, tối đa 5 mũi tên phụ mỗi chuỗi."
         ]
       }
     ]
@@ -24877,8 +25012,8 @@
     "deployment": {
       "type": "ground_aoe"
     },
-    "description": "Mở đại ấn trận hút mục tiêu vào tâm, giảm 10% giáp với mỗi mục tiêu trong trận (tối đa 50%) trong 6 giây. Sau đó phóng 9 mũi tên lá ngọc cắm vào tâm, mỗi mũi gây sát thương nhỏ lên mục tiêu đầu tiên trên đường bay và tích 1 Thú Ấn.",
-    "ui_description": "Ấn trận hút địch vào tâm, giảm 10% giáp mỗi địch trong trận (tối đa 50%, 6s). Sau đó phóng 9 mũi tên cắm vào tâm, trúng địch đầu tiên trên đường bay và tích 1 Thú Ấn/mũi.",
+    "description": "Trận hút và làm chậm 40% trong 2,5 giây, giảm 20–50% DEF trong 6 giây. Mỗi mũi trong 9 tên trúng tích 1 ấn. Kết trận gây sát thương và đẩy lùi.",
+    "ui_description": "Trận hút và làm chậm 40% trong 2,5 giây, giảm 20–50% DEF trong 6 giây. Mỗi mũi trong 9 tên trúng tích 1 ấn. Kết trận gây sát thương và đẩy lùi.",
     "vfx_frames": [
       "hero_8_lotus_ring",
       "hero_8_guardian",
@@ -24913,6 +25048,7 @@
           "damage_pct": 38,
           "arrow_damage_pct": 38,
           "arrow_count": 9,
+          "final_damage_pct": 100,
           "projectile_count": 9,
           "pull_radius": 240,
           "armor_shred_per_target": 0.1,
@@ -24932,14 +25068,13 @@
           }
         ],
         "description_rows": [
-          "Pulls enemies inside r=240px to center, reduces DEF by 10%/enemy (max 50%) for 6s",
+          "Pulls enemies inside r=240px to center, reduces DEF by 20/25/30/40/50% for 6s",
           "Fires 9 jade arrows into center (38% skill power each, hits first target in path, +1 Beast Mark/arrow)",
           "CD 16.0s"
         ],
         "ui_description_rows": [
-          "Hút mục tiêu trong bán kính 240px vào tâm, giảm 10% giáp mỗi địch trong trận (tối đa 50% trong 6 giây)",
-          "Phóng 9 mũi tên vào tâm (38% sát thương/mũi, trúng địch đầu tiên trên đường bay, +1 Thú Ấn/mũi)",
-          "Hồi chiêu: 16.0 giây"
+          "Hút địch trong bán kính 240. Mỗi mũi tên gây 38% sát thương lên mục tiêu đầu tiên.",
+          "Trận hút và làm chậm 40% trong 2,5 giây, giảm 20–50% DEF trong 6 giây. Mỗi mũi trong 9 tên trúng tích 1 ấn. Kết trận gây sát thương và đẩy lùi."
         ]
       },
       {
@@ -24948,6 +25083,7 @@
           "damage_pct": 44,
           "arrow_damage_pct": 44,
           "arrow_count": 9,
+          "final_damage_pct": 125,
           "projectile_count": 9,
           "pull_radius": 250,
           "armor_shred_per_target": 0.1,
@@ -24967,14 +25103,13 @@
           }
         ],
         "description_rows": [
-          "Pulls enemies inside r=250px to center, reduces DEF by 10%/enemy (max 50%) for 6s",
+          "Pulls enemies inside r=250px to center, reduces DEF by 20/25/30/40/50% for 6s",
           "Fires 9 jade arrows into center (44% skill power each, hits first target in path, +1 Beast Mark/arrow)",
           "CD 15.0s"
         ],
         "ui_description_rows": [
-          "Hút mục tiêu trong bán kính 250px vào tâm, giảm 10% giáp mỗi địch trong trận (tối đa 50% trong 6 giây)",
-          "Phóng 9 mũi tên vào tâm (44% sát thương/mũi, trúng địch đầu tiên trên đường bay, +1 Thú Ấn/mũi)",
-          "Hồi chiêu: 15.0 giây"
+          "Hút địch trong bán kính 250. Mỗi mũi tên gây 44% sát thương lên mục tiêu đầu tiên.",
+          "Trận hút và làm chậm 40% trong 2,5 giây, giảm 20–50% DEF trong 6 giây. Mỗi mũi trong 9 tên trúng tích 1 ấn. Kết trận gây sát thương và đẩy lùi."
         ]
       },
       {
@@ -24983,6 +25118,7 @@
           "damage_pct": 52,
           "arrow_damage_pct": 52,
           "arrow_count": 9,
+          "final_damage_pct": 150,
           "projectile_count": 9,
           "pull_radius": 260,
           "armor_shred_per_target": 0.1,
@@ -25002,14 +25138,13 @@
           }
         ],
         "description_rows": [
-          "Pulls enemies inside r=260px to center, reduces DEF by 10%/enemy (max 50%) for 6s",
+          "Pulls enemies inside r=260px to center, reduces DEF by 20/25/30/40/50% for 6s",
           "Fires 9 jade arrows into center (52% skill power each, hits first target in path, +1 Beast Mark/arrow)",
           "CD 14.0s"
         ],
         "ui_description_rows": [
-          "Hút mục tiêu trong bán kính 260px vào tâm, giảm 10% giáp mỗi địch trong trận (tối đa 50% trong 6 giây)",
-          "Phóng 9 mũi tên vào tâm (52% sát thương/mũi, trúng địch đầu tiên trên đường bay, +1 Thú Ấn/mũi)",
-          "Hồi chiêu: 14.0 giây"
+          "Hút địch trong bán kính 260. Mỗi mũi tên gây 52% sát thương lên mục tiêu đầu tiên.",
+          "Trận hút và làm chậm 40% trong 2,5 giây, giảm 20–50% DEF trong 6 giây. Mỗi mũi trong 9 tên trúng tích 1 ấn. Kết trận gây sát thương và đẩy lùi."
         ]
       },
       {
@@ -25018,6 +25153,7 @@
           "damage_pct": 60,
           "arrow_damage_pct": 60,
           "arrow_count": 9,
+          "final_damage_pct": 175,
           "projectile_count": 9,
           "pull_radius": 270,
           "armor_shred_per_target": 0.1,
@@ -25037,14 +25173,13 @@
           }
         ],
         "description_rows": [
-          "Pulls enemies inside r=270px to center, reduces DEF by 10%/enemy (max 50%) for 6s",
+          "Pulls enemies inside r=270px to center, reduces DEF by 20/25/30/40/50% for 6s",
           "Fires 9 jade arrows into center (60% skill power each, hits first target in path, +1 Beast Mark/arrow)",
           "CD 13.0s"
         ],
         "ui_description_rows": [
-          "Hút mục tiêu trong bán kính 270px vào tâm, giảm 10% giáp mỗi địch trong trận (tối đa 50% trong 6 giây)",
-          "Phóng 9 mũi tên vào tâm (60% sát thương/mũi, trúng địch đầu tiên trên đường bay, +1 Thú Ấn/mũi)",
-          "Hồi chiêu: 13.0 giây"
+          "Hút địch trong bán kính 270. Mỗi mũi tên gây 60% sát thương lên mục tiêu đầu tiên.",
+          "Trận hút và làm chậm 40% trong 2,5 giây, giảm 20–50% DEF trong 6 giây. Mỗi mũi trong 9 tên trúng tích 1 ấn. Kết trận gây sát thương và đẩy lùi."
         ]
       },
       {
@@ -25053,6 +25188,7 @@
           "damage_pct": 70,
           "arrow_damage_pct": 70,
           "arrow_count": 9,
+          "final_damage_pct": 200,
           "projectile_count": 9,
           "pull_radius": 285,
           "armor_shred_per_target": 0.1,
@@ -25072,14 +25208,1416 @@
           }
         ],
         "description_rows": [
-          "Pulls enemies inside r=285px to center, reduces DEF by 10%/enemy (max 50%) for 6s",
+          "Pulls enemies inside r=285px to center, reduces DEF by 20/25/30/40/50% for 6s",
           "Fires 9 jade arrows into center (70% skill power each, hits first target in path, +1 Beast Mark/arrow)",
           "CD 12.0s"
         ],
         "ui_description_rows": [
-          "Hút mục tiêu trong bán kính 285px vào tâm, giảm 10% giáp mỗi địch trong trận (tối đa 50% trong 6 giây)",
-          "Phóng 9 mũi tên vào tâm (70% sát thương/mũi, trúng địch đầu tiên trên đường bay, +1 Thú Ấn/mũi)",
-          "Hồi chiêu: 12.0 giây"
+          "Hút địch trong bán kính 285. Mỗi mũi tên gây 70% sát thương lên mục tiêu đầu tiên.",
+          "Trận hút và làm chậm 40% trong 2,5 giây, giảm 20–50% DEF trong 6 giây. Mỗi mũi trong 9 tên trúng tích 1 ấn. Kết trận gây sát thương và đẩy lùi."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_9_skill_1",
+    "hero_level_unlock": 1,
+    "nakama_sync_note": "Hero 9 Xich Vu Skill 1 - Liet Hoa Tam Diep.",
+    "display_name": "Liệt Hỏa Tam Điệp",
+    "category": "combat",
+    "createria_unlock": {
+      "wave": 1,
+      "level": 1
+    },
+    "skill_class": "active",
+    "activation": "auto",
+    "skill_type": "xich_vu_triple_fist",
+    "element": "fire",
+    "icon_id": "hero_9_skill_1",
+    "positioning": {
+      "type": "from_hero_to_enemy",
+      "hit_rule": "line"
+    },
+    "deployment": {
+      "type": "projectile"
+    },
+    "description": "Xích Vũ dồn hỏa khí vào đôi quyền giáp, tung hai quyền nhanh rồi đánh bồi một trọng quyền theo cùng hướng. Mỗi quyền gây sát thương Hỏa lên kẻ địch trên đường đánh.",
+    "ui_description": "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
+    "vfx_frames": [
+      "hero_9_vfx_a",
+      "hero_9_vfx_b"
+    ],
+    "impact_vfx_frames": [
+      "hero_9_vfx_c",
+      "hero_9_vfx_d"
+    ],
+    "scaling_config": {
+      "mode": "weighted",
+      "c366_version": "0.2.0",
+      "profession_id": "cuong_cong",
+      "scaling_version": 1,
+      "c366_calibrated_mult": 0.74
+    },
+    "cast_config": {
+      "range": 360,
+      "cooldown": 3.0
+    },
+    "sfx_events": [
+      {
+        "sfx_id": "hero9-skill1-cast",
+        "timing": "cast"
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "stats": {
+          "damage_pct": 62,
+          "heavy_mult": 1.45,
+          "length_px": 360,
+          "width_px": 85,
+          "mark_gain": 1,
+          "range": 360,
+          "cooldown": 3.0
+        },
+        "effects": [],
+        "description_rows": [
+          "3-hit fire fist combo (62% / 62% / 90% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 3.0s"
+        ],
+        "ui_description_rows": [
+          "Hai quyền đầu gây 62% sát thương mỗi quyền. Trọng quyền gây 89.9% sát thương Hỏa.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng."
+        ]
+      },
+      {
+        "level": 2,
+        "stats": {
+          "damage_pct": 74,
+          "heavy_mult": 1.45,
+          "length_px": 360,
+          "width_px": 85,
+          "mark_gain": 1,
+          "range": 360,
+          "cooldown": 3.0
+        },
+        "effects": [],
+        "description_rows": [
+          "3-hit fire fist combo (74% / 74% / 107% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 3.0s"
+        ],
+        "ui_description_rows": [
+          "Hai quyền đầu gây 74% sát thương mỗi quyền. Trọng quyền gây 107.3% sát thương Hỏa.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng."
+        ]
+      },
+      {
+        "level": 3,
+        "stats": {
+          "damage_pct": 86,
+          "heavy_mult": 1.45,
+          "length_px": 360,
+          "width_px": 85,
+          "mark_gain": 1,
+          "range": 360,
+          "cooldown": 3.0
+        },
+        "effects": [],
+        "description_rows": [
+          "3-hit fire fist combo (86% / 86% / 125% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 3.0s"
+        ],
+        "ui_description_rows": [
+          "Hai quyền đầu gây 86% sát thương mỗi quyền. Trọng quyền gây 124.7% sát thương Hỏa.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng."
+        ]
+      },
+      {
+        "level": 4,
+        "stats": {
+          "damage_pct": 98,
+          "heavy_mult": 1.45,
+          "length_px": 360,
+          "width_px": 85,
+          "mark_gain": 1,
+          "range": 360,
+          "cooldown": 3.0
+        },
+        "effects": [],
+        "description_rows": [
+          "3-hit fire fist combo (98% / 98% / 142% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 3.0s"
+        ],
+        "ui_description_rows": [
+          "Hai quyền đầu gây 98% sát thương mỗi quyền. Trọng quyền gây 142.1% sát thương Hỏa.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng."
+        ]
+      },
+      {
+        "level": 5,
+        "stats": {
+          "damage_pct": 112,
+          "heavy_mult": 1.45,
+          "length_px": 360,
+          "width_px": 85,
+          "mark_gain": 1,
+          "range": 360,
+          "cooldown": 3.0
+        },
+        "effects": [],
+        "description_rows": [
+          "3-hit fire fist combo (112% / 112% / 162% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 3.0s"
+        ],
+        "ui_description_rows": [
+          "Hai quyền đầu gây 112% sát thương mỗi quyền. Trọng quyền gây 162.4% sát thương Hỏa.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_9_skill_2",
+    "hero_level_unlock": 1,
+    "nakama_sync_note": "Hero 9 Xich Vu Skill 2 - Xich Long Phan Thien.",
+    "display_name": "Xích Long Phần Thiên",
+    "category": "combat",
+    "createria_unlock": {
+      "wave": 1,
+      "level": 1
+    },
+    "skill_class": "active",
+    "activation": "auto",
+    "skill_type": "xich_vu_crimson_dragon",
+    "element": "fire",
+    "icon_id": "hero_9_skill_2",
+    "positioning": {
+      "type": "enemy_position",
+      "hit_rule": "aoe"
+    },
+    "deployment": {
+      "type": "ground_aoe"
+    },
+    "description": "Triệu hồi hư ảnh Chân Long ôm hỏa cầu trên một Hỏa Ấn tại vị trí địch. Cứ 0,3 giây, Hỏa Ấn phát một đợt sóng xung kích, gây sát thương Hỏa và làm chậm 40% trong 2 giây lên toàn bộ kẻ địch trong vùng. Chân Long và hỏa cầu duy trì đến khi ấn tan.",
+    "ui_description": "Mỗi 0,3 giây, Hỏa Ấn phát sóng làm chậm 40% trong 2 giây.",
+    "vfx_frames": [
+      "hero_9_vfx_r1",
+      "hero_9_vfx_q",
+      "hero_9_vfx_y"
+    ],
+    "impact_vfx_frames": [
+      "hero_9_vfx_g",
+      "hero_9_vfx_c"
+    ],
+    "scaling_config": {
+      "mode": "weighted",
+      "c366_version": "0.2.0",
+      "profession_id": "cuong_cong",
+      "scaling_version": 1,
+      "c366_calibrated_mult": 0.74
+    },
+    "cast_config": {
+      "range": 440,
+      "cooldown": 9.0
+    },
+    "sfx_events": [
+      {
+        "sfx_id": "hero9-skill2-cast",
+        "timing": "cast"
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "stats": {
+          "damage_pct": 36,
+          "ticks": 6,
+          "tick_interval": 0.3,
+          "radius": 220,
+          "mark_gain": 1,
+          "range": 440,
+          "cooldown": 9.0,
+          "slow_percent": 0.4,
+          "slow_duration": 2.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Summon Crimson Dragon zone (R=220) pulsing 6 waves every 0.3s for 36% Fire skill power",
+          "Applies 40% Slow for 2.0s",
+          "Each hit enemy grants +1 Fire Seal",
+          "CD 9.0s"
+        ],
+        "ui_description_rows": [
+          "Hỏa Ấn phát 6 đợt sóng, mỗi đợt gây 36% sát thương Hỏa trong bán kính 220.",
+          "Mỗi 0,3 giây, Hỏa Ấn phát sóng làm chậm 40% trong 2 giây."
+        ]
+      },
+      {
+        "level": 2,
+        "stats": {
+          "damage_pct": 42,
+          "ticks": 6,
+          "tick_interval": 0.3,
+          "radius": 220,
+          "mark_gain": 1,
+          "range": 440,
+          "cooldown": 9.0,
+          "slow_percent": 0.4,
+          "slow_duration": 2.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Summon Crimson Dragon zone (R=220) pulsing 6 waves every 0.3s for 42% Fire skill power",
+          "Applies 40% Slow for 2.0s",
+          "Each hit enemy grants +1 Fire Seal",
+          "CD 9.0s"
+        ],
+        "ui_description_rows": [
+          "Hỏa Ấn phát 6 đợt sóng, mỗi đợt gây 42% sát thương Hỏa trong bán kính 220.",
+          "Mỗi 0,3 giây, Hỏa Ấn phát sóng làm chậm 40% trong 2 giây."
+        ]
+      },
+      {
+        "level": 3,
+        "stats": {
+          "damage_pct": 48,
+          "ticks": 7,
+          "tick_interval": 0.3,
+          "radius": 220,
+          "mark_gain": 1,
+          "range": 440,
+          "cooldown": 9.0,
+          "slow_percent": 0.4,
+          "slow_duration": 2.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Summon Crimson Dragon zone (R=220) pulsing 7 waves every 0.3s for 48% Fire skill power",
+          "Applies 40% Slow for 2.0s",
+          "Each hit enemy grants +1 Fire Seal",
+          "CD 9.0s"
+        ],
+        "ui_description_rows": [
+          "Hỏa Ấn phát 7 đợt sóng, mỗi đợt gây 48% sát thương Hỏa trong bán kính 220.",
+          "Mỗi 0,3 giây, Hỏa Ấn phát sóng làm chậm 40% trong 2 giây."
+        ]
+      },
+      {
+        "level": 4,
+        "stats": {
+          "damage_pct": 55,
+          "ticks": 7,
+          "tick_interval": 0.3,
+          "radius": 220,
+          "mark_gain": 1,
+          "range": 440,
+          "cooldown": 9.0,
+          "slow_percent": 0.4,
+          "slow_duration": 2.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Summon Crimson Dragon zone (R=220) pulsing 7 waves every 0.3s for 55% Fire skill power",
+          "Applies 40% Slow for 2.0s",
+          "Each hit enemy grants +1 Fire Seal",
+          "CD 9.0s"
+        ],
+        "ui_description_rows": [
+          "Hỏa Ấn phát 7 đợt sóng, mỗi đợt gây 55% sát thương Hỏa trong bán kính 220.",
+          "Mỗi 0,3 giây, Hỏa Ấn phát sóng làm chậm 40% trong 2 giây."
+        ]
+      },
+      {
+        "level": 5,
+        "stats": {
+          "damage_pct": 62,
+          "ticks": 8,
+          "tick_interval": 0.3,
+          "radius": 220,
+          "mark_gain": 1,
+          "range": 440,
+          "cooldown": 9.0,
+          "slow_percent": 0.4,
+          "slow_duration": 2.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Summon Crimson Dragon zone (R=220) pulsing 8 waves every 0.3s for 62% Fire skill power",
+          "Applies 40% Slow for 2.0s",
+          "Each hit enemy grants +1 Fire Seal",
+          "CD 9.0s"
+        ],
+        "ui_description_rows": [
+          "Hỏa Ấn phát 8 đợt sóng, mỗi đợt gây 62% sát thương Hỏa trong bán kính 220.",
+          "Mỗi 0,3 giây, Hỏa Ấn phát sóng làm chậm 40% trong 2 giây."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_9_skill_3",
+    "hero_level_unlock": 1,
+    "nakama_sync_note": "Hero 9 Xich Vu Skill 3 - Hoa An Lien Kich (Passive).",
+    "display_name": "Hỏa Ấn Liên Kích",
+    "category": "combat",
+    "createria_unlock": {
+      "wave": 1,
+      "level": 1
+    },
+    "skill_class": "passive",
+    "activation": "passive",
+    "skill_type": "xich_vu_fire_seal_combo",
+    "element": "fire",
+    "icon_id": "hero_9_skill_3",
+    "positioning": {
+      "type": "self",
+      "hit_rule": "passive"
+    },
+    "deployment": {
+      "type": "passive_proc"
+    },
+    "description": "Mỗi đòn liên kích trúng địch tích 1 Hỏa Ấn, tối đa 50. Mỗi ấn giảm 1% DEF mục tiêu (tối đa 50%, riêng Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh (tối đa 100). Sau 4 giây không tích thêm, toàn bộ ấn biến mất. Đủ 25 ấn, kỹ năng kế tiếp hồi máu bằng 5/6/7/8/10% tổng sát thương thực tế theo cấp kỹ năng. Đủ 50 ấn, Xích Vũ tự động tung 5 chưởng Hỏa Long, cách nhau 0,3 giây. Mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+    "ui_description": "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
+    "vfx_frames": [
+      "hero_9_vfx_k",
+      "hero_9_vfx_j",
+      "hero_9_vfx_w"
+    ],
+    "impact_vfx_frames": [
+      "hero_9_vfx_c"
+    ],
+    "scaling_config": {
+      "mode": "weighted",
+      "c366_version": "0.2.0",
+      "profession_id": "cuong_cong",
+      "scaling_version": 1,
+      "c366_calibrated_mult": 0.74
+    },
+    "cast_config": {
+      "range": 640,
+      "cooldown": 0.2
+    },
+    "sfx_events": [
+      {
+        "sfx_id": "hero9-skill3-proc",
+        "timing": "impact"
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "stats": {
+          "max_stacks": 50,
+          "timeout_sec": 4.0,
+          "def_shred_per_stack": 0.01,
+          "def_shred_cap": 0.5,
+          "boss_def_shred_cap": 0.25,
+          "atk_pct_per_stack": 0.01,
+          "atk_pct_cap": 0.25,
+          "spd_per_stack": 2.0,
+          "spd_cap": 100.0,
+          "heal_threshold": 25,
+          "heal_ratio": 0.05,
+          "dragon_threshold": 50,
+          "dragon_count": 5,
+          "dragon_interval": 0.3,
+          "s4_damage_ratio": 0.75,
+          "dragon_range": 2400,
+          "dragon_width": 260
+        },
+        "effects": [],
+        "description_rows": [
+          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "25 Seals: next skill heals 5% of total actual damage",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)"
+        ],
+        "ui_description_rows": [
+          "25 ấn giúp kỹ năng kế tiếp hồi 5% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm."
+        ]
+      },
+      {
+        "level": 2,
+        "stats": {
+          "max_stacks": 50,
+          "timeout_sec": 4.0,
+          "def_shred_per_stack": 0.01,
+          "def_shred_cap": 0.5,
+          "boss_def_shred_cap": 0.25,
+          "atk_pct_per_stack": 0.01,
+          "atk_pct_cap": 0.25,
+          "spd_per_stack": 2.0,
+          "spd_cap": 100.0,
+          "heal_threshold": 25,
+          "heal_ratio": 0.06,
+          "dragon_threshold": 50,
+          "dragon_count": 5,
+          "dragon_interval": 0.3,
+          "s4_damage_ratio": 0.75,
+          "dragon_range": 2400,
+          "dragon_width": 260
+        },
+        "effects": [],
+        "description_rows": [
+          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "25 Seals: next skill heals 6% of total actual damage",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)"
+        ],
+        "ui_description_rows": [
+          "25 ấn giúp kỹ năng kế tiếp hồi 6% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm."
+        ]
+      },
+      {
+        "level": 3,
+        "stats": {
+          "max_stacks": 50,
+          "timeout_sec": 4.0,
+          "def_shred_per_stack": 0.01,
+          "def_shred_cap": 0.5,
+          "boss_def_shred_cap": 0.25,
+          "atk_pct_per_stack": 0.01,
+          "atk_pct_cap": 0.25,
+          "spd_per_stack": 2.0,
+          "spd_cap": 100.0,
+          "heal_threshold": 25,
+          "heal_ratio": 0.07,
+          "dragon_threshold": 50,
+          "dragon_count": 5,
+          "dragon_interval": 0.3,
+          "s4_damage_ratio": 0.75,
+          "dragon_range": 2400,
+          "dragon_width": 260
+        },
+        "effects": [],
+        "description_rows": [
+          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "25 Seals: next skill heals 7% of total actual damage",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)"
+        ],
+        "ui_description_rows": [
+          "25 ấn giúp kỹ năng kế tiếp hồi 7% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm."
+        ]
+      },
+      {
+        "level": 4,
+        "stats": {
+          "max_stacks": 50,
+          "timeout_sec": 4.0,
+          "def_shred_per_stack": 0.01,
+          "def_shred_cap": 0.5,
+          "boss_def_shred_cap": 0.25,
+          "atk_pct_per_stack": 0.01,
+          "atk_pct_cap": 0.25,
+          "spd_per_stack": 2.0,
+          "spd_cap": 100.0,
+          "heal_threshold": 25,
+          "heal_ratio": 0.08,
+          "dragon_threshold": 50,
+          "dragon_count": 5,
+          "dragon_interval": 0.3,
+          "s4_damage_ratio": 0.75,
+          "dragon_range": 2400,
+          "dragon_width": 260
+        },
+        "effects": [],
+        "description_rows": [
+          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "25 Seals: next skill heals 8% of total actual damage",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)"
+        ],
+        "ui_description_rows": [
+          "25 ấn giúp kỹ năng kế tiếp hồi 8% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm."
+        ]
+      },
+      {
+        "level": 5,
+        "stats": {
+          "max_stacks": 50,
+          "timeout_sec": 4.0,
+          "def_shred_per_stack": 0.01,
+          "def_shred_cap": 0.5,
+          "boss_def_shred_cap": 0.25,
+          "atk_pct_per_stack": 0.01,
+          "atk_pct_cap": 0.25,
+          "spd_per_stack": 2.0,
+          "spd_cap": 100.0,
+          "heal_threshold": 25,
+          "heal_ratio": 0.1,
+          "dragon_threshold": 50,
+          "dragon_count": 5,
+          "dragon_interval": 0.3,
+          "s4_damage_ratio": 0.75,
+          "dragon_range": 2400,
+          "dragon_width": 260
+        },
+        "effects": [],
+        "description_rows": [
+          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "25 Seals: next skill heals 10% of total actual damage",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)"
+        ],
+        "ui_description_rows": [
+          "25 ấn giúp kỹ năng kế tiếp hồi 10% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_9_skill_4",
+    "hero_level_unlock": 1,
+    "nakama_sync_note": "Hero 9 Xich Vu Skill 4 - Tam Chuong Hoa Long.",
+    "display_name": "Tam Chưởng Hóa Long",
+    "category": "combat",
+    "createria_unlock": {
+      "wave": 1,
+      "level": 1
+    },
+    "skill_class": "active",
+    "activation": "auto",
+    "skill_type": "xich_vu_three_palms_dragon",
+    "element": "fire",
+    "icon_id": "hero_9_skill_4",
+    "positioning": {
+      "type": "from_hero_to_enemy",
+      "hit_rule": "pierce_line"
+    },
+    "deployment": {
+      "type": "projectile"
+    },
+    "description": "Xích Vũ dựng pháp hoàn trước người, ngưng tụ hỏa chủng xoáy ở tâm rồi liên tiếp đánh ra ba đại chưởng. Mỗi chưởng hóa thành một Hỏa Long lao thẳng đến hết màn hình, xuyên qua mọi kẻ địch trên đường bay. Mỗi mục tiêu trúng đòn chịu sát thương Hỏa, phát nổ tại điểm chạm, bị thiêu đốt và đẩy lùi.",
+    "ui_description": "Ba Hỏa Long xuyên hàng địch, gây nổ, thiêu đốt và đẩy lùi.",
+    "vfx_frames": [
+      "hero_9_vfx_h4",
+      "hero_9_vfx_p",
+      "hero_9_vfx_v",
+      "hero_9_vfx_j",
+      "hero_9_vfx_w"
+    ],
+    "impact_vfx_frames": [
+      "hero_9_vfx_c",
+      "hero_9_vfx_m",
+      "hero_9_vfx_u"
+    ],
+    "scaling_config": {
+      "mode": "weighted",
+      "c366_version": "0.2.0",
+      "profession_id": "cuong_cong",
+      "scaling_version": 1,
+      "c366_calibrated_mult": 0.74
+    },
+    "cast_config": {
+      "range": 520,
+      "cooldown": 14.0
+    },
+    "sfx_events": [
+      {
+        "sfx_id": "hero9-skill4-cast",
+        "timing": "cast"
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "stats": {
+          "damage_pct": 95,
+          "palm_count": 3,
+          "palm_interval": 0.36,
+          "width_px": 280,
+          "range_px": 2400,
+          "burn_dps_pct": 24,
+          "burn_duration": 3.0,
+          "knockback_px": 75,
+          "mark_gain": 1,
+          "range": 520,
+          "cooldown": 14.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Launch 3 piercing Fire Dragons (95% Fire skill power each) along locked direction",
+          "Applies Burn (24% ATK/s for 3.0s) and knocks back non-boss targets 75px",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 14.0s"
+        ],
+        "ui_description_rows": [
+          "Mỗi Hỏa Long gây 95% sát thương và thiêu đốt 24% mỗi giây trong 3 giây.",
+          "Ba Hỏa Long xuyên hàng địch, gây nổ, thiêu đốt và đẩy lùi."
+        ]
+      },
+      {
+        "level": 2,
+        "stats": {
+          "damage_pct": 112,
+          "palm_count": 3,
+          "palm_interval": 0.36,
+          "width_px": 280,
+          "range_px": 2400,
+          "burn_dps_pct": 28,
+          "burn_duration": 3.0,
+          "knockback_px": 75,
+          "mark_gain": 1,
+          "range": 520,
+          "cooldown": 14.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Launch 3 piercing Fire Dragons (112% Fire skill power each) along locked direction",
+          "Applies Burn (28% ATK/s for 3.0s) and knocks back non-boss targets 75px",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 14.0s"
+        ],
+        "ui_description_rows": [
+          "Mỗi Hỏa Long gây 112% sát thương và thiêu đốt 28% mỗi giây trong 3 giây.",
+          "Ba Hỏa Long xuyên hàng địch, gây nổ, thiêu đốt và đẩy lùi."
+        ]
+      },
+      {
+        "level": 3,
+        "stats": {
+          "damage_pct": 130,
+          "palm_count": 3,
+          "palm_interval": 0.36,
+          "width_px": 280,
+          "range_px": 2400,
+          "burn_dps_pct": 32,
+          "burn_duration": 3.0,
+          "knockback_px": 75,
+          "mark_gain": 1,
+          "range": 520,
+          "cooldown": 14.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Launch 3 piercing Fire Dragons (130% Fire skill power each) along locked direction",
+          "Applies Burn (32% ATK/s for 3.0s) and knocks back non-boss targets 75px",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 14.0s"
+        ],
+        "ui_description_rows": [
+          "Mỗi Hỏa Long gây 130% sát thương và thiêu đốt 32% mỗi giây trong 3 giây.",
+          "Ba Hỏa Long xuyên hàng địch, gây nổ, thiêu đốt và đẩy lùi."
+        ]
+      },
+      {
+        "level": 4,
+        "stats": {
+          "damage_pct": 150,
+          "palm_count": 3,
+          "palm_interval": 0.36,
+          "width_px": 280,
+          "range_px": 2400,
+          "burn_dps_pct": 38,
+          "burn_duration": 3.0,
+          "knockback_px": 75,
+          "mark_gain": 1,
+          "range": 520,
+          "cooldown": 14.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Launch 3 piercing Fire Dragons (150% Fire skill power each) along locked direction",
+          "Applies Burn (38% ATK/s for 3.0s) and knocks back non-boss targets 75px",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 14.0s"
+        ],
+        "ui_description_rows": [
+          "Mỗi Hỏa Long gây 150% sát thương và thiêu đốt 38% mỗi giây trong 3 giây.",
+          "Ba Hỏa Long xuyên hàng địch, gây nổ, thiêu đốt và đẩy lùi."
+        ]
+      },
+      {
+        "level": 5,
+        "stats": {
+          "damage_pct": 175,
+          "palm_count": 3,
+          "palm_interval": 0.36,
+          "width_px": 280,
+          "range_px": 2400,
+          "burn_dps_pct": 45,
+          "burn_duration": 3.0,
+          "knockback_px": 75,
+          "mark_gain": 1,
+          "range": 520,
+          "cooldown": 14.0
+        },
+        "effects": [],
+        "description_rows": [
+          "Launch 3 piercing Fire Dragons (175% Fire skill power each) along locked direction",
+          "Applies Burn (45% ATK/s for 3.0s) and knocks back non-boss targets 75px",
+          "Each direct hit grants +1 Fire Seal",
+          "CD 14.0s"
+        ],
+        "ui_description_rows": [
+          "Mỗi Hỏa Long gây 175% sát thương và thiêu đốt 45% mỗi giây trong 3 giây.",
+          "Ba Hỏa Long xuyên hàng địch, gây nổ, thiêu đốt và đẩy lùi."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_10_skill_1",
+    "hero_level_unlock": 1,
+    "nakama_sync_note": "Hero 10 Bach Thanh hero_10_skill_1.",
+    "display_name": "Thanh Âm Thủy Nhận",
+    "category": "combat",
+    "createria_unlock": {
+      "wave": 1,
+      "level": 1
+    },
+    "skill_class": "active",
+    "activation": "auto",
+    "skill_type": "bach_thanh_water_crescent",
+    "element": "water",
+    "icon_id": "hero_10_skill_1",
+    "positioning": {
+      "type": "from_hero_to_enemy",
+      "hit_rule": "end_on_hit"
+    },
+    "deployment": {
+      "type": "projectile"
+    },
+    "description": "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%.",
+    "ui_description": "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%.",
+    "vfx_frames": [
+      "hero_10_vfx_a",
+      "hero_10_vfx_b"
+    ],
+    "impact_vfx_frames": [
+      "hero_10_vfx_c"
+    ],
+    "scaling_config": {
+      "mode": "weighted",
+      "c366_version": "0.2.0",
+      "profession_id": "phap_tu",
+      "scaling_version": 1,
+      "c366_calibrated_mult": 0.78
+    },
+    "cast_config": {
+      "range": 520,
+      "cooldown": 3.2
+    },
+    "sfx_events": [
+      {
+        "sfx_id": "hero1-skill1-cast",
+        "timing": "cast"
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "stats": {
+          "damage_pct": 60,
+          "blade_count": 1,
+          "blade_interval": 0.09,
+          "width_px": 211,
+          "range_px": 870,
+          "slow_percent": 0.2,
+          "slow_duration": 2.0,
+          "range": 520,
+          "cooldown": 3.2
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 1 thủy nhận, mỗi lưỡi gây 60% sát thương Thủy.",
+          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+        ]
+      },
+      {
+        "level": 2,
+        "stats": {
+          "damage_pct": 74,
+          "blade_count": 2,
+          "blade_interval": 0.09,
+          "width_px": 211,
+          "range_px": 870,
+          "slow_percent": 0.2,
+          "slow_duration": 2.0,
+          "range": 520,
+          "cooldown": 3.2
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 2 thủy nhận, mỗi lưỡi gây 74% sát thương Thủy.",
+          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+        ]
+      },
+      {
+        "level": 3,
+        "stats": {
+          "damage_pct": 88,
+          "blade_count": 3,
+          "blade_interval": 0.09,
+          "width_px": 211,
+          "range_px": 870,
+          "slow_percent": 0.2,
+          "slow_duration": 2.0,
+          "range": 520,
+          "cooldown": 3.2
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 3 thủy nhận, mỗi lưỡi gây 88% sát thương Thủy.",
+          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+        ]
+      },
+      {
+        "level": 4,
+        "stats": {
+          "damage_pct": 102,
+          "blade_count": 4,
+          "blade_interval": 0.09,
+          "width_px": 211,
+          "range_px": 870,
+          "slow_percent": 0.2,
+          "slow_duration": 2.0,
+          "range": 520,
+          "cooldown": 3.2
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 4 thủy nhận, mỗi lưỡi gây 102% sát thương Thủy.",
+          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+        ]
+      },
+      {
+        "level": 5,
+        "stats": {
+          "damage_pct": 118,
+          "blade_count": 5,
+          "blade_interval": 0.09,
+          "width_px": 211,
+          "range_px": 870,
+          "slow_percent": 0.2,
+          "slow_duration": 2.0,
+          "range": 520,
+          "cooldown": 3.2
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 5 thủy nhận, mỗi lưỡi gây 118% sát thương Thủy.",
+          "Thủy nhận bay vòng cung bám mục tiêu ngẫu nhiên, dừng ở địch đầu tiên và làm chậm 20% trong 2 giây. Từ lần trúng thứ hai lên cùng địch trong một loạt, sát thương còn 50%."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_10_skill_2",
+    "hero_level_unlock": 1,
+    "nakama_sync_note": "Hero 10 Bach Thanh hero_10_skill_2.",
+    "display_name": "Trầm Luân Thủy Âm",
+    "category": "combat",
+    "createria_unlock": {
+      "wave": 1,
+      "level": 1
+    },
+    "skill_class": "active",
+    "activation": "auto",
+    "skill_type": "bach_thanh_vortex_ring",
+    "element": "water",
+    "icon_id": "hero_10_skill_2",
+    "positioning": {
+      "type": "enemy_position",
+      "hit_rule": "aoe"
+    },
+    "deployment": {
+      "type": "ground_aoe"
+    },
+    "description": "Xoáy hút địch và làm chậm 30% trong 2 giây. Từ cấp 3, pháp hoàn làm chậm và giảm 20% tốc đánh trong 1,5 giây. Cấp 5, cột nước có 30% cơ hội đóng băng 1 giây.",
+    "ui_description": "Xoáy hút địch và làm chậm 30% trong 2 giây. Từ cấp 3, pháp hoàn làm chậm và giảm 20% tốc đánh trong 1,5 giây. Cấp 5, cột nước có 30% cơ hội đóng băng 1 giây.",
+    "vfx_frames": [
+      "hero_10_vfx_d",
+      "hero_10_vfx_e",
+      "hero_10_vfx_f"
+    ],
+    "impact_vfx_frames": [
+      "hero_10_vfx_c"
+    ],
+    "scaling_config": {
+      "mode": "weighted",
+      "c366_version": "0.2.0",
+      "profession_id": "phap_tu",
+      "scaling_version": 1,
+      "c366_calibrated_mult": 0.8
+    },
+    "cast_config": {
+      "range": 480,
+      "cooldown": 9.0
+    },
+    "sfx_events": [
+      {
+        "sfx_id": "hero1-skill2-cast",
+        "timing": "cast"
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "stats": {
+          "damage_pct": 42,
+          "ticks": 4,
+          "tick_interval": 0.35,
+          "radius": 185,
+          "pull_strength": 135,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "atk_spd_debuff_pct": 0.2,
+          "atk_spd_debuff_duration": 1.5,
+          "tier2_enabled": false,
+          "pillar_enabled": false,
+          "freeze_chance": 0.3,
+          "freeze_duration": 1.0,
+          "range": 480,
+          "cooldown": 9.0
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Xoáy nước bán kính 185 gây 4 đợt sát thương, mỗi đợt 42%.",
+          "Xoáy hút địch và làm chậm 30% trong 2 giây."
+        ]
+      },
+      {
+        "level": 2,
+        "stats": {
+          "damage_pct": 52,
+          "ticks": 4,
+          "tick_interval": 0.35,
+          "radius": 210,
+          "pull_strength": 135,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "atk_spd_debuff_pct": 0.2,
+          "atk_spd_debuff_duration": 1.5,
+          "tier2_enabled": false,
+          "pillar_enabled": false,
+          "freeze_chance": 0.3,
+          "freeze_duration": 1.0,
+          "range": 480,
+          "cooldown": 9.0
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Xoáy nước bán kính 210 gây 4 đợt sát thương, mỗi đợt 52%.",
+          "Xoáy hút địch và làm chậm 30% trong 2 giây."
+        ]
+      },
+      {
+        "level": 3,
+        "stats": {
+          "damage_pct": 62,
+          "ticks": 4,
+          "tick_interval": 0.35,
+          "radius": 235,
+          "pull_strength": 135,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "atk_spd_debuff_pct": 0.2,
+          "atk_spd_debuff_duration": 1.5,
+          "tier2_enabled": true,
+          "pillar_enabled": false,
+          "freeze_chance": 0.3,
+          "freeze_duration": 1.0,
+          "range": 480,
+          "cooldown": 9.0
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Xoáy nước bán kính 235 gây 4 đợt sát thương, mỗi đợt 62%.",
+          "Xoáy hút địch và làm chậm 30% trong 2 giây.",
+          "Pháp hoàn làm chậm 30% và giảm 20% tốc đánh trong 1,5 giây."
+        ]
+      },
+      {
+        "level": 4,
+        "stats": {
+          "damage_pct": 72,
+          "ticks": 4,
+          "tick_interval": 0.35,
+          "radius": 260,
+          "pull_strength": 135,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "atk_spd_debuff_pct": 0.2,
+          "atk_spd_debuff_duration": 1.5,
+          "tier2_enabled": true,
+          "pillar_enabled": false,
+          "freeze_chance": 0.3,
+          "freeze_duration": 1.0,
+          "range": 480,
+          "cooldown": 9.0
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Xoáy nước bán kính 260 gây 4 đợt sát thương, mỗi đợt 72%.",
+          "Xoáy hút địch và làm chậm 30% trong 2 giây.",
+          "Pháp hoàn làm chậm 30% và giảm 20% tốc đánh trong 1,5 giây."
+        ]
+      },
+      {
+        "level": 5,
+        "stats": {
+          "damage_pct": 84,
+          "ticks": 4,
+          "tick_interval": 0.35,
+          "radius": 285,
+          "pull_strength": 135,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "atk_spd_debuff_pct": 0.2,
+          "atk_spd_debuff_duration": 1.5,
+          "tier2_enabled": true,
+          "pillar_enabled": true,
+          "freeze_chance": 0.3,
+          "freeze_duration": 1.0,
+          "range": 480,
+          "cooldown": 9.0
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Xoáy nước bán kính 285 gây 4 đợt sát thương, mỗi đợt 84%.",
+          "Xoáy hút địch và làm chậm 30% trong 2 giây.",
+          "Pháp hoàn làm chậm 30% và giảm 20% tốc đánh trong 1,5 giây.",
+          "Cột nước có 30% cơ hội đóng băng 1 giây."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_10_skill_3",
+    "hero_level_unlock": 1,
+    "nakama_sync_note": "Hero 10 Bach Thanh hero_10_skill_3.",
+    "display_name": "Thủy Kiếm Âm Trận",
+    "category": "combat",
+    "createria_unlock": {
+      "wave": 1,
+      "level": 1
+    },
+    "skill_class": "active",
+    "activation": "auto",
+    "skill_type": "bach_thanh_sword_array",
+    "element": "water",
+    "icon_id": "hero_10_skill_3",
+    "positioning": {
+      "type": "enemy_position",
+      "hit_rule": "aoe"
+    },
+    "deployment": {
+      "type": "ground_aoe"
+    },
+    "description": "Thủy kiếm chỉ gây sát thương tại điểm rơi, làm chậm 30% trong 2 giây và có 15% cơ hội đóng băng 0,5 giây. Mỗi kiếm trúng tăng 0,5% tốc đánh trong 4 giây.",
+    "ui_description": "Thủy kiếm chỉ gây sát thương tại điểm rơi, làm chậm 30% trong 2 giây và có 15% cơ hội đóng băng 0,5 giây. Mỗi kiếm trúng tăng 0,5% tốc đánh trong 4 giây.",
+    "vfx_frames": [
+      "hero_10_vfx_g",
+      "hero_10_vfx_h"
+    ],
+    "impact_vfx_frames": [
+      "hero_10_vfx_c"
+    ],
+    "scaling_config": {
+      "mode": "weighted",
+      "c366_version": "0.2.0",
+      "profession_id": "phap_tu",
+      "scaling_version": 1,
+      "c366_calibrated_mult": 0.82
+    },
+    "cast_config": {
+      "range": 500,
+      "cooldown": 10.5
+    },
+    "sfx_events": [
+      {
+        "sfx_id": "hero1-skill3-cast",
+        "timing": "cast"
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "stats": {
+          "damage_pct": 55,
+          "sword_count": 6,
+          "beats": 6,
+          "beat_interval": 0.2,
+          "radius": 200,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "freeze_chance": 0.15,
+          "freeze_duration": 0.5,
+          "spd_buff_pct_per_hit": 0.005,
+          "spd_buff_duration": 4.0,
+          "range": 500,
+          "cooldown": 10.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Trong 6 nhịp, 6 thủy kiếm giáng xuống trong bán kính 200, mỗi kiếm gây 55% sát thương.",
+          "Thủy kiếm chỉ gây sát thương tại điểm rơi, làm chậm 30% trong 2 giây và có 15% cơ hội đóng băng 0,5 giây. Mỗi kiếm trúng tăng 0,5% tốc đánh trong 4 giây."
+        ]
+      },
+      {
+        "level": 2,
+        "stats": {
+          "damage_pct": 62,
+          "sword_count": 12,
+          "beats": 6,
+          "beat_interval": 0.2,
+          "radius": 215,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "freeze_chance": 0.15,
+          "freeze_duration": 0.5,
+          "spd_buff_pct_per_hit": 0.005,
+          "spd_buff_duration": 4.0,
+          "range": 500,
+          "cooldown": 10.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Trong 6 nhịp, 12 thủy kiếm giáng xuống trong bán kính 215, mỗi kiếm gây 62% sát thương.",
+          "Thủy kiếm chỉ gây sát thương tại điểm rơi, làm chậm 30% trong 2 giây và có 15% cơ hội đóng băng 0,5 giây. Mỗi kiếm trúng tăng 0,5% tốc đánh trong 4 giây."
+        ]
+      },
+      {
+        "level": 3,
+        "stats": {
+          "damage_pct": 68,
+          "sword_count": 18,
+          "beats": 6,
+          "beat_interval": 0.2,
+          "radius": 230,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "freeze_chance": 0.15,
+          "freeze_duration": 0.5,
+          "spd_buff_pct_per_hit": 0.005,
+          "spd_buff_duration": 4.0,
+          "range": 500,
+          "cooldown": 10.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Trong 6 nhịp, 18 thủy kiếm giáng xuống trong bán kính 230, mỗi kiếm gây 68% sát thương.",
+          "Thủy kiếm chỉ gây sát thương tại điểm rơi, làm chậm 30% trong 2 giây và có 15% cơ hội đóng băng 0,5 giây. Mỗi kiếm trúng tăng 0,5% tốc đánh trong 4 giây."
+        ]
+      },
+      {
+        "level": 4,
+        "stats": {
+          "damage_pct": 75,
+          "sword_count": 24,
+          "beats": 6,
+          "beat_interval": 0.2,
+          "radius": 245,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "freeze_chance": 0.15,
+          "freeze_duration": 0.5,
+          "spd_buff_pct_per_hit": 0.005,
+          "spd_buff_duration": 4.0,
+          "range": 500,
+          "cooldown": 10.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Trong 6 nhịp, 24 thủy kiếm giáng xuống trong bán kính 245, mỗi kiếm gây 75% sát thương.",
+          "Thủy kiếm chỉ gây sát thương tại điểm rơi, làm chậm 30% trong 2 giây và có 15% cơ hội đóng băng 0,5 giây. Mỗi kiếm trúng tăng 0,5% tốc đánh trong 4 giây."
+        ]
+      },
+      {
+        "level": 5,
+        "stats": {
+          "damage_pct": 84,
+          "sword_count": 30,
+          "beats": 6,
+          "beat_interval": 0.2,
+          "radius": 260,
+          "slow_percent": 0.3,
+          "slow_duration": 2.0,
+          "freeze_chance": 0.15,
+          "freeze_duration": 0.5,
+          "spd_buff_pct_per_hit": 0.005,
+          "spd_buff_duration": 4.0,
+          "range": 500,
+          "cooldown": 10.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Trong 6 nhịp, 30 thủy kiếm giáng xuống trong bán kính 260, mỗi kiếm gây 84% sát thương.",
+          "Thủy kiếm chỉ gây sát thương tại điểm rơi, làm chậm 30% trong 2 giây và có 15% cơ hội đóng băng 0,5 giây. Mỗi kiếm trúng tăng 0,5% tốc đánh trong 4 giây."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hero_10_skill_4",
+    "hero_level_unlock": 1,
+    "nakama_sync_note": "Hero 10 Bach Thanh hero_10_skill_4.",
+    "display_name": "Thiên Âm Vạn Trảm",
+    "category": "combat",
+    "createria_unlock": {
+      "wave": 1,
+      "level": 1
+    },
+    "skill_class": "active",
+    "activation": "auto",
+    "skill_type": "bach_thanh_myriad_blades",
+    "element": "water",
+    "icon_id": "hero_10_skill_4",
+    "positioning": {
+      "type": "from_hero_to_enemy",
+      "hit_rule": "pierce_line"
+    },
+    "deployment": {
+      "type": "projectile"
+    },
+    "description": "Thủy nhận xuyên địch, giảm sát thương theo từng 400 đơn vị, tối thiểu còn 30%. Mỗi lần trúng làm chậm 20% trong 4 giây, cộng dồn tối đa 80%, và có 15% cơ hội đóng băng 2 giây.",
+    "ui_description": "Thủy nhận xuyên địch, giảm sát thương theo từng 400 đơn vị, tối thiểu còn 30%. Mỗi lần trúng làm chậm 20% trong 4 giây, cộng dồn tối đa 80%, và có 15% cơ hội đóng băng 2 giây.",
+    "vfx_frames": [
+      "hero_10_vfx_cast",
+      "hero_10_vfx_blade_arcs",
+      "hero_10_vfx_aura",
+      "hero_10_vfx_ripple"
+    ],
+    "impact_vfx_frames": [
+      "hero_10_vfx_c"
+    ],
+    "scaling_config": {
+      "mode": "weighted",
+      "c366_version": "0.2.0",
+      "profession_id": "phap_tu",
+      "scaling_version": 1,
+      "c366_calibrated_mult": 0.86
+    },
+    "cast_config": {
+      "range": 560,
+      "cooldown": 13.5
+    },
+    "sfx_events": [
+      {
+        "sfx_id": "hero1-skill4-cast",
+        "timing": "cast"
+      },
+      {
+        "sfx_id": "hero1-skill4-impact",
+        "timing": "impact"
+      }
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "stats": {
+          "damage_pct": 72,
+          "blade_count": 7,
+          "spread_deg": 50,
+          "range_px": 2400,
+          "slow_percent": 0.2,
+          "slow_duration": 4.0,
+          "slow_max_pct": 0.8,
+          "freeze_chance": 0.15,
+          "freeze_duration": 2.0,
+          "range": 560,
+          "cooldown": 13.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 7 thủy nhận theo góc quạt 50°, mỗi lưỡi gây tối đa 72% sát thương.",
+          "Thủy nhận xuyên địch, giảm sát thương theo từng 400 đơn vị, tối thiểu còn 30%. Mỗi lần trúng làm chậm 20% trong 4 giây, cộng dồn tối đa 80%, và có 15% cơ hội đóng băng 2 giây."
+        ]
+      },
+      {
+        "level": 2,
+        "stats": {
+          "damage_pct": 84,
+          "blade_count": 8,
+          "spread_deg": 50,
+          "range_px": 2400,
+          "slow_percent": 0.2,
+          "slow_duration": 4.0,
+          "slow_max_pct": 0.8,
+          "freeze_chance": 0.15,
+          "freeze_duration": 2.0,
+          "range": 560,
+          "cooldown": 13.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 8 thủy nhận theo góc quạt 50°, mỗi lưỡi gây tối đa 84% sát thương.",
+          "Thủy nhận xuyên địch, giảm sát thương theo từng 400 đơn vị, tối thiểu còn 30%. Mỗi lần trúng làm chậm 20% trong 4 giây, cộng dồn tối đa 80%, và có 15% cơ hội đóng băng 2 giây."
+        ]
+      },
+      {
+        "level": 3,
+        "stats": {
+          "damage_pct": 96,
+          "blade_count": 9,
+          "spread_deg": 50,
+          "range_px": 2400,
+          "slow_percent": 0.2,
+          "slow_duration": 4.0,
+          "slow_max_pct": 0.8,
+          "freeze_chance": 0.15,
+          "freeze_duration": 2.0,
+          "range": 560,
+          "cooldown": 13.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 9 thủy nhận theo góc quạt 50°, mỗi lưỡi gây tối đa 96% sát thương.",
+          "Thủy nhận xuyên địch, giảm sát thương theo từng 400 đơn vị, tối thiểu còn 30%. Mỗi lần trúng làm chậm 20% trong 4 giây, cộng dồn tối đa 80%, và có 15% cơ hội đóng băng 2 giây."
+        ]
+      },
+      {
+        "level": 4,
+        "stats": {
+          "damage_pct": 110,
+          "blade_count": 10,
+          "spread_deg": 50,
+          "range_px": 2400,
+          "slow_percent": 0.2,
+          "slow_duration": 4.0,
+          "slow_max_pct": 0.8,
+          "freeze_chance": 0.15,
+          "freeze_duration": 2.0,
+          "range": 560,
+          "cooldown": 13.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 10 thủy nhận theo góc quạt 50°, mỗi lưỡi gây tối đa 110% sát thương.",
+          "Thủy nhận xuyên địch, giảm sát thương theo từng 400 đơn vị, tối thiểu còn 30%. Mỗi lần trúng làm chậm 20% trong 4 giây, cộng dồn tối đa 80%, và có 15% cơ hội đóng băng 2 giây."
+        ]
+      },
+      {
+        "level": 5,
+        "stats": {
+          "damage_pct": 126,
+          "blade_count": 12,
+          "spread_deg": 50,
+          "range_px": 2400,
+          "slow_percent": 0.2,
+          "slow_duration": 4.0,
+          "slow_max_pct": 0.8,
+          "freeze_chance": 0.15,
+          "freeze_duration": 2.0,
+          "range": 560,
+          "cooldown": 13.5
+        },
+        "effects": [],
+        "ui_description_rows": [
+          "Phóng 12 thủy nhận theo góc quạt 50°, mỗi lưỡi gây tối đa 126% sát thương.",
+          "Thủy nhận xuyên địch, giảm sát thương theo từng 400 đơn vị, tối thiểu còn 30%. Mỗi lần trúng làm chậm 20% trong 4 giây, cộng dồn tối đa 80%, và có 15% cơ hội đóng băng 2 giây."
         ]
       }
     ]
