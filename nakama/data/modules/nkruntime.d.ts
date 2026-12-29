@@ -40,6 +40,7 @@ declare namespace nkruntime {
         localcacheGet?(key: string): string | number | boolean | undefined;
         localcachePut?(key: string, value: string | number | boolean, ttlSeconds?: number): void;
 
+        streamUserList(stream: Stream, includeHidden: boolean, includeNotHidden: boolean): { userId: string; status: string }[];
         streamUserJoin(userId: string, sessionId: string, stream: Stream, hidden: boolean, persistence: boolean, status: string): boolean;
         streamUserLeave(userId: string, sessionId: string, stream: Stream): void;
         streamSend(stream: Stream, data: string, presences?: any[], reliable?: boolean): void;

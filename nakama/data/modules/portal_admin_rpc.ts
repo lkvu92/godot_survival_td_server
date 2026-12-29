@@ -68,6 +68,35 @@ function portalResolveCharacter(nk:nkruntime.Nakama,userId:string,serverId:strin
   last_entered_at:row.last_entered_at?String(row.last_entered_at):null,
  };
 }
+// The client joins the hidden announcement stream after selecting a character.
+function portalPresence(nk: nkruntime.Nakama) {
+    const servers = nk.sqlQuery("SELECT server_id, generation FROM game_servers WHERE status <> 'deleted'", []);
+    const candidates: {server: string; id: string; login: string}[] = [];
+    const ids = new Set<string>();
+    for (const server of servers) {
+        const stream = thienDaoAnnouncementStream(server.server_id, Number(server.generation));
+        for (const p of nk.streamUserList(stream, true, false)) {
+            if (!p.userId || p.userId === "00000000-0000-0000-0000-000000000000") continue;
+            candidates.push({server: server.server_id, id: p.userId, login: p.status});
+            ids.add(p.userId);
+        }
+    }
+    // Fence out replaced sessions without reading accounts that have no presence.
+    const current: Record<string, string> = {};
+    const connected = Array.from(ids);
+    for (let i = 0; i < connected.length; i += 500) {
+        const rows = nk.sqlQuery("SELECT user_id::text AS id, generation::text AS login FROM player_login_sessions WHERE user_id = ANY($1::uuid[])", [connected.slice(i, i + 500)]);
+        for (const row of rows) current[row.id] = row.login;
+    }
+    const online: Record<string, string[]> = {};
+    for (const p of candidates) {
+        if (!p.login || current[p.id] !== p.login) continue;
+        const serversForUser = online[p.id] || (online[p.id] = []);
+        if (serversForUser.indexOf(p.server) === -1) serversForUser.push(p.server);
+    }
+    return online;
+}
+
 function portalUserList(nk:nkruntime.Nakama,req:any):any {
  const search=portalText(req.search),server_id=portalText(req.server_id),email=portalText(req.email),phone=portalText(req.phone),guardian_phone=portalText(req.guardian_phone),name=portalText(req.name),id=portalText(req.id);
  const status=portalChoice(req.status,['all','active','deactivated','soft_deleted','pending_restore','archived'],'all'),profile_status=portalChoice(req.profile_status,['all','has_profile','no_profile'],'all'),verify_status=portalChoice(req.verify_status,['all','verified','unverified'],'all');
@@ -82,10 +111,22 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
     }));
 
     // 2. Xây dựng điều kiện WHERE động
-    const conditions: string[] = ["1=1"];
+    const conditions: string[] = ["u.id <> '00000000-0000-0000-0000-000000000000'"];
     const params: any[] = [];
     let paramIndex = 1;
     let filterServerParamIndex = 0;
+
+    const presence = portalChoice(req.presence, ["all", "online", "offline"], "all");
+    if (presence !== "all") {
+      if (!Array.isArray(req.online_ids) || req.online_ids.length > 50000) throw Error("Invalid presence filter");
+      const ids = req.online_ids.map(portalUuid);
+      if (ids.length) {
+        conditions.push(`u.id ${presence === "online" ? "= ANY" : "<> ALL"}($${paramIndex++}::uuid[])`);
+        params.push(ids);
+      } else if (presence === "online") {
+        conditions.push("FALSE");
+      }
+    }
 
     // Search tổng quát: tìm trên username, display_name, email, id, phone, guardian_phone, guardian_name
     if (search.trim()) {
@@ -152,16 +193,14 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
     }
 
     // Lọc theo Trạng thái tài khoản (C232 Archive Lifecycle)
-    if (status === "active") {
-      conditions.push(`u.disable_time <= '1970-01-01 00:00:00+00'::timestamptz AND (del.status IS NULL OR del.status = 'cancelled')`);
-    } else if (status === "deactivated") {
-      conditions.push(`u.disable_time > '1970-01-01 00:00:00+00'::timestamptz AND (del.status IS NULL OR del.status <> 'soft_deleted')`);
-    } else if (status === "soft_deleted") {
-      conditions.push(`del.status = 'soft_deleted'`);
-    } else if (status === "pending_restore") {
-      conditions.push(`req.id IS NOT NULL`);
-    } else if (status === "archived") {
-      conditions.push(`del.status = 'archived'`);
+    const statusSql = `CASE
+      WHEN req.id IS NOT NULL THEN 'pending_restore'
+      WHEN del.status IN ('soft_deleted', 'archived') THEN del.status
+      WHEN u.disable_time > 'epoch'::timestamptz THEN 'deactivated'
+      ELSE 'active' END`;
+    if (status !== "all") {
+      conditions.push(`(${statusSql}) = $${paramIndex++}`);
+      params.push(status);
     }
 
     // Lọc theo Trạng thái Hồ sơ
@@ -172,11 +211,9 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
     }
 
     // Lọc theo Trạng thái Xác thực
-    if (verify_status === "verified") {
-      conditions.push(`((comp.value->>'is_phone_verified')::boolean = true OR u.verify_time > '1970-01-01 00:00:00+00'::timestamptz)`);
-    } else if (verify_status === "unverified") {
-      conditions.push(`((comp.value->>'is_phone_verified') IS NULL OR (comp.value->>'is_phone_verified')::boolean = false) AND u.verify_time <= '1970-01-01 00:00:00+00'::timestamptz`);
-    }
+    const verifiedSql = `(COALESCE((comp.value->>'is_phone_verified')::boolean, false)
+      OR u.verify_time > 'epoch'::timestamptz)`;
+    if (verify_status !== "all") conditions.push(verify_status === "verified" ? verifiedSql : `NOT ${verifiedSql}`);
 
     // Sắp xếp
     let orderSql = "u.create_time DESC";
@@ -197,6 +234,11 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
       ? `(pc.server_id = $${filterServerParamIndex}) DESC, pc.last_entered_at DESC NULLS LAST, pc.created_at DESC`
       : `(pc.server_id = pref.last_server_id) DESC NULLS LAST, pc.last_entered_at DESC NULLS LAST, pc.created_at DESC`;
 
+    const totalsSql = (window: string) => `
+        COUNT(*) ${window} AS total_count,
+        COUNT(*) FILTER (WHERE (${statusSql}) = 'active') ${window} AS active_count,
+        COUNT(*) FILTER (WHERE ${verifiedSql}) ${window} AS verified_count,
+        COUNT(*) FILTER (WHERE prof.value IS NOT NULL) ${window} AS profile_count`;
     const baseSql = `
       SELECT
         u.id,
@@ -222,7 +264,9 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
         del.restore_until::text,
         req.id::text AS restore_request_id,
         req.status AS restore_request_status,
-        COUNT(*) OVER() AS total_count
+        ${statusSql} AS account_status,
+        ${verifiedSql} AS verified,
+        ${totalsSql("OVER()")}
       FROM users u
       LEFT JOIN player_server_preferences pref ON pref.account_id = u.id
       LEFT JOIN LATERAL (
@@ -263,7 +307,7 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
         LIMIT 1
       ) req ON true
       WHERE ${conditions.join(" AND ")}
-      ORDER BY ${orderSql}
+      ORDER BY ${orderSql}, u.id
       LIMIT $${paramIndex} OFFSET $${paramIndex + 1}
     `;
 
@@ -271,7 +315,11 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
 
     const queryResult = queryDb(baseSql, params);
 
-    const totalCount = queryResult.rows.length > 0 ? parseInt(queryResult.rows[0].total_count, 10) : Number(queryDb("SELECT COUNT(*) AS total_count " + baseSql.slice(baseSql.indexOf("      FROM users u"), baseSql.lastIndexOf("      ORDER BY")), params.slice(0, -2)).rows[0].total_count);
+    const totals = queryResult.rows[0] || (offset ? queryDb(
+      "SELECT " + totalsSql("") + baseSql.slice(baseSql.indexOf("      FROM users u"), baseSql.lastIndexOf("      ORDER BY")),
+      params.slice(0, -2),
+    ).rows[0] : {});
+    const totalCount = Number(totals.total_count || 0);
     const totalPages = Math.ceil(totalCount / limit) || 1;
 
     const users: any = queryResult.rows.map((row) => {
@@ -295,19 +343,6 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
 
       const isDisableTimeSet = row.disable_time && !row.disable_time.startsWith("1970");
       const isVerifyTimeSet = row.verify_time && !row.verify_time.startsWith("1970");
-      const isPhoneVerified = Boolean(compliance?.is_phone_verified);
-
-      let userStatus: any = "active";
-      if (row.restore_request_status === "pending") {
-        userStatus = "pending_restore";
-      } else if (row.deletion_status === "soft_deleted") {
-        userStatus = "soft_deleted";
-      } else if (row.deletion_status === "archived") {
-        userStatus = "archived";
-      } else if (isDisableTimeSet) {
-        userStatus = "deactivated";
-      }
-
       return {
         id: row.id,
         username: row.username,
@@ -317,7 +352,7 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
         lang_tag: row.lang_tag || "vi",
         location: row.location || "",
         timezone: row.timezone || "",
-        online: false,
+        online: null,
         create_time: row.create_time,
         update_time: row.update_time,
         verify_time: isVerifyTimeSet ? row.verify_time : null,
@@ -328,11 +363,11 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
         has_profile: Boolean(profile),
         profile,
         compliance,
-        status: userStatus,
+        status: row.account_status,
         deletion_status: row.deletion_status,
         soft_deleted_at: row.soft_deleted_at,
         restore_until: row.restore_until,
-        is_verified: isVerifyTimeSet || isPhoneVerified,
+        is_verified: row.verified,
         custom_id: row.custom_id || undefined,
         has_restore_request: Boolean(row.restore_request_id),
         restore_request_id: row.restore_request_id,
@@ -346,6 +381,9 @@ function portalUserList(nk:nkruntime.Nakama,req:any):any {
         page,
         limit,
         total_count: totalCount,
+        active_count: Number(totals.active_count || 0),
+        verified_count: Number(totals.verified_count || 0),
+        profile_count: Number(totals.profile_count || 0),
         total_pages: totalPages,
       },
       servers,
@@ -644,10 +682,11 @@ function portalAdList(nk:nkruntime.Nakama,req:any):any {
 }
 function portalAdminRead(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string,action:string):string {
  if(!ctx.userId||!isConfigAdmin(ctx))return portalError(403,'Forbidden');
- let req:any;try {if(payload.length>8192)throw Error();req=JSON.parse(payload||'{}');if(!req||Array.isArray(req)||typeof req!=='object')throw Error();}catch(_){return portalError(400,'Invalid JSON request');}
+ let req:any;try {if(payload.length>(action==='users_list'?2100000:8192))throw Error();req=JSON.parse(payload||'{}');if(!req||Array.isArray(req)||typeof req!=='object')throw Error();}catch(_){return portalError(400,'Invalid JSON request');}
  try {
  let data:any;
- if(action==='users_list')data=portalUserList(nk,req);
+ if(action==='presence')data=portalPresence(nk);
+ else if(action==='users_list')data=portalUserList(nk,req);
  else if(action==='user_get')data=portalUserGet(nk,req);
  else if(action==='catalog_get')data={heroes:nk.sqlQuery('SELECT * FROM game_heroes ORDER BY id',[]).map(processHero),enemies:nk.sqlQuery('SELECT * FROM game_enemies ORDER BY id',[]).map(processEnemy),skills:nk.sqlQuery('SELECT * FROM game_skills ORDER BY id',[]).map(processSkill)};
  else if(action==='orders_list')data=portalOrderList(nk,req);
@@ -665,6 +704,7 @@ function portalAdminRead(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkrunt
  return JSON.stringify({success:true,data});
  }catch(error){const message=String(error&&error.message||error);if(message==='User not found'||message==='Character not found')return portalError(404,message);if(message.indexOf('Invalid')===0)return portalError(400,message);if(message.indexOf('CONFIG_')>=0)return portalError(503,'CONFIG_REQUIRED');logger.error('C270 admin read failed: %s',action);return portalError(503,'Admin data unavailable');}
 }
+function rpcPortalPresence(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return portalAdminRead(c,l,n,p,'presence');}
 function rpcPortalUsersList(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return portalAdminRead(c,l,n,p,'users_list');}
 function rpcPortalCatalogGet(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return portalAdminRead(c,l,n,p,'catalog_get');}
 function rpcPortalOrderList(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return portalAdminRead(c,l,n,p,'orders_list');}
@@ -860,7 +900,7 @@ function portalUserGet(nk:nkruntime.Nakama,req:any):any {
       lang_tag: row.lang_tag || "vi",
       location: row.location || "",
       timezone: row.timezone || "",
-      online: false,
+      online: null,
       create_time: row.create_time,
       update_time: row.update_time,
       verify_time: isVerifyTimeSet ? row.verify_time : null,

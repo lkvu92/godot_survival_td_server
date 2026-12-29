@@ -2495,31 +2495,30 @@
       }
     ],
     "element": "earth",
-    "description": "Kiếm ý S1/S2/S3 găm Tàn Ảnh Kiếm khắp chiến trường; khi đủ ngưỡng hoặc theo chu kỳ sẽ giật ngược toàn bộ kiếm xuyên ngang chiến trường thu về hộ thể tạo Giáp Kiếm Khí, tăng mạnh Né Tránh, Tốc Chạy và cường hóa S2/S3. Trọng số theo chỉ số chuẩn của Cường Thủ: 70% Phòng thủ, 20% Công, 10% HP.",
-    "ui_description": "Kiếm ý S1/S2/S3 găm Tàn Ảnh Kiếm khắp chiến trường; khi đủ ngưỡng hoặc theo chu kỳ sẽ giật ngược toàn bộ kiếm xuyên ngang chiến trường thu về hộ thể tạo Giáp Kiếm Khí, tăng mạnh Né Tránh, Tốc Chạy và cường hóa S2/S3. Trọng số theo chỉ số chuẩn của Cường Thủ: 70% Phòng thủ, 20% Công, 10% HP.",
+    "description": "S1/S2/S3 găm Tàn Ảnh Kiếm không giới hạn. Cứ 15 giây, thu toàn bộ kiếm và nhận khiên trong 4 giây. Kể cả khi không có kiếm, khiên nền bằng 2–3% HP tối đa. Mỗi kiếm cộng 0,1% HP tối đa, trần khiên 5–7% tùy cấp. Thu được kiếm còn tăng 6% né và 8–20% tốc chạy trong 4 giây. Trọng số của Cường Thủ gồm 70% Phòng thủ, 20% Công và 10% HP.",
+    "ui_description": "S1/S2/S3 găm Tàn Ảnh Kiếm không giới hạn. Cứ 15 giây, thu toàn bộ kiếm và nhận khiên trong 4 giây. Kể cả khi không có kiếm, khiên nền bằng 2–3% HP tối đa. Mỗi kiếm cộng 0,1% HP tối đa, trần khiên 5–7% tùy cấp. Thu được kiếm còn tăng 6% né và 8–20% tốc chạy trong 4 giây. Trọng số của Cường Thủ gồm 70% Phòng thủ, 20% Công và 10% HP.",
     "levels": [
       {
         "level": 1,
         "stats": {
-          "cooldown": 9,
+          "cooldown": 15,
           "dodge_pct": 8,
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 10,
-          "max_shield_pct": 0.02,
-          "recall_interval": 9,
+          "max_shield_pct": 0.05,
+          "recall_interval": 15,
           "recall_vfx_scale": 0.36,
-          "min_recall_blades": 2,
           "recall_damage_pct": 19.5888,
           "recall_dodge_bonus": 0.06,
-          "max_embedded_blades": 6,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
           "recall_move_speed_pct": 8,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.1,
-          "skill_2_cooldown_reduction": 0.15
+          "skill_2_cooldown_reduction": 0.15,
+          "min_shield_pct": 0.02,
+          "shield_pct_per_blade": 0.001
         },
         "passive_effects": [
           {
@@ -2530,38 +2529,37 @@
         ],
         "description_rows": [
           "Base Dodge +8% | S2 CD -15% | S3 Crit DMG +10%",
-          "S1/S2/S3 embed up to 6 Phantom Blades (recall at cap or every 9s)",
+          "S1/S2/S3 embed unlimited Phantom Blades. Recall all every 15s.",
           "Recalled blades pierce back for 19.5888% skill power each (0.45x from 3rd hit/target)",
-          "Blades last 10s. Recall grants up to 2% Max HP shield proportional to blades recalled, +6% dodge and +8% move speed for 4s"
+          "4s shield even with no blades: 2% max HP + 0.1% per blade, capped at 5%. With blades, gain +6% dodge and +8% move speed for 4s."
         ],
         "ui_description_rows": [
           "Tăng +8% Né Tránh nền, giảm 15% hồi chiêu Kiếm Ấn và +10% sát thương chí mạng Vạn Kiếm",
-          "Chiêu S1/S2/S3 găm tối đa 6 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 19.5888% sức mạnh kỹ năng mỗi thanh (chu kỳ 9 giây)",
-          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 2% HP, tăng 6% né và 8% tốc chạy trong 4 giây"
+          "S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 19.5888% sức mạnh kỹ năng.",
+          "Khiên 4 giây kể cả khi không có kiếm. Khiên nền 2% HP tối đa, mỗi kiếm cộng 0,1%, trần 5%. Có kiếm thì tăng 6% né và 8% tốc chạy trong 4 giây."
         ]
       },
       {
         "level": 2,
         "stats": {
-          "cooldown": 8.5,
+          "cooldown": 15,
           "dodge_pct": 12,
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 10,
-          "max_shield_pct": 0.035,
-          "recall_interval": 8.5,
+          "max_shield_pct": 0.055,
+          "recall_interval": 15,
           "recall_vfx_scale": 0.36,
-          "min_recall_blades": 2,
           "recall_damage_pct": 22.3872,
           "recall_dodge_bonus": 0.06,
-          "max_embedded_blades": 8,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
           "recall_move_speed_pct": 11,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.15,
-          "skill_2_cooldown_reduction": 0.2
+          "skill_2_cooldown_reduction": 0.2,
+          "min_shield_pct": 0.0225,
+          "shield_pct_per_blade": 0.001
         },
         "passive_effects": [
           {
@@ -2572,38 +2570,37 @@
         ],
         "description_rows": [
           "Base Dodge +12% | S2 CD -20% | S3 Crit DMG +15%",
-          "S1/S2/S3 embed up to 8 Phantom Blades (recall at cap or every 8.5s)",
+          "S1/S2/S3 embed unlimited Phantom Blades. Recall all every 15s.",
           "Recalled blades pierce back for 22.3872% skill power each (0.45x from 3rd hit/target)",
-          "Blades last 10s. Recall grants up to 3.5% Max HP shield proportional to blades recalled, +6% dodge and +11% move speed for 4s"
+          "4s shield even with no blades: 2.25% max HP + 0.1% per blade, capped at 5.5%. With blades, gain +6% dodge and +11% move speed for 4s."
         ],
         "ui_description_rows": [
           "Tăng +12% Né Tránh nền, giảm 20% hồi chiêu Kiếm Ấn và +15% sát thương chí mạng Vạn Kiếm",
-          "Chiêu S1/S2/S3 găm tối đa 8 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 22.3872% sức mạnh kỹ năng mỗi thanh (chu kỳ 8.5 giây)",
-          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 3.5% HP, tăng 6% né và 11% tốc chạy trong 4 giây"
+          "S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 22.3872% sức mạnh kỹ năng.",
+          "Khiên 4 giây kể cả khi không có kiếm. Khiên nền 2.25% HP tối đa, mỗi kiếm cộng 0,1%, trần 5.5%. Có kiếm thì tăng 6% né và 11% tốc chạy trong 4 giây."
         ]
       },
       {
         "level": 3,
         "stats": {
-          "cooldown": 8,
+          "cooldown": 15,
           "dodge_pct": 16,
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 10,
-          "max_shield_pct": 0.05,
-          "recall_interval": 8,
+          "max_shield_pct": 0.06,
+          "recall_interval": 15,
           "recall_vfx_scale": 0.36,
-          "min_recall_blades": 2,
           "recall_damage_pct": 25.1856,
           "recall_dodge_bonus": 0.06,
-          "max_embedded_blades": 9,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
           "recall_move_speed_pct": 14,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.2,
-          "skill_2_cooldown_reduction": 0.25
+          "skill_2_cooldown_reduction": 0.25,
+          "min_shield_pct": 0.025,
+          "shield_pct_per_blade": 0.001
         },
         "passive_effects": [
           {
@@ -2614,38 +2611,37 @@
         ],
         "description_rows": [
           "Base Dodge +16% | S2 CD -25% | S3 Crit DMG +20%",
-          "S1/S2/S3 embed up to 9 Phantom Blades (recall at cap or every 8s)",
+          "S1/S2/S3 embed unlimited Phantom Blades. Recall all every 15s.",
           "Recalled blades pierce back for 25.1856% skill power each (0.45x from 3rd hit/target)",
-          "Blades last 10s. Recall grants up to 5% Max HP shield proportional to blades recalled, +6% dodge and +14% move speed for 4s"
+          "4s shield even with no blades: 2.5% max HP + 0.1% per blade, capped at 6%. With blades, gain +6% dodge and +14% move speed for 4s."
         ],
         "ui_description_rows": [
           "Tăng +16% Né Tránh nền, giảm 25% hồi chiêu Kiếm Ấn và +20% sát thương chí mạng Vạn Kiếm",
-          "Chiêu S1/S2/S3 găm tối đa 9 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 25.1856% sức mạnh kỹ năng mỗi thanh (chu kỳ 8 giây)",
-          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 5% HP, tăng 6% né và 14% tốc chạy trong 4 giây"
+          "S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 25.1856% sức mạnh kỹ năng.",
+          "Khiên 4 giây kể cả khi không có kiếm. Khiên nền 2.5% HP tối đa, mỗi kiếm cộng 0,1%, trần 6%. Có kiếm thì tăng 6% né và 14% tốc chạy trong 4 giây."
         ]
       },
       {
         "level": 4,
         "stats": {
-          "cooldown": 7.5,
+          "cooldown": 15,
           "dodge_pct": 20,
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 10,
           "max_shield_pct": 0.065,
-          "recall_interval": 7.5,
+          "recall_interval": 15,
           "recall_vfx_scale": 0.36,
-          "min_recall_blades": 2,
           "recall_damage_pct": 29.3832,
           "recall_dodge_bonus": 0.06,
-          "max_embedded_blades": 10,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
           "recall_move_speed_pct": 17,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.25,
-          "skill_2_cooldown_reduction": 0.3
+          "skill_2_cooldown_reduction": 0.3,
+          "min_shield_pct": 0.0275,
+          "shield_pct_per_blade": 0.001
         },
         "passive_effects": [
           {
@@ -2656,38 +2652,37 @@
         ],
         "description_rows": [
           "Base Dodge +20% | S2 CD -30% | S3 Crit DMG +25%",
-          "S1/S2/S3 embed up to 10 Phantom Blades (recall at cap or every 7.5s)",
+          "S1/S2/S3 embed unlimited Phantom Blades. Recall all every 15s.",
           "Recalled blades pierce back for 29.3832% skill power each (0.45x from 3rd hit/target)",
-          "Blades last 10s. Recall grants up to 6.5% Max HP shield proportional to blades recalled, +6% dodge and +17% move speed for 4s"
+          "4s shield even with no blades: 2.75% max HP + 0.1% per blade, capped at 6.5%. With blades, gain +6% dodge and +17% move speed for 4s."
         ],
         "ui_description_rows": [
           "Tăng +20% Né Tránh nền, giảm 30% hồi chiêu Kiếm Ấn và +25% sát thương chí mạng Vạn Kiếm",
-          "Chiêu S1/S2/S3 găm tối đa 10 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 29.3832% sức mạnh kỹ năng mỗi thanh (chu kỳ 7.5 giây)",
-          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 6.5% HP, tăng 6% né và 17% tốc chạy trong 4 giây"
+          "S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 29.3832% sức mạnh kỹ năng.",
+          "Khiên 4 giây kể cả khi không có kiếm. Khiên nền 2.75% HP tối đa, mỗi kiếm cộng 0,1%, trần 6.5%. Có kiếm thì tăng 6% né và 17% tốc chạy trong 4 giây."
         ]
       },
       {
         "level": 5,
         "stats": {
-          "cooldown": 7,
+          "cooldown": 15,
           "dodge_pct": 24,
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 10,
-          "max_shield_pct": 0.08,
-          "recall_interval": 7,
+          "max_shield_pct": 0.07,
+          "recall_interval": 15,
           "recall_vfx_scale": 0.36,
-          "min_recall_blades": 2,
           "recall_damage_pct": 33.5808,
           "recall_dodge_bonus": 0.06,
-          "max_embedded_blades": 12,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
           "recall_move_speed_pct": 20,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.3,
-          "skill_2_cooldown_reduction": 0.35
+          "skill_2_cooldown_reduction": 0.35,
+          "min_shield_pct": 0.03,
+          "shield_pct_per_blade": 0.001
         },
         "passive_effects": [
           {
@@ -2698,14 +2693,14 @@
         ],
         "description_rows": [
           "Base Dodge +24% | S2 CD -35% | S3 Crit DMG +30%",
-          "S1/S2/S3 embed up to 12 Phantom Blades (recall at cap or every 7s)",
+          "S1/S2/S3 embed unlimited Phantom Blades. Recall all every 15s.",
           "Recalled blades pierce back for 33.5808% skill power each (0.45x from 3rd hit/target)",
-          "Blades last 10s. Recall grants up to 8% Max HP shield proportional to blades recalled, +6% dodge and +20% move speed for 4s"
+          "4s shield even with no blades: 3% max HP + 0.1% per blade, capped at 7%. With blades, gain +6% dodge and +20% move speed for 4s."
         ],
         "ui_description_rows": [
           "Tăng +24% Né Tránh nền, giảm 35% hồi chiêu Kiếm Ấn và +30% sát thương chí mạng Vạn Kiếm",
-          "Chiêu S1/S2/S3 găm tối đa 12 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 33.5808% sức mạnh kỹ năng mỗi thanh (chu kỳ 7 giây)",
-          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 8% HP, tăng 6% né và 20% tốc chạy trong 4 giây"
+          "S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 33.5808% sức mạnh kỹ năng.",
+          "Khiên 4 giây kể cả khi không có kiếm. Khiên nền 3% HP tối đa, mỗi kiếm cộng 0,1%, trần 7%. Có kiếm thì tăng 6% né và 20% tốc chạy trong 4 giây."
         ]
       }
     ],
@@ -5018,7 +5013,7 @@
   {
     "id": "hero_1_skill_2",
     "hero_level_unlock": 10,
-    "display_name": "Thiên Băng Vẫn Thạch",
+    "display_name": "Hàn Sương Cự Kiếm",
     "category": "combat",
     "skill_class": "active",
     "activation": "auto",
@@ -5054,26 +5049,26 @@
         "level": 1,
         "stats": {
           "range": 800,
-          "radius": 125,
+          "radius": 135,
           "cooldown": 6,
-          "vfx_scale": 0.46,
+          "vfx_scale": 0.426,
           "damage_pct": 69.745,
           "flank_bolts": 0,
           "above_height": 360,
           "impact_delay": 0.35,
-          "phase_a_vfx_scale": 0.46,
-          "phase_b_vfx_scale": 0.5428,
+          "phase_a_vfx_scale": 0.426,
+          "phase_b_vfx_scale": 0.426,
           "second_damage_pct": 0,
           "knockback_distance": 40,
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "1 ice meteor(s), 0.35s delay, 125px radius, 800px range",
-          "Each deals 69.745% skill power and knocks back 40px",
+          "1 glacial greatsword(s), 0.35s impact delay, 135px radius, 800px range",
+          "Each plunges into the earth, shattering frost for 69.745% skill power and knocking back 40px",
           "CD 6s"
         ],
         "ui_description_rows": [
-          "Thả 1 thiên thạch, mỗi viên gây 69.745% sức mạnh kỹ năng trong bán kính 125 và đẩy lùi 40 đơn vị",
+          "Giáng 1 cự kiếm băng sương cắm xuống đất, mỗi kiếm gây 69.745% sức mạnh kỹ năng trong bán kính 135 và đẩy lùi 40 đơn vị",
           "Hồi chiêu: 6 giây"
         ]
       },
@@ -5081,26 +5076,26 @@
         "level": 2,
         "stats": {
           "range": 825,
-          "radius": 145,
+          "radius": 155,
           "cooldown": 5.6,
-          "vfx_scale": 0.56,
+          "vfx_scale": 0.489,
           "damage_pct": 80.475,
           "flank_bolts": 1,
           "above_height": 360,
           "impact_delay": 0.35,
-          "phase_a_vfx_scale": 0.56,
-          "phase_b_vfx_scale": 0.6608,
+          "phase_a_vfx_scale": 0.489,
+          "phase_b_vfx_scale": 0.489,
           "second_damage_pct": 0,
           "knockback_distance": 45,
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "1 ice meteor(s), 0.35s delay, 145px radius, 825px range",
-          "Each deals 80.475% skill power and knocks back 45px",
+          "1 glacial greatsword(s), 0.35s impact delay, 155px radius, 825px range",
+          "Each plunges into the earth, shattering frost for 80.475% skill power and knocking back 45px",
           "CD 5.6s"
         ],
         "ui_description_rows": [
-          "Thả 1 thiên thạch, mỗi viên gây 80.475% sức mạnh kỹ năng trong bán kính 145 và đẩy lùi 45 đơn vị",
+          "Giáng 1 cự kiếm băng sương cắm xuống đất, mỗi kiếm gây 80.475% sức mạnh kỹ năng trong bán kính 155 và đẩy lùi 45 đơn vị",
           "Hồi chiêu: 5.6 giây"
         ]
       },
@@ -5108,26 +5103,26 @@
         "level": 3,
         "stats": {
           "range": 850,
-          "radius": 165,
+          "radius": 175,
           "cooldown": 5.2,
-          "vfx_scale": 0.68,
+          "vfx_scale": 0.554,
           "damage_pct": 91.205,
           "flank_bolts": 2,
           "above_height": 360,
           "impact_delay": 0.35,
-          "phase_a_vfx_scale": 0.68,
-          "phase_b_vfx_scale": 0.8024,
+          "phase_a_vfx_scale": 0.554,
+          "phase_b_vfx_scale": 0.554,
           "second_damage_pct": 0,
           "knockback_distance": 50,
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "2 ice meteor(s), 0.35s delay, 165px radius, 850px range",
-          "Each deals 91.205% skill power and knocks back 50px",
+          "2 glacial greatsword(s), 0.35s impact delay, 175px radius, 850px range",
+          "Each plunges into the earth, shattering frost for 91.205% skill power and knocking back 50px",
           "CD 5.2s"
         ],
         "ui_description_rows": [
-          "Thả 2 thiên thạch, mỗi viên gây 91.205% sức mạnh kỹ năng trong bán kính 165 và đẩy lùi 50 đơn vị",
+          "Giáng 2 cự kiếm băng sương cắm xuống đất, mỗi kiếm gây 91.205% sức mạnh kỹ năng trong bán kính 175 và đẩy lùi 50 đơn vị",
           "Hồi chiêu: 5.2 giây"
         ]
       },
@@ -5135,26 +5130,26 @@
         "level": 4,
         "stats": {
           "range": 875,
-          "radius": 185,
+          "radius": 195,
           "cooldown": 4.8,
-          "vfx_scale": 0.85,
+          "vfx_scale": 0.619,
           "damage_pct": 101.935,
           "flank_bolts": 3,
           "above_height": 360,
           "impact_delay": 0.35,
-          "phase_a_vfx_scale": 0.85,
-          "phase_b_vfx_scale": 1.003,
+          "phase_a_vfx_scale": 0.619,
+          "phase_b_vfx_scale": 0.619,
           "second_damage_pct": 0,
           "knockback_distance": 55,
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "2 ice meteor(s), 0.35s delay, 185px radius, 875px range",
-          "Each deals 101.935% skill power and knocks back 55px",
+          "2 glacial greatsword(s), 0.35s impact delay, 195px radius, 875px range",
+          "Each plunges into the earth, shattering frost for 101.935% skill power and knocking back 55px",
           "CD 4.8s"
         ],
         "ui_description_rows": [
-          "Thả 2 thiên thạch, mỗi viên gây 101.935% sức mạnh kỹ năng trong bán kính 185 và đẩy lùi 55 đơn vị",
+          "Giáng 2 cự kiếm băng sương cắm xuống đất, mỗi kiếm gây 101.935% sức mạnh kỹ năng trong bán kính 195 và đẩy lùi 55 đơn vị",
           "Hồi chiêu: 4.8 giây"
         ]
       },
@@ -5162,27 +5157,27 @@
         "level": 5,
         "stats": {
           "range": 900,
-          "radius": 205,
+          "radius": 215,
           "cooldown": 4.2,
-          "vfx_scale": 1.0854,
+          "vfx_scale": 0.682,
           "damage_pct": 112.665,
           "flank_slow": 0.3,
           "flank_bolts": 4,
           "above_height": 360,
           "impact_delay": 0.35,
-          "phase_a_vfx_scale": 1.0854,
-          "phase_b_vfx_scale": 1.2808,
+          "phase_a_vfx_scale": 0.682,
+          "phase_b_vfx_scale": 0.682,
           "second_damage_pct": 0,
           "knockback_distance": 60,
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "3 ice meteor(s), 0.35s delay, 205px radius, 900px range",
-          "Each deals 112.665% skill power and knocks back 60px",
+          "3 glacial greatsword(s), 0.35s impact delay, 215px radius, 900px range",
+          "Each plunges into the earth, shattering frost for 112.665% skill power and knocking back 60px",
           "CD 4.2s"
         ],
         "ui_description_rows": [
-          "Thả 3 thiên thạch, mỗi viên gây 112.665% sức mạnh kỹ năng trong bán kính 205 và đẩy lùi 60 đơn vị",
+          "Giáng 3 cự kiếm băng sương cắm xuống đất, mỗi kiếm gây 112.665% sức mạnh kỹ năng trong bán kính 215 và đẩy lùi 60 đơn vị",
           "Hồi chiêu: 4.2 giây"
         ]
       }
@@ -5198,8 +5193,8 @@
       }
     ],
     "element": "water",
-    "description": "Thiên thạch băng gây sát thương diện rộng và đẩy lùi. Thả 1 viên ở cấp 1–2, 2 viên ở cấp 3–4 và 3 viên ở cấp 5. Mỗi viên gây đủ sát thương. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
-    "ui_description": "Thiên thạch băng gây sát thương diện rộng và đẩy lùi. Thả 1 viên ở cấp 1–2, 2 viên ở cấp 3–4 và 3 viên ở cấp 5. Mỗi viên gây đủ sát thương. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
+    "description": "Triệu hồi cự kiếm băng sương cắm từ trên cao xuống đất, làm nứt mặt đất kết băng tinh và tỏa hàn khí gây sát thương diện rộng kèm đẩy lùi. Giáng 1 kiếm ở cấp 1–2, 2 kiếm ở cấp 3–4 và 3 kiếm ở cấp 5. Mỗi kiếm gây đủ sát thương. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
+    "ui_description": "Triệu hồi cự kiếm băng sương cắm từ trên cao xuống đất, làm nứt mặt đất kết băng tinh và tỏa hàn khí gây sát thương diện rộng kèm đẩy lùi. Giáng 1 kiếm ở cấp 1–2, 2 kiếm ở cấp 3–4 và 3 kiếm ở cấp 5. Mỗi kiếm gây đủ sát thương. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",

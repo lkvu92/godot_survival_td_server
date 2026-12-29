@@ -28,8 +28,8 @@ Thẻ học và nâng cấp của cả 10 nhân vật có tiếng Việt, tiến
 | Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Băng Luân Song Hành | 1 | damage_pct | 104.6175 | 111.0555 | 119.103 | 128.76 | 140.0265 |
-| Thiên Băng Vẫn Thạch | 10 | damage_pct | 69.745 | 80.475 | 91.205 | 101.935 | 112.665 |
-| Thiên Băng Vẫn Thạch | 10 | second_damage_pct | 0 | 0 | 0 | 0 | 0 |
+| Hàn Sương Cự Kiếm | 10 | damage_pct | 69.745 | 80.475 | 91.205 | 101.935 | 112.665 |
+| Hàn Sương Cự Kiếm | 10 | second_damage_pct | 0 | 0 | 0 | 0 | 0 |
 | Hàn Kính Tỏa Phách | 20 | damage_pct | 69.745 | 83.694 | 98.716 | 115.884 | 134.125 |
 | Hàn Kính Tỏa Phách | 20 | shatter_damage_pct | 69.745 | 83.694 | 98.716 | 115.884 | 134.125 |
 | Hàn Băng Thấu Thể | 30 | Tăng S1 | 13.4125 | 16.095 | 18.7775 | 21.46 | 24.1425 |
@@ -107,7 +107,7 @@ Tài liệu không phải gameplay config và không chứng minh bản local/VP
 |---|---|---|
 | 1 — Băng Tuyết Thánh Nữ | [Hero 1](heroes/HERO_1.md) | S1 phóng kiếm khí, tạo xoáy từ cấp 4. S2 giáng 1/1/2/2/3 lượt băng thạch, mỗi lượt gây sát thương và đẩy lùi. S3 liên kết địch bằng lăng kính rồi vỡ gây đóng băng. S4 chỉ cường hóa S1. |
 | 2 — Liệt Diễm Tiễn Tôn | [Hero 2](heroes/HERO_2.md) | Skill 1 volley 1/2/3/3/4 tia homing; Skill 3 burn 12,5–30% ATK; Skill 4 **Phệ Nhật Lưu Tinh Tiễn** (C316 v1.2.0, giảm 50% sát thương trực tiếp & thêm trần Boss ngày 23/12/2026 — 3 pha: khóa mục tiêu `0,6s`, Thần Tiễn `134,127→191,61%` khắc Nhật Viêm Ấn `+12→20%` ST Hỏa `3s` + tự mồi `Burn`, `5–9` đợt Lưu Tinh `26,8254→43,1123%` lưu dư hỏa & kích nổ lan `Burn` `+3,5–6% Max HP` với trần Boss `150→250%` sức mạnh kỹ năng, kết màn *Phệ Nhật Trụy Lạc* `86,2245→143,7075%` cộng hưởng `+25%/+40%` với `2/3` Hỏa Ấn Lĩnh Vực). |
-| 3 — Vô Cực Kiếm Tôn | [Hero 3](heroes/HERO_3.md) | Kiếm Phiến 416px/s cố định; chuỗi kiếm mới cách 0,1s; Skill 4 **Vạn Kiếm Quy Tông** (C316 — bỏ vòng tròn dưới chân; S1/S2/S3 găm tối đa 6–12 Tàn Ảnh Kiếm rồi giật ngược toàn sân tạo Giáp Kiếm Khí + Né + Tốc chạy, giữ CDR S2 & Crit DMG S3). |
+| 3 — Vô Cực Kiếm Tôn | [Hero 3](heroes/HERO_3.md) | Vạn Kiếm Quy Tông thu toàn bộ kiếm mỗi 15 giây, không giới hạn số kiếm. Khiên 4 giây bằng 2–3% HP nền cộng 0,1% mỗi kiếm, trần 5–7% HP theo cấp. |
 | 4 — U Ảnh Độc Tôn | [Hero 4](heroes/HERO_4.md) | S1 gây 55–85% sức mạnh kỹ năng mỗi tiêu. Độc dùng chung tối đa 15 tầng, mỗi tầng gây 10% mỗi giây. S2 bắn 10–20 tên, mỗi tên gây 12–20%, có 30% cơ hội cộng độc. Từ lần trúng thứ 3 trên cùng mục tiêu còn 40% sát thương. S3 tích riêng 3 điểm để kích nổ và ghim tiêu. Thu tiêu mỗi 15 giây hoặc khi đủ khiên, mỗi tiêu cho 0,5% HP tối đa, giới hạn 4–12% trong 5 giây. S4 hút vào tâm, mỗi châm cộng 1 tầng và kéo dài độc 0,5 giây. Kết màn tăng 35% sát thương với địch trúng độc và 15% trong Lĩnh Vực. |
 | 5 — Vạn Tượng Quán Âm | [Hero 5](heroes/HERO_5.md) | Hoàng Kim Chỉ bắn tia cách nhau 5°. Kim Liên hút địch, hồi 0,25% HP mỗi quái thường bị hạ, tối đa 10%. Hai chưởng cách nhau 0,5 giây, nhịp sau rộng hơn 25% và gây 40% sát thương nhịp đầu. Kim Thân đếm quyền trong 4 giây, áp hiệu ứng ở mốc 4/8/12/16/20. |
 
@@ -167,6 +167,7 @@ Hero5: [C199 — asset3×3/400px](contracts/C199_HERO5_ASSET_GRID.md) chuẩn h�
 | 1.8.0 | 2026-12-19 | Đồng bộ bốn kỹ năng Hero 1 và bảng sát thương từng lượt băng thạch. |
 | 1.7.0 | 2026-12-19 | Nâng cấp `hero_4_skill_4` (**Vạn Độc Thần Phong**): bão 2.5D đa tầng `PoisonVortexEffect.gd` khớp hitbox `115→155px`, hút gom mỗi nhịp tick `22→34px`, độc châm xoắn 360° (`needle_vfx_scale 0.28→0.34`), kết màn **Độc Bạo Thần Phong** `45→75% ATK` (`+35%` địch trúng độc, `+15%` trong Lĩnh Vực) + chấn lùi `45→65px`. |
 | 1.6.0 | 2026-12-19 | Đồng bộ `C316 v1.2.0`: Nâng cấp `hero_2_skill_4` (**Phệ Nhật Lưu Tinh Tiễn**) lên 3 pha (`SolarAimLockEffect`, Nhật Viêm Ấn `+12→20%` ST Hỏa + tự mồi `Burn`, Mưa Lưu Tinh lưu dư hỏa & lan `Burn`, đòn kết màn *Phệ Nhật Trụy Lạc* `90→150% ATK` cộng hưởng `2/3` Hỏa Ấn Lĩnh Vực) và bỏ rung màn hình chiến đấu. |
+| 1.6.0 | 2026-12-29 | Làm lại VFX & mô tả `hero_1_skill_2` thành **Hàn Sương Cự Kiếm** (`Glacial Greatsword` / `寒霜巨剑`): 3 layer tách biệt (`hero_1_skill2_sword` cắm 1/2 lưỡi, `hero_1_skill2_ground` ép 2.5D qua `DomainFieldEffect2D`, `hero_1_skill2_crystals` mọc ôm gốc kiếm), đồng bộ seed data & i18n `vi/en/zh`. |
 | 1.5.0 | 2026-12-18 | Đồng bộ `C317 v1.0.0`: Thiết kế lại Hero 5 Skill 2 thành **Cửu Phẩm Kim Liên** (hút gom `220→300px`, đài sen chín tầng + 3 đợt Sóng Hoa Sen `190→280px`, Suy Yếu `-15→25%` ATK, Lá Chắn Kim Liên `4→8% Max HP` khi trúng `>= 3` mục tiêu). |
 | 1.4.0 | 2026-12-18 | Đồng bộ `C316 v1.0.0`: Thiết kế lại 5 kỹ năng thoát mô-típ VLTK1 & không trùng Lĩnh Vực (`hero_1_skill_3` Hàn Kính Tỏa Phách, `hero_2_skill_4` Phệ Nhật Lưu Tinh Tiễn, `hero_3_skill_4` Vạn Kiếm Quy Tông, `hero_4_skill_2` Kính Ảnh Liên Nỏ, `hero_4_skill_3` Nội Tại U Độc Thu Tiêu) và chuyển tích 3 điểm độc nổ AoE từ `hero_4_skill_1` sang `hero_4_skill_3`. |
 | 1.3.0 | 2026-12-16 | Đồng bộ `C312 v1.0.0`: Hero 1 S1/S2 chuyển sang sprite sheet 3×3 9 frame (`hero_1_skill1_v2`, `hero_1_skill2_v2`); mở rộng AoE & thêm đẩy lùi nhẹ cho `hero_1_skill_2` (`r=125→205`, kb `40→60`), `hero_1_skill_3` (`r=270→385`, kb `55→75`), `hero_2_skill_4` (`r=125→178`, `telegraph_r=135`, kb `55→75`), `hero_3_skill_3` (`final_r=85→125`, kb `65→96`), `hero_4_skill_4` (`r=115→155`, `needle_range=280→380`, kb `45→65`), `hero_5_skill_3` (`r=145→185`, `wave_r=240→340`, kb `45→65`) và `hero_5_skill_4` (`nova_r=220`, kb `65→85`). |

@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-28T08:15:29.517302+00:00",
+  "started_at": "2026-12-29T15:01:43.441562+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -8,29 +8,29 @@
       "ok": true,
       "summary": {
         "tables": {
-          "ref": 211,
-          "target": 211,
+          "ref": 212,
+          "target": 212,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "columns": {
-          "ref": 1728,
-          "target": 1728,
+          "ref": 1742,
+          "target": 1742,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "constraints": {
-          "ref": 731,
-          "target": 731,
+          "ref": 737,
+          "target": 737,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "indexes": {
-          "ref": 367,
-          "target": 367,
+          "ref": 371,
+          "target": 371,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -43,8 +43,8 @@
           "changed": 0
         },
         "functions": {
-          "ref": 256,
-          "target": 256,
+          "ref": 257,
+          "target": 257,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -77,7 +77,7 @@
         "enemy_catalog_active": 1,
         "enemy_catalog_revision": 1,
         "content_release_count": 1,
-        "content_release_active": "rel_1_1_bd8d2936",
+        "content_release_active": "rel_1_1_3153755a",
         "framework_version": "1",
         "runtime_version": "1",
         "release_content_version": "1",
@@ -86,7 +86,7 @@
         "test_gift_codes_count": 0
       },
       "catalog_tables_checked": 49,
-      "excluded_tables_checked": 147
+      "excluded_tables_checked": 149
     },
     "nakama_start": "OK",
     "bootstrap_rpc_payloads": {
@@ -94,25 +94,27 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-28T08:17:02.637417+00:00",
+        "anchor_utc": "2026-12-29T15:03:36.303552+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-28",
+        "anchor_vn_date": "2026-12-29",
         "weekly_period_id": null,
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
-        "per_server_events_aligned": 0
+        "per_server_events_aligned": 0,
+        "test_accounts_provisioned": 11
       },
       "enable": {
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-28T08:17:02.679235+00:00",
+        "anchor_utc": "2026-12-29T15:03:36.402762+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-28",
+        "anchor_vn_date": "2026-12-29",
         "weekly_period_id": 1798416000,
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
-        "per_server_events_aligned": 0
+        "per_server_events_aligned": 0,
+        "test_accounts_provisioned": 11
       }
     },
     "fail_closed_check": {
@@ -126,7 +128,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-28T08:17:02.637417+00:00"
+        "opens_at": "2026-12-29T15:03:36.303552+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -165,38 +167,58 @@
       ]
     },
     "player_rpcs": {
-      "create_character": {
+      "tester_create_character": {
         "http": 200,
         "success": true,
         "created": true
       },
-      "enter_server": {
+      "tester_enter_server": {
         "http": 200,
         "success": true
+      },
+      "tiered_test_accounts": {
+        "test.lv1@lkvustudio.com": {
+          "level": 1,
+          "gold": 100000000,
+          "gems": 1000000,
+          "vip": 9,
+          "heroes_count": 10,
+          "stackables_1000_count": 102,
+          "talismans_count": 30
+        },
+        "test.lv99@lkvustudio.com": {
+          "level": 99,
+          "gold": 100000000,
+          "gems": 1000000,
+          "vip": 9,
+          "heroes_count": 10,
+          "stackables_1000_count": 102,
+          "talismans_count": 30
+        }
       },
       "get_config_bootstrap": {
         "http": 200,
         "status": "ok",
         "config_version": 1,
-        "release_id": "rel_1_1_bd8d2936"
+        "release_id": "rel_1_1_3153755a"
       },
       "load_player_profile": {
         "http": 200,
         "has_profile": true,
         "heroes_count": 10,
         "config_version": 1,
-        "daily_rewards_date": "2026-12-28"
+        "daily_rewards_date": "2026-12-29"
       },
       "daily_checkin_status": {
         "http": 200,
         "success": true,
         "active": true,
-        "vn_today": "2026-12-28",
+        "vn_today": "2026-12-29",
         "campaign_id": "server_month_1_v1",
         "today_day": 1,
-        "started_at_vn": "2026-12-28T00:00:00+07:00",
+        "started_at_vn": "2026-12-29T00:00:00+07:00",
         "duration_days": 30,
-        "ends_at_vn": "2027-01-27T00:00:00+07:00"
+        "ends_at_vn": "2027-01-28T00:00:00+07:00"
       },
       "event_list": {
         "http": 200,
@@ -205,6 +227,13 @@
         "upcoming_count": 0,
         "config_version": 1,
         "active_events": [
+          {
+            "event_id": "daily_assigned_stage",
+            "starts_at_ms": 1798477200000,
+            "ends_at_ms": 1798563600000,
+            "starts_vn": "2026-12-29 00:00",
+            "ends_vn": "2026-12-30 00:00"
+          },
           {
             "event_id": "weekly_adventurer_v1",
             "starts_at_ms": 1798390800000,
@@ -225,13 +254,6 @@
             "ends_at_ms": 1798995600000,
             "starts_vn": "2026-12-28 00:00",
             "ends_vn": "2027-01-04 00:00"
-          },
-          {
-            "event_id": "daily_assigned_stage",
-            "starts_at_ms": 1798390800000,
-            "ends_at_ms": 1798477200000,
-            "starts_vn": "2026-12-28 00:00",
-            "ends_vn": "2026-12-29 00:00"
           }
         ],
         "upcoming_events": []
@@ -239,5 +261,5 @@
     }
   },
   "ok": true,
-  "finished_at": "2026-12-28T08:17:05.088599+00:00"
+  "finished_at": "2026-12-29T15:03:40.257138+00:00"
 }

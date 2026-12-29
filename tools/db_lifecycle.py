@@ -1023,11 +1023,254 @@ ORDER BY 1;
     f_admin.write_text(admin_sql, encoding="utf-8", newline="\n")
     print(f"Wrote {f_admin} ({admin_cnt} game admin user(s))")
 
-    # 3. 03_users_test.sql
-    test_sql, test_cnt = export_users_sql("03_users_test.sql", manifest["init_users"]["test_game_usernames"], include_console=False)
+    # 3. 03_users_test.sql (tester@lkvustudio.com + 11 test.lv1..99 accounts + clean per-level templates)
+    def cumulative_v2(ranges: Any, level: int, cap: int = 99) -> float:
+        if level <= 1:
+            return 0.0
+        if not isinstance(ranges, list) or not ranges:
+            return float(level - 1)
+        total = 0.0
+        for lv in range(2, min(level, cap) + 1):
+            factor = 1.0
+            for r in ranges:
+                if int(r.get("from_level", 1)) <= lv <= int(r.get("to_level", cap)):
+                    factor = float(r.get("factor", 1.0))
+                    break
+            total += factor
+        return total
+
+    def compute_hero_attrs_v2(hero_row: dict[str, Any], level: int) -> dict[str, Any]:
+        attrs = hero_row.get("attributes") or {}
+        growth = hero_row.get("level_up_stats") or {}
+        bal_x = hero_row.get("balance_x") or []
+        bal_stats = hero_row.get("balance_stats") or {}
+        out_attrs: dict[str, Any] = {}
+        keys = set(attrs.keys()) | set(growth.keys())
+        for k in sorted(keys):
+            base = float(attrs.get(k, 0) or 0)
+            g = float(growth.get(k, 0) or 0)
+            ranges = bal_stats.get(k) if isinstance(bal_stats, dict) and k in bal_stats else bal_x
+            val = base + g * cumulative_v2(ranges, level, 99)
+            out_attrs[k] = round(val, 4)
+        return out_attrs
+
+    def export_test_users_sql() -> tuple[str, int]:
+        test_usernames: list[str] = manifest["init_users"]["test_game_usernames"]
+        tester_cfg: dict[str, Any] = manifest["init_users"].get("tester_account") or {
+            "id": "b7c2f3e8-4a1d-4e92-9f31-8c6a5d2e1b04",
+            "username": "lkvu_tester",
+            "email": "tester@lkvustudio.com",
+            "display_name": "Tester",
+        }
+        chunks = [
+            "-- 03_users_test.sql",
+            f"-- Extracted from {src_c}/{src_db} on {dt.datetime.now(dt.timezone.utc).isoformat()}",
+            "-- Includes tester@lkvustudio.com (lkvustudio@test) and 11 tiered test accounts",
+            "-- (test.lv1..test.lv99@lkvustudio.com / TTL-FfpOW-w5JxKdn9iF!) with clean per-level",
+            "-- templates (100M gold, 1M gems, VIP 9, 1,000 each stackable item, 30 complete talismans).",
+            "BEGIN;",
+            "SET LOCAL client_min_messages = warning;",
+            "",
+        ]
+        count = 0
+
+        # A. Tester account (tester@lkvustudio.com / lkvustudio@test) - fresh Lv.1 player experience
+        tester_pw_hex = psql_exec(
+            src_c, src_db,
+            "SELECT encode(convert_to(crypt('lkvustudio@test', '$2a$10$LkvuTesterInitSalt202u'), 'UTF8'), 'hex');",
+            tuples_only=True,
+        ).strip()
+        chunks.extend([
+            "-- Tester account (tester@lkvustudio.com / lkvustudio@test)",
+            "INSERT INTO public.users (id, username, display_name, avatar_url, lang_tag, location, timezone, "
+            "metadata, wallet, email, password, verify_time) VALUES ("
+            f"{sql_literal(tester_cfg['id'])}::uuid, {sql_literal(tester_cfg['username'])}, "
+            f"{sql_literal(tester_cfg.get('display_name', 'Tester'))}, '', 'vi', '', 'Asia/Ho_Chi_Minh', "
+            f"'{{}}'::jsonb, '{{}}'::jsonb, {sql_literal(tester_cfg['email'])}, "
+            f"decode({sql_literal(tester_pw_hex)}, 'hex'), NOW()) "
+            "ON CONFLICT (id) DO NOTHING;",
+            "INSERT INTO public.account_link_state (user_id, status, active_requests, merged_into) VALUES ("
+            f"{sql_literal(tester_cfg['id'])}::uuid, 'active', 0, NULL) ON CONFLICT (user_id) DO NOTHING;",
+            "",
+        ])
+        count += 1
+
+        # B. Load catalog data needed to build clean, authoritative templates
+        prog_cfg = psql_json(src_c, src_db, "SELECT value->'persistent_leveling' FROM public.game_config WHERE key = 'progression';") or {}
+        user_exp_req: list[int] = prog_cfg.get("user_exp_required") or []
+        hero_exp_req: list[int] = prog_cfg.get("hero_exp_required") or []
+        max_hero_lvl = int(prog_cfg.get("max_hero_level") or 99)
+
+        stackables = psql_json(src_c, src_db, "SELECT COALESCE(json_agg(id ORDER BY id), '[]'::json) FROM public.game_items WHERE stackable = true;") or []
+        active_talismans = psql_json(src_c, src_db, "SELECT COALESCE(json_agg('talisman_' || id ORDER BY id), '[]'::json) FROM public.game_talismans WHERE active = true;") or []
+        all_heroes = psql_json(
+            src_c, src_db,
+            "SELECT COALESCE(json_agg(json_build_object('id', id, 'attributes', attributes, 'level_up_stats', level_up_stats, "
+            "'balance_x', balance_x, 'balance_stats', balance_stats) ORDER BY id), '[]'::json) FROM public.game_heroes;",
+        ) or []
+
+        # Extract 1 complete talisman sample per active talisman type from test_lv99 / test_lv10 in reference DB
+        sample_talismans_raw = psql_json(
+            src_c, src_db,
+            "SELECT COALESCE(json_agg(elem), '[]'::json) FROM ("
+            "  SELECT DISTINCT ON (elem->>'item_id') elem "
+            "  FROM public.storage s "
+            "  JOIN public.users u ON u.id = s.user_id, "
+            "       jsonb_array_elements(s.value->'items') AS elem "
+            "  WHERE u.username IN ('test_lv99', 'test_lv10', 'test_lv1') "
+            "    AND s.collection = 'player_inventory' AND s.key = 's0000:g1:items' "
+            "    AND elem->>'category' = 'talisman' "
+            "  ORDER BY elem->>'item_id', u.username DESC"
+            ") t;",
+        ) or []
+        talisman_by_id: dict[str, dict[str, Any]] = {}
+        for t_item in sample_talismans_raw:
+            tid = t_item.get("item_id")
+            if tid:
+                clean_t = dict(t_item)
+                clean_t["quantity"] = 1
+                clean_t["is_equipped"] = False
+                clean_t["level"] = 1
+                clean_t["exp"] = 0
+                clean_t["durability"] = clean_t.get("max_durability", 100)
+                clean_t["reforge_affixes"] = []
+                if isinstance(clean_t.get("base_rolled_stats"), dict):
+                    clean_t["current_stats"] = dict(clean_t["base_rolled_stats"])
+                talisman_by_id[tid] = clean_t
+        missing_tals = [tid for tid in active_talismans if tid not in talisman_by_id]
+        if missing_tals:
+            raise RuntimeError(f"Missing reference talisman samples in source DB: {missing_tals}")
+
+        # Build clean standard inventory template: 1,000 of every stackable item + 1 complete talisman per 30 types
+        clean_items: list[dict[str, Any]] = [
+            {"item_id": iid, "quantity": 1000, "acquired_at": "2026-01-01T00:00:00.000Z"}
+            for iid in stackables
+        ]
+        for tid in active_talismans:
+            clean_items.append(talisman_by_id[tid])
+        clean_inventory_tpl = {"items": clean_items, "_iap_reward_ids": []}
+
+        # Compliance profile template from test_lv99
+        base_compliance = psql_json(
+            src_c, src_db,
+            "SELECT s.value FROM public.storage s JOIN public.users u ON u.id = s.user_id "
+            "WHERE u.username = 'test_lv99' AND s.collection = 'compliance_activation' AND s.key = 'profile' LIMIT 1;",
+        )
+
+        # C. Export 11 test.lv* accounts + clean templates
+        u_rows = psql_exec(
+            src_c, src_db,
+            "SELECT json_build_object("
+            "'id', u.id, 'username', u.username, 'display_name', u.display_name, 'avatar_url', u.avatar_url, "
+            "'lang_tag', u.lang_tag, 'location', u.location, 'timezone', u.timezone, "
+            "'metadata', u.metadata, 'wallet', u.wallet, 'email', u.email, "
+            "'password_hex', CASE WHEN u.password IS NULL THEN NULL ELSE encode(u.password, 'hex') END, "
+            "'verify_time', u.verify_time, "
+            "'profile', p.value)::text "
+            "FROM public.users u "
+            "LEFT JOIN public.storage p ON p.user_id = u.id AND p.collection = 'player_profiles' AND p.key = 's0000:g1:main' "
+            "WHERE u.username IN ("
+            + ",".join(sql_literal(u) for u in test_usernames)
+            + ") ORDER BY NULLIF(regexp_replace(u.username, '[^0-9]', '', 'g'), '')::int, u.username;",
+            tuples_only=True,
+        ).splitlines()
+
+        chunks.append("-- 11 tiered test accounts (test.lv1..test.lv99@lkvustudio.com / TTL-FfpOW-w5JxKdn9iF!)")
+        for line in u_rows:
+            if not line.strip():
+                continue
+            u = json.loads(line)
+            m_lv = re.search(r"(\d+)$", u["username"])
+            target_lvl = int(m_lv.group(1)) if m_lv else 1
+            disp_name = f"Test Lv{target_lvl}"
+            pw_expr = f"decode({sql_literal(u['password_hex'])}, 'hex')" if u["password_hex"] else "NULL"
+            vt_expr = f"{sql_literal(u['verify_time'])}::timestamptz" if (u["verify_time"] and not str(u["verify_time"]).startswith("1970-")) else "NOW()"
+
+            chunks.append(
+                "INSERT INTO public.users (id, username, display_name, avatar_url, lang_tag, location, timezone, "
+                "metadata, wallet, email, password, verify_time) VALUES ("
+                f"{sql_literal(u['id'])}::uuid, {sql_literal(u['username'])}, {sql_literal(disp_name)}, "
+                f"{sql_literal(u['avatar_url'] or '')}, {sql_literal(u['lang_tag'] or 'vi')}, {sql_literal(u['location'] or '')}, "
+                f"{sql_literal(u['timezone'] or 'Asia/Ho_Chi_Minh')}, "
+                f"{sql_literal(json.dumps(u['metadata'] or {}, ensure_ascii=False))}::jsonb, "
+                f"{sql_literal(json.dumps(u['wallet'] or {}, ensure_ascii=False))}::jsonb, "
+                f"{sql_literal(u['email'])}, {pw_expr}, {vt_expr}) "
+                "ON CONFLICT (id) DO NOTHING;"
+            )
+            chunks.append(
+                "INSERT INTO public.account_link_state (user_id, status, active_requests, merged_into) VALUES ("
+                f"{sql_literal(u['id'])}::uuid, 'active', 0, NULL) ON CONFLICT (user_id) DO NOTHING;"
+            )
+
+            # Build normalized clean profile_template
+            prof = dict(u.get("profile") or {})
+            prof["level"] = target_lvl
+            prof["exp"] = 0
+            prof["next_level_exp"] = int(user_exp_req[target_lvl - 1]) if 0 <= target_lvl - 1 < len(user_exp_req) else 0
+            prof["resources"] = {"gold": 100000000, "gems": 1000000}
+            prof["vip"] = 9
+            prof["vip_exp"] = 128000
+            prof["display_name"] = disp_name
+            prof["name_changes_used"] = 0
+            prof["_progression_run_ids"] = []
+            for transient_key in ("combat_power", "sweep", "owned_iap_products", "claimed_daily_rewards"):
+                prof.pop(transient_key, None)
+
+            # Build clean heroes_template (all active game_heroes at target_lvl with Stat Engine V2 attributes)
+            h_lvl = min(target_lvl, max_hero_lvl)
+            h_next_exp = int(hero_exp_req[h_lvl - 1]) if 0 <= h_lvl - 1 < len(hero_exp_req) else 0
+            heroes_list = [
+                {
+                    "hero_id": hrow["id"],
+                    "owned": True,
+                    "level": h_lvl,
+                    "exp": 0,
+                    "next_level_exp": h_next_exp,
+                    "current_attribute": compute_hero_attrs_v2(hrow, h_lvl),
+                }
+                for hrow in all_heroes
+            ]
+            heroes_tpl = {"heroes": heroes_list, "_iap_reward_ids": []}
+
+            comp_prof = None
+            if isinstance(base_compliance, dict):
+                comp_prof = dict(base_compliance)
+                comp_prof["full_name"] = f"TEST ACCOUNT LV {target_lvl}"
+
+            comp_expr = f"{sql_literal(json.dumps(comp_prof, ensure_ascii=False))}::jsonb" if comp_prof is not None else "NULL"
+            chunks.append(
+                "INSERT INTO public.test_account_seed_templates "
+                "(user_id, username, email, target_level, profile_template, inventory_template, heroes_template, compliance_profile, vip_credit_exp) VALUES ("
+                f"{sql_literal(u['id'])}::uuid, {sql_literal(u['username'])}, {sql_literal(u['email'])}, {target_lvl}, "
+                f"{sql_literal(json.dumps(prof, ensure_ascii=False))}::jsonb, "
+                f"{sql_literal(json.dumps(clean_inventory_tpl, ensure_ascii=False))}::jsonb, "
+                f"{sql_literal(json.dumps(heroes_tpl, ensure_ascii=False))}::jsonb, "
+                f"{comp_expr}, 128000) "
+                "ON CONFLICT (user_id) DO UPDATE SET "
+                "target_level = EXCLUDED.target_level, "
+                "profile_template = EXCLUDED.profile_template, "
+                "inventory_template = EXCLUDED.inventory_template, "
+                "heroes_template = EXCLUDED.heroes_template, "
+                "compliance_profile = EXCLUDED.compliance_profile, "
+                "vip_credit_exp = EXCLUDED.vip_credit_exp, "
+                "updated_at = NOW();"
+            )
+            count += 1
+
+        chunks.extend([
+            "",
+            "-- Auto-provision onto any servers that already exist (no-op on fresh DB before server creation)",
+            "SELECT public.provision_test_accounts_for_server(server_id, generation) FROM public.game_servers;",
+            "",
+            "COMMIT;",
+            "",
+        ])
+        return "\n".join(chunks), count
+
+    test_sql, test_cnt = export_test_users_sql()
     f_test = INIT_DATA_DIR / "03_users_test.sql"
     f_test.write_text(test_sql, encoding="utf-8", newline="\n")
-    print(f"Wrote {f_test} ({test_cnt} test user(s))")
+    print(f"Wrote {f_test} ({test_cnt} test user(s) incl. tester + 11 tiered templates)")
 
     # 4. checksums.json
     checksums = {
@@ -1587,10 +1830,10 @@ def cmd_verify_e2e(args: argparse.Namespace) -> None:
             raise RuntimeError(f"Data diff FAILED: {json.dumps(data_rep, ensure_ascii=False)[:1500]}")
         print("Data diff: 100% MATCH, all versions = 1, all excluded tables = 0 rows!")
 
-        # Set known temp passwords ONLY inside the ephemeral test DB to exercise real JWT auth
+        # Set known temp password ONLY for admin inside the ephemeral test DB to exercise real JWT auth.
+        # Test accounts (tester@lkvustudio.com and test.lv1..99@lkvustudio.com) are verified with their REAL seeded passwords!
         psql_exec(pg_c, db_name, f"""
 UPDATE public.users SET password = crypt({sql_literal(admin_pw)}, gen_salt('bf'))::bytea WHERE email = 'lkvu92@gmail.com';
-UPDATE public.users SET password = crypt({sql_literal(test_pw)}, gen_salt('bf'))::bytea WHERE email = 'test.lv1@lkvustudio.com';
 """)
 
         # 5. Start Nakama test container connecting as LEAST-PRIVILEGE ttl_game_runtime
@@ -1739,42 +1982,89 @@ SELECT json_build_object(
         assert srv_state["weekly_periods"][0]["in_window"] is True
         assert "create" in srv_state["audit_actions"] and "enable" in srv_state["audit_actions"]
 
-        # 7. Test player login -> enter_server -> bootstrap -> daily_checkin -> events
-        print("[7/7] Verifying player RPCs on released server (config v1, daily checkin day 1, events dates)...")
-        t_code, auth_test = http_json(
-            f"{base_url}/v2/account/authenticate/email?create=false",
-            method="POST",
-            body={"email": "test.lv1@lkvustudio.com", "password": test_pw},
-            headers={"Authorization": f"Basic {basic}"},
-        )
-        if t_code != 200 or "token" not in auth_test:
-            raise RuntimeError(f"Test user auth failed ({t_code}): {auth_test}")
-        test_hdr = {"Authorization": f"Bearer {auth_test['token']}"}
+        # 7. Test real logins & provisioned assets for tester + test.lv1 + test.lv99
+        print("[7/7] Verifying tester + test.lv1 + test.lv99 logins, assets, config v1, daily checkin & events...")
+        expected_stackables = int(psql_exec(pg_c, db_name, "SELECT COUNT(*) FROM public.game_items WHERE stackable = true;", tuples_only=True).strip())
+        expected_talismans = int(psql_exec(pg_c, db_name, "SELECT COUNT(*) FROM public.game_talismans WHERE active = true;", tuples_only=True).strip())
+        app_ver = psql_exec(
+            pg_c, db_name,
+            "SELECT COALESCE(NULLIF(latest_app_version, ''), NULLIF(min_app_version, ''), '1.0.64') "
+            "FROM public.remote_config_releases ORDER BY config_version DESC LIMIT 1;",
+            tuples_only=True,
+        ).strip() or "1.0.64"
 
-        def call_rpc(rpc_id: str, payload: dict[str, Any]) -> tuple[int, Any]:
-            rc, rr = http_json(f"{base_url}/v2/rpc/{rpc_id}", method="POST", body=json.dumps(payload), headers=test_hdr)
+        def auth_user(email: str, password: str) -> dict[str, str]:
+            st, body = http_json(
+                f"{base_url}/v2/account/authenticate/email?create=false",
+                method="POST",
+                body={"email": email, "password": password},
+                headers={"Authorization": f"Basic {basic}"},
+            )
+            if st != 200 or "token" not in body:
+                raise RuntimeError(f"Auth failed for {email} ({st}): {body}")
+            return {"Authorization": f"Bearer {body['token']}"}
+
+        def call_rpc_as(hdr: dict[str, str], rpc_id: str, payload: dict[str, Any]) -> tuple[int, Any]:
+            rc, rr = http_json(f"{base_url}/v2/rpc/{rpc_id}", method="POST", body=json.dumps(payload), headers=hdr)
             rp = json.loads(rr["payload"]) if isinstance(rr.get("payload"), str) else rr
             return rc, rp
 
-        rc_crt, res_crt = call_rpc("create_character", {"server_id": server_id, "generation": 1})
-        rc_ent, res_ent = call_rpc("enter_server", {"server_id": server_id, "generation": 1})
-        rc_cfg, res_cfg = call_rpc("get_config_bootstrap", {"server_id": server_id, "generation": 1, "platform": "android", "app_version": "1.0.64"})
-        rc_prof, res_prof = call_rpc("load_player_profile", {"server_id": server_id, "generation": 1, "app_version": "1.0.64", "compact_profile": True, "compact_inventory": True})
-        rc_chk, res_chk = call_rpc("daily_checkin_status", {"server_id": server_id, "generation": 1, "app_version": "1.0.64"})
-        # If daily_checkin is level-locked for a fresh Lv.1 character, raise ONLY the ephemeral test user's level to verify day-1 window alignment
-        if res_chk.get("code") == 403 or res_chk.get("required_user_level"):
-            req_lvl = int(res_chk.get("required_user_level") or 10)
-            test_uid = psql_exec(pg_c, db_name, "SELECT id FROM public.users WHERE email = 'test.lv1@lkvustudio.com';", tuples_only=True).strip()
-            psql_exec(
-                pg_c, db_name,
-                "BEGIN; SET LOCAL session_replication_role = replica; "
-                f"UPDATE public.storage SET value = jsonb_set(jsonb_set(value, '{{level}}', {req_lvl}::text::jsonb), "
-                f"'{{feature_unlocks,unlocked,daily_checkin}}', {int(time.time()*1000)}::text::jsonb, true) "
-                f"WHERE collection = 'player_profiles' AND key = {sql_literal(server_id + ':g1:main')} "
-                f"AND user_id = {sql_literal(test_uid)}::uuid; COMMIT;",
-            )
-            rc_chk, res_chk = call_rpc("daily_checkin_status", {"server_id": server_id, "generation": 1, "app_version": "1.0.64"})
-        rc_evt, res_evt = call_rpc("event_list", {"server_id": server_id, "generation": 1, "app_version": "1.0.64"})
+        # 7a. Verify tester@lkvustudio.com / lkvustudio@test
+        tester_hdr = auth_user("tester@lkvustudio.com", "lkvustudio@test")
+        rc_t_crt, res_t_crt = call_rpc_as(tester_hdr, "create_character", {"server_id": server_id, "generation": 1})
+        rc_t_ent, res_t_ent = call_rpc_as(tester_hdr, "enter_server", {"server_id": server_id, "generation": 1})
+        if rc_t_crt != 200 or not res_t_crt.get("success") or rc_t_ent != 200 or not res_t_ent.get("success"):
+            raise RuntimeError(f"tester@lkvustudio.com character/enter failed: crt={res_t_crt}, ent={res_t_ent}")
+
+        # 7b. Verify test.lv1 & test.lv99 with REAL shared password TTL-FfpOW-w5JxKdn9iF!
+        tiered_checks: dict[str, Any] = {}
+        lv99_hdr: dict[str, str] = {}
+        res_prof: dict[str, Any] = {}
+        rc_prof = 0
+        for check_lv in (1, 99):
+            email = f"test.lv{check_lv}@lkvustudio.com"
+            hdr = auth_user(email, "TTL-FfpOW-w5JxKdn9iF!")
+            if check_lv == 99:
+                lv99_hdr = hdr
+            rc_e, res_e = call_rpc_as(hdr, "enter_server", {"server_id": server_id, "generation": 1})
+            rc_p, res_p = call_rpc_as(hdr, "load_player_profile", {"server_id": server_id, "generation": 1, "app_version": app_ver})
+            if rc_e != 200 or not res_e.get("success"):
+                raise RuntimeError(f"{email} enter_server failed: {res_e}")
+            if rc_p != 200 or not isinstance(res_p.get("profile"), dict):
+                raise RuntimeError(f"{email} load_player_profile failed: {res_p}")
+            prof_obj = res_p["profile"]
+            inv_items = ((res_p.get("inventory") or {}).get("items")) or []
+            heroes_arr = ((res_p.get("heroes") or {}).get("heroes")) or []
+            tal_items = [it for it in inv_items if it.get("category") == "talisman" and it.get("instance_id")]
+            stk_items = [it for it in inv_items if it.get("category") != "talisman" and int(it.get("quantity") or 0) == 1000]
+            gold_val = int(((prof_obj.get("resources") or {}).get("gold")) or 0)
+            gems_val = int(((prof_obj.get("resources") or {}).get("gems")) or 0)
+            vip_val = int(prof_obj.get("vip") or 0)
+            lvl_val = int(prof_obj.get("level") or 0)
+            tiered_checks[email] = {
+                "level": lvl_val,
+                "gold": gold_val,
+                "gems": gems_val,
+                "vip": vip_val,
+                "heroes_count": len(heroes_arr),
+                "stackables_1000_count": len(stk_items),
+                "talismans_count": len(tal_items),
+            }
+            if lvl_val != check_lv or gold_val != 100000000 or gems_val != 1000000 or vip_val != 9:
+                raise RuntimeError(f"{email} stats mismatch: {tiered_checks[email]}")
+            if len(stk_items) != expected_stackables or len(tal_items) != expected_talismans:
+                raise RuntimeError(
+                    f"{email} inventory mismatch: got stackables={len(stk_items)}/{expected_stackables}, "
+                    f"talismans={len(tal_items)}/{expected_talismans}"
+                )
+            if check_lv == 99:
+                rc_prof, res_prof = rc_p, res_p
+
+        rc_crt, res_crt = rc_t_crt, res_t_crt
+        rc_ent, res_ent = rc_t_ent, res_t_ent
+        rc_cfg, res_cfg = call_rpc_as(lv99_hdr, "get_config_bootstrap", {"server_id": server_id, "generation": 1, "platform": "android", "app_version": app_ver})
+        rc_chk, res_chk = call_rpc_as(lv99_hdr, "daily_checkin_status", {"server_id": server_id, "generation": 1, "app_version": app_ver})
+        rc_evt, res_evt = call_rpc_as(lv99_hdr, "event_list", {"server_id": server_id, "generation": 1, "app_version": app_ver})
 
         # Compute today's Vietnam date (UTC+7)
         vn_now = dt.datetime.now(dt.timezone(dt.timedelta(hours=7)))
@@ -1800,8 +2090,9 @@ SELECT json_build_object(
         cfg_release_id = (res_cfg.get("data") or res_cfg).get("release_id") or (res_cfg.get("data") or res_cfg).get("active_release_id")
 
         rpc_summary = {
-            "create_character": {"http": rc_crt, "success": res_crt.get("success"), "created": res_crt.get("created")},
-            "enter_server": {"http": rc_ent, "success": res_ent.get("success")},
+            "tester_create_character": {"http": rc_crt, "success": res_crt.get("success"), "created": res_crt.get("created")},
+            "tester_enter_server": {"http": rc_ent, "success": res_ent.get("success")},
+            "tiered_test_accounts": tiered_checks,
             "get_config_bootstrap": {
                 "http": rc_cfg,
                 "status": res_cfg.get("status"),

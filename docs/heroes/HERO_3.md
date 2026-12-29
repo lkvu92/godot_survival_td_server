@@ -79,13 +79,21 @@ Thi triển Vạn Kiếm Liên Hoàn phóng chuỗi phi kiếm uốn lượn xuy
 
 ### Vạn Kiếm Quy Tông
 
-Kiếm ý S1/S2/S3 găm Tàn Ảnh Kiếm khắp chiến trường; khi đủ ngưỡng hoặc theo chu kỳ sẽ giật ngược toàn bộ kiếm xuyên ngang chiến trường thu về hộ thể tạo Giáp Kiếm Khí, tăng mạnh Né Tránh, Tốc Chạy và cường hóa S2/S3. Trọng số theo chỉ số chuẩn của Cường Thủ: 70% Phòng thủ, 20% Công, 10% HP.
+S1/S2/S3 găm kiếm không giới hạn. Cứ 15 giây từ lúc học S4, thu toàn bộ kiếm và cấp khiên trong 4 giây, kể cả khi có 0 kiếm. Giảm hồi chiêu không rút ngắn chu kỳ. Mỗi kiếm cộng 0,1 điểm phần trăm HP tối đa vào khiên nền, đến trần theo cấp. Mọi kiếm vượt ngưỡng vẫn bay về gây sát thương. Khi có kiếm, nhận thêm 6% né và 8–20% tốc chạy trong 4 giây.
 
-- **Bậc 1** Tăng +8% Né Tránh nền, giảm 15% hồi chiêu Kiếm Ấn và +10% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 6 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 19.5888% sức mạnh kỹ năng mỗi thanh (chu kỳ 9 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 2% HP, tăng 6% né và 8% tốc chạy trong 4 giây
-- **Bậc 2** Tăng +12% Né Tránh nền, giảm 20% hồi chiêu Kiếm Ấn và +15% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 8 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 22.3872% sức mạnh kỹ năng mỗi thanh (chu kỳ 8.5 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 3.5% HP, tăng 6% né và 11% tốc chạy trong 4 giây
-- **Bậc 3** Tăng +16% Né Tránh nền, giảm 25% hồi chiêu Kiếm Ấn và +20% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 9 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 25.1856% sức mạnh kỹ năng mỗi thanh (chu kỳ 8 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 5% HP, tăng 6% né và 14% tốc chạy trong 4 giây
-- **Bậc 4** Tăng +20% Né Tránh nền, giảm 30% hồi chiêu Kiếm Ấn và +25% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 10 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 29.3832% sức mạnh kỹ năng mỗi thanh (chu kỳ 7.5 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 6.5% HP, tăng 6% né và 17% tốc chạy trong 4 giây
-- **Bậc 5** Tăng +24% Né Tránh nền, giảm 35% hồi chiêu Kiếm Ấn và +30% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 12 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 33.5808% sức mạnh kỹ năng mỗi thanh (chu kỳ 7 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 8% HP, tăng 6% né và 20% tốc chạy trong 4 giây
+| Cấp | Khiên nền | Trần khiên | Số kiếm đạt trần |
+|---|---:|---:|---:|
+| 1 | 2% | 5% | 30 |
+| 2 | 2,25% | 5,5% | 33 |
+| 3 | 2,5% | 6% | 35 |
+| 4 | 2,75% | 6,5% | 38 |
+| 5 | 3% | 7% | 40 |
+
+- **Bậc 1** Tăng +8% Né Tránh nền, giảm 15% hồi chiêu Kiếm Ấn và +10% sát thương chí mạng Vạn Kiếm · S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 19.5888% sức mạnh kỹ năng. · Khiên 4 giây kể cả khi không có kiếm. Khiên nền 2% HP tối đa, mỗi kiếm cộng 0,1%, trần 5%. Có kiếm thì tăng 6% né và 8% tốc chạy trong 4 giây.
+- **Bậc 2** Tăng +12% Né Tránh nền, giảm 20% hồi chiêu Kiếm Ấn và +15% sát thương chí mạng Vạn Kiếm · S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 22.3872% sức mạnh kỹ năng. · Khiên 4 giây kể cả khi không có kiếm. Khiên nền 2.25% HP tối đa, mỗi kiếm cộng 0,1%, trần 5.5%. Có kiếm thì tăng 6% né và 11% tốc chạy trong 4 giây.
+- **Bậc 3** Tăng +16% Né Tránh nền, giảm 25% hồi chiêu Kiếm Ấn và +20% sát thương chí mạng Vạn Kiếm · S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 25.1856% sức mạnh kỹ năng. · Khiên 4 giây kể cả khi không có kiếm. Khiên nền 2.5% HP tối đa, mỗi kiếm cộng 0,1%, trần 6%. Có kiếm thì tăng 6% né và 14% tốc chạy trong 4 giây.
+- **Bậc 4** Tăng +20% Né Tránh nền, giảm 30% hồi chiêu Kiếm Ấn và +25% sát thương chí mạng Vạn Kiếm · S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 29.3832% sức mạnh kỹ năng. · Khiên 4 giây kể cả khi không có kiếm. Khiên nền 2.75% HP tối đa, mỗi kiếm cộng 0,1%, trần 6.5%. Có kiếm thì tăng 6% né và 17% tốc chạy trong 4 giây.
+- **Bậc 5** Tăng +24% Né Tránh nền, giảm 35% hồi chiêu Kiếm Ấn và +30% sát thương chí mạng Vạn Kiếm · S1/S2/S3 găm kiếm không giới hạn. Mỗi 15 giây thu toàn bộ, mỗi kiếm gây 33.5808% sức mạnh kỹ năng. · Khiên 4 giây kể cả khi không có kiếm. Khiên nền 3% HP tối đa, mỗi kiếm cộng 0,1%, trần 7%. Có kiếm thì tăng 6% né và 20% tốc chạy trong 4 giây.
 
 ## Số liệu và cơ chế trước migration 379
 
@@ -249,7 +257,7 @@ Bảng effect giữ **giá trị JSON gốc**: `chance`/`slow_percent=0.2` nghĩ
 
 <!-- skill-stats-source hero_3_skill_3 c6a9152b99912d4646c0d13809de411cddf2236a9bd36f53b6ed3e9fda2ae1e3 -->
 
-## Skill 4 — Vạn Kiếm Quy Tông
+## Skill 4 — Vạn Kiếm Quy Tông (lịch sử trước migration 379)
 
 Thay thế hoàn toàn *Thất Tinh Trận* từ **C316** (gỡ bỏ vòng trận `GroundFormation2D` dưới chân Hero 3 để không chồng chéo với Thần Luân & Lĩnh Vực). Nội tại 2 tầng:
 - **Kiếm Ý Thường Trực:** Tăng nền Né Tránh `+8/12/16/20/24%`, giảm hồi chiêu Skill 2 `-15/20/25/30/35%`, cộng `+0,10/0,15/0,20/0,25/0,30` vào hệ số sát thương chí mạng Skill 3.
@@ -360,8 +368,8 @@ C195 v1.1.0: Skill1 tăng30% lên416px/s; phi kiếm thường tầng1 Skill3 gi
 
 | Cấp | Nội dung thẻ |
 | --- | --- |
-| 1 | Tăng 8% né tránh và giảm 15% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 6 kiếm, mỗi kiếm gây 19,5888% sát thương. Hồi chiêu 9 giây. |
-| 2 | Tăng 12% né tránh và giảm 20% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 8 kiếm, mỗi kiếm gây 22,3872% sát thương. Hồi chiêu 8,5 giây. |
-| 3 | Tăng 16% né tránh và giảm 25% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 9 kiếm, mỗi kiếm gây 25,1856% sát thương. Hồi chiêu 8 giây. |
-| 4 | Tăng 20% né tránh và giảm 30% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 10 kiếm, mỗi kiếm gây 29,3832% sát thương. Hồi chiêu 7,5 giây. |
-| 5 | Tăng 24% né tránh và giảm 35% hồi chiêu Kiếm Ấn Giáng Lâm. Thu hồi tối đa 12 kiếm, mỗi kiếm gây 33,5808% sát thương. Hồi chiêu 7 giây. |
+| 1 | Né +8%, giảm 15% hồi S2. Mỗi 15 giây thu mọi kiếm, mỗi kiếm gây 19,5888%. Khiên 4 giây kể cả khi không có kiếm. Nền 2% HP + 0,1% mỗi kiếm, tối đa 5%. |
+| 2 | Né +12%, giảm 20% hồi S2. Mỗi 15 giây thu mọi kiếm, mỗi kiếm gây 22,3872%. Khiên 4 giây kể cả khi không có kiếm. Nền 2,25% HP + 0,1% mỗi kiếm, tối đa 5,5%. |
+| 3 | Né +16%, giảm 25% hồi S2. Mỗi 15 giây thu mọi kiếm, mỗi kiếm gây 25,1856%. Khiên 4 giây kể cả khi không có kiếm. Nền 2,5% HP + 0,1% mỗi kiếm, tối đa 6%. |
+| 4 | Né +20%, giảm 30% hồi S2. Mỗi 15 giây thu mọi kiếm, mỗi kiếm gây 29,3832%. Khiên 4 giây kể cả khi không có kiếm. Nền 2,75% HP + 0,1% mỗi kiếm, tối đa 6,5%. |
+| 5 | Né +24%, giảm 35% hồi S2. Mỗi 15 giây thu mọi kiếm, mỗi kiếm gây 33,5808%. Khiên 4 giây kể cả khi không có kiếm. Nền 3% HP + 0,1% mỗi kiếm, tối đa 7%. |

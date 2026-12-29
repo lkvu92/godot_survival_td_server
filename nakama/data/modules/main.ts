@@ -637,6 +637,10 @@ function diagnosticRpc_admin_portal_user_get(ctx: nkruntime.Context, logger: nkr
     return withRpcDiagnostics("admin_portal_user_get", rpcPortalUserGet)(ctx, logger, nk, payload);
 }
 
+function diagnosticRpc_admin_portal_presence(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_portal_presence", rpcPortalPresence)(ctx, logger, nk, payload);
+}
+
 function diagnosticRpc_admin_portal_users_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics("admin_portal_users_list", rpcPortalUsersList)(ctx, logger, nk, payload);
 }
@@ -1481,6 +1485,7 @@ function InitModule(
     initializer.registerRpc("admin_enemy_audit_list", diagnosticRpc_admin_enemy_audit_list);
     initializer.registerRpc("admin_enemy_audit_get", diagnosticRpc_admin_enemy_audit_get);
     initializer.registerRpc("admin_portal_user_get", diagnosticRpc_admin_portal_user_get);
+    initializer.registerRpc("admin_portal_presence", diagnosticRpc_admin_portal_presence);
     initializer.registerRpc("admin_portal_users_list", diagnosticRpc_admin_portal_users_list);
     initializer.registerRpc("admin_portal_character_get", diagnosticRpc_admin_portal_character_get);
     initializer.registerRpc("admin_portal_character_update", diagnosticRpc_admin_portal_character_update);

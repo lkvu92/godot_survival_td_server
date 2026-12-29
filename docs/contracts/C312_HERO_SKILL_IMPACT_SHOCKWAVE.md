@@ -37,7 +37,7 @@ Because Hero skills auto-cast every `1.6s–17s`, `HeroVfxDirector` (`client/src
 
 | Skill ID | Skill Name | Previous AoE / Knockback | C312 Upgraded AoE / Light Knockback (L1 → L5) |
 |---|---|---|---|
-| `hero_1_skill_2` | Thiên Băng Vẫn Thạch | `r = 100→180px`, no knockback | `r = 125→205px`, light knockback `40→60px` (`0.16s`) |
+| `hero_1_skill_2` | Hàn Sương Cự Kiếm *(tên cũ: Thiên Băng Vẫn Thạch)* | `r = 100→180px`, no knockback | `r = 125→205px`, light knockback `40→60px` (`0.16s`); VFX 3 layer (`sword` cắm 1/2 + `ground` ép 2.5D qua `DomainFieldEffect2D` + `crystals`) |
 | `hero_1_skill_3` | Hàn Kính Tỏa Phách (C316) | Former ice domain | Chain radius 260–340px, shatter radius 90px, opening knockback 45–65px |
 | `hero_2_skill_4` | Tam Tài Diệt Thế Tiễn | `r = 108→151.5px`, `telegraph_r = 96px` | `r = 125→178px`, `telegraph_r = 135px`, release knockback `55→75px` |
 | `hero_3_skill_3` | Vạn Kiếm Liên Hoàn | `final_radius = 55→81px`, kb `40→60px` | `final_radius = 85→125px`, finisher knockback `65→96px` |

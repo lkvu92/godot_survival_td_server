@@ -2,7 +2,7 @@
 
 C366 v0.2.1 · 22/12/2026 · [Chỉ số](../HERO_STATS_CURRENT.md) · [Cách đọc hệ số](../HERO_SKILLS_CURRENT.md)
 
-Trường Sinh. Sinh lực dồi dào, giáp mỏng. Ưu tiên HP để tăng uy lực băng thuật. Thiên chi kiêu nữ Băng Tuyết Thần Cung, trời sinh Cực Hàn Băng Thể. Nàng phóng kiếm khí băng tinh làm chậm địch quân, triệu gọi Thiên Băng Vẫn Thạch giáng từ không trung, dựng Hàn Kính Tỏa Phách xiềng xích liên kết chia sẻ sát thương rồi vỡ tan đóng băng vạn vật, đồng thời vận chuyển Hàn Băng Thấu Thể cường hóa uy lực kiếm khí.
+Trường Sinh. Sinh lực dồi dào, giáp mỏng. Ưu tiên HP để tăng uy lực băng thuật. Thiên chi kiêu nữ Băng Tuyết Thần Cung, trời sinh Cực Hàn Băng Thể. Nàng phóng kiếm khí băng tinh làm chậm địch quân, giáng Hàn Sương Cự Kiếm từ không trung cắm sâu xuống đất nứt băng tỏa hàn khí, dựng Hàn Kính Tỏa Phách xiềng xích liên kết chia sẻ sát thương rồi vỡ tan đóng băng vạn vật, đồng thời vận chuyển Hàn Băng Thấu Thể cường hóa uy lực kiếm khí.
 
 ## Chỉ số tự nhiên
 
@@ -39,8 +39,8 @@ Trọng số chuẩn gồm 70% HP, 30% Công.
 | Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Băng Luân Song Hành | 1 | damage_pct | 104.6175 | 111.0555 | 119.103 | 128.76 | 140.0265 |
-| Thiên Băng Vẫn Thạch | 10 | damage_pct | 69.745 | 80.475 | 91.205 | 101.935 | 112.665 |
-| Thiên Băng Vẫn Thạch | 10 | second_damage_pct | 0 | 0 | 0 | 0 | 0 |
+| Hàn Sương Cự Kiếm | 10 | damage_pct | 69.745 | 80.475 | 91.205 | 101.935 | 112.665 |
+| Hàn Sương Cự Kiếm | 10 | second_damage_pct | 0 | 0 | 0 | 0 | 0 |
 | Hàn Kính Tỏa Phách | 20 | damage_pct | 69.745 | 83.694 | 98.716 | 115.884 | 134.125 |
 | Hàn Kính Tỏa Phách | 20 | shatter_damage_pct | 69.745 | 83.694 | 98.716 | 115.884 | 134.125 |
 | Hàn Băng Thấu Thể | 30 | Tăng S1 | 13.4125 | 16.095 | 18.7775 | 21.46 | 24.1425 |
@@ -55,9 +55,9 @@ Phóng ra kiếm khí băng tinh sắc bén lao thẳng tới trước gây sát
 - **Bậc 4** Phóng 2 luồng kiếm khí băng tinh gây 128.76% sức mạnh kỹ năng · Làm chậm mục tiêu 25% trong 2 giây · Trúng đích tạo xoáy băng (bán kính 65 đơn vị, làm chậm 20% trong 2 giây) · Hồi chiêu: 1.7 giây
 - **Bậc 5** Phóng 3 luồng kiếm khí băng tinh gây 140.0265% sức mạnh kỹ năng · Làm chậm mục tiêu 30% trong 2 giây · Trúng đích tạo xoáy băng (bán kính 65 đơn vị, làm chậm 20% trong 2 giây) · Hồi chiêu: 1.6 giây
 
-### Thiên Băng Vẫn Thạch
+### Hàn Sương Cự Kiếm
 
-Triệu hoán Thiên Băng Vẫn Thạch từ thiên khung giáng xuống đập nát và chấn lùi đội hình địch, từ tầng 2 gọi thêm luồng băng tiễn hỗ trợ xung quanh. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.
+Triệu hồi cự kiếm băng sương cắm từ trên cao xuống đất, làm nứt mặt đất kết băng tinh và tỏa hàn khí gây sát thương diện rộng kèm đẩy lùi. Giáng 1 kiếm ở cấp 1–2, 2 kiếm ở cấp 3–4 và 3 kiếm ở cấp 5. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.
 
 - **Bậc 1** Thiên Băng rơi xuống nổ 69.745% sức mạnh kỹ năng (bán kính 125 đơn vị), đẩy lùi nhẹ 40 đơn vị · Hồi chiêu: 6 giây
 - **Bậc 2** Thiên Băng rơi xuống nổ 80.475% sức mạnh kỹ năng (bán kính 145 đơn vị), đẩy lùi nhẹ 45 đơn vị · Gọi thêm 1 luồng băng phụ (40% sát thương chính, làm chậm 30%) · Hồi chiêu: 5.6 giây
@@ -139,7 +139,7 @@ Thông số cố định cho cả 5 cấp:
 
 <!-- skill-stats-source hero_1_skill_1 3a54929aa2de404880bed1d914e26269b20cec8a3edaf00e81cb4760d793257a -->
 
-## Skill 2 — Thiên Băng Vẫn Thạch
+## Skill 2 — Hàn Sương Cự Kiếm
 
 Mỗi lượt gọi **một băng thạch** rơi thẳng xuống. Lượt đầu khóa điểm khi thi triển. Các lượt sau chọn vị trí ngẫu nhiên cách điểm đầu 35–65% bán kính nổ. Hướng lượt ba lệch 0,65π–1,35π so với lượt hai.
 
@@ -278,6 +278,7 @@ Thông số cố định cho cả 5 cấp:
 
 | Version | Ngày | Thay đổi |
 |---|---|---|
+| 1.4.0 | 2026-12-29 | Làm lại VFX & mô tả Skill 2 thành **Hàn Sương Cự Kiếm** (`Glacial Greatsword` / `寒霜巨剑`): 3 layer tách biệt (`hero_1_skill2_sword` cắm 1/2 lưỡi, `hero_1_skill2_ground` ép 2.5D qua `DomainFieldEffect2D`, `hero_1_skill2_crystals` mọc ôm gốc kiếm), đồng bộ seed data & i18n `vi/en/zh`. |
 | 1.3.1 | 2026-12-20 | Skill 3 giữ Lăng Kính đủ thời gian cấu hình, kể cả khi mục tiêu neo chết hoặc bị đóng băng. |
 | 1.3.0 | 2026-12-19 | Đồng bộ kiếm khí, các lượt băng thạch, điều kiện vỡ kính và nội tại chỉ tăng Skill 1. |
 | 1.2.0 | 2026-12-18 | C316: Thay thế Skill 3 thành **Hàn Kính Tỏa Phách** (`glacial_prism_tether`), cập nhật icon RGBA `hero_1_skill3_icon_v2.png` và vẽ lại `hero_1_skill1_v2.png` theo dáng kiếm khí băng tinh sạch nền RGBA. |
@@ -297,15 +298,15 @@ Thông số cố định cho cả 5 cấp:
 | 4 | Phóng 2 luồng kiếm khí băng, mỗi luồng gây 128,76% sát thương. Làm chậm 25% trong 2 giây. Hồi chiêu 1,7 giây. |
 | 5 | Phóng 3 luồng kiếm khí băng, mỗi luồng gây 140,0265% sát thương. Làm chậm 30% trong 2 giây. Hồi chiêu 1,6 giây. |
 
-### S2 · Thiên Băng Vẫn Thạch · Skyfrost Meteorite · 天冰陨石
+### S2 · Hàn Sương Cự Kiếm · Glacial Greatsword · 寒霜巨剑
 
 | Cấp | Nội dung thẻ |
 | --- | --- |
-| 1 | Thiên băng gây 69,745% sát thương trong bán kính 125. Đẩy lùi 40 đơn vị. Hồi chiêu 6 giây. |
-| 2 | Thiên băng gây 80,475% sát thương trong bán kính 145. Đẩy lùi 45 đơn vị. Hồi chiêu 5,6 giây. |
-| 3 | Thiên băng gây 91,205% sát thương trong bán kính 165. Đẩy lùi 50 đơn vị. Hồi chiêu 5,2 giây. |
-| 4 | Thiên băng gây 101,935% sát thương trong bán kính 185. Đẩy lùi 55 đơn vị. Hồi chiêu 4,8 giây. |
-| 5 | Thiên băng gây 112,665% sát thương trong bán kính 205. Đẩy lùi 60 đơn vị. Hồi chiêu 4,2 giây. |
+| 1 | Cự kiếm băng sương cắm xuống đất, nứt băng tỏa hàn khí gây 69,745% sát thương trong bán kính 135. Đẩy lùi 40 đơn vị. Hồi chiêu 6 giây. |
+| 2 | Cự kiếm băng sương cắm xuống đất, nứt băng tỏa hàn khí gây 80,475% sát thương trong bán kính 155. Đẩy lùi 45 đơn vị. Hồi chiêu 5,6 giây. |
+| 3 | Cự kiếm băng sương cắm xuống đất, nứt băng tỏa hàn khí gây 91,205% sát thương trong bán kính 175. Đẩy lùi 50 đơn vị. Hồi chiêu 5,2 giây. |
+| 4 | Cự kiếm băng sương cắm xuống đất, nứt băng tỏa hàn khí gây 101,935% sát thương trong bán kính 195. Đẩy lùi 55 đơn vị. Hồi chiêu 4,8 giây. |
+| 5 | Cự kiếm băng sương cắm xuống đất, nứt băng tỏa hàn khí gây 112,665% sát thương trong bán kính 215. Đẩy lùi 60 đơn vị. Hồi chiêu 4,2 giây. |
 
 ### S3 · Hàn Kính Tỏa Phách · Frost Mirror Soul-Lock · 寒镜锁魄
 

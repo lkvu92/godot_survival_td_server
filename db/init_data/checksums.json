@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-28T07:14:40.896900+00:00",
+  "generated_at": "2026-12-29T16:23:21.206624+00:00",
   "source": "ttl-data-dev-postgres-1/nakama",
   "source_versions": {
-    "enemy_catalog_releases": 145,
-    "remote_config_releases": 126,
-    "content_release_active": "rel_126_145_bd8d2936"
+    "enemy_catalog_releases": 152,
+    "remote_config_releases": 132,
+    "content_release_active": "rel_132_152_ad38b972"
   },
   "normalized_versions": {
     "enemy_catalog_releases": 1,
     "remote_config_releases": 1,
-    "content_release_active": "rel_1_1_bd8d2936",
+    "content_release_active": "rel_1_1_ad38b972",
     "static_catalog_version": 1
   },
   "files": {
-    "01_game_catalog.sql": "ae4fea02cb044a4a9031b5208d01edec39e32ce94b8c4431fe61ed76724adcaa",
-    "02_users_admin.sql": "4b1fba61e417c691115b663c817c0d370ae6b581346798007649e7f63bd01f12",
-    "03_users_test.sql": "c7e5041776eeb13c1c3b614b0738026aeef2ab457cbf1f990f013081d4cc286f"
+    "01_game_catalog.sql": "6e7bea747093d383e5616faf37c39edcd9b70cdeda230cdc9e1fe14a8b9cf00e",
+    "02_users_admin.sql": "4151fc660d8cdd61672e7a9cd6cdf9aef013a9c6f5492d9efefb1bd8c8a58e82",
+    "03_users_test.sql": "1027e2687a583419e216c17722e5b6bb08e9fa2b84ba47a0340e502dc193100e"
   },
   "row_counts": {
     "public.game_heroes": 10,
@@ -29,7 +29,7 @@
     "public.game_stage_waves": 1988,
     "public.game_enemies": 118,
     "public.enemy_catalog": 84,
-    "public.enemy_skill_catalog": 294,
+    "public.enemy_skill_catalog": 295,
     "public.enemy_visual_sets": 118,
     "public.enemy_visual_assets": 708,
     "public.enemy_stage_entries": 15812,
@@ -57,7 +57,7 @@
     "public.game_event_campaigns": 5,
     "public.game_event_quests": 7,
     "public.lore_entries": 40,
-    "public.lang_keys": 4547,
+    "public.lang_keys": 4586,
     "public.lang_module_versions": 48,
     "public.lang_published_bundles": 48,
     "public.account_archive_restore_gate": 1,
@@ -71,13 +71,13 @@
     "public.enemy_catalog_state": 1,
     "public.remote_config_releases": 1,
     "log_economy.content_release": 1,
-    "log_economy.content_release_blob": 636,
-    "log_economy.content_release_entity": 761,
+    "log_economy.content_release_blob": 638,
+    "log_economy.content_release_entity": 763,
     "log_economy.content_release_stage": 303,
     "log_economy.content_release_active": 1,
     "gift_codes": 2,
     "public.static_catalog_version": 1
   },
   "admin_users_count": 1,
-  "test_users_count": 11
+  "test_users_count": 12
 }

@@ -13,9 +13,9 @@
   ],
   "source_sha256": {
     "nakama/data/modules/progression_rpc.ts": "10a6584f8ee6766553510f0a5e3c2aa4f761b0b9e4ce2e9611b8da5010116380",
-    "nakama/data/modules/inventory_rpc.ts": "3ac4351a2edf3f76b464657e55b40b73fb461ae5a602c50f998c049acf24b4bd",
+    "nakama/data/modules/inventory_rpc.ts": "af3e499047efd639003d8491545434a4166e60a23525d81f1a42cc42de88a0cf",
     "nakama/data/modules/build/progression_rpc.js": "3c0b0e703df5073cfb1d95649c6f18c4b29f5f2f19a68924daf27a7608df7f4e",
-    "nakama/data/modules/build/inventory_rpc.js": "2f0abac73ac2407d7cccff7ddeebe5950ccdededaa7d62ebfa85bd106b3fa290",
+    "nakama/data/modules/build/inventory_rpc.js": "eba39e3438cacb30c8228c27a300ac92516a31997bdfd4a830094ce73aa7b84e",
     "tests/test_logging_campaign_grant_inputs.cjs": "3fd6be2b5fe6ae3f95ed22bc81ce68025ccf57202eea67b7a7066518f887abcb",
     "tests/fixtures/c277_campaign_snapshot.cjs": "8d3d437be7acc91facb3bd725339644ab4f11b79a2ce58949ab489a2d349bd06"
   }
