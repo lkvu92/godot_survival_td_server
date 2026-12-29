@@ -1,0 +1,6 @@
+{
+  "hp_threshold_dash": {"high":0.2,"low":0.1,"distance":200,"warning":0.3,"duration":0.18},
+  "anti_pierce_shield": {"duration":4,"rest":4},
+  "directional_blink": {"cooldown":6,"minimum":120,"distance":180,"angle":30,"warning":0.35},
+  "post_attack_move": {"distance":60,"duration":0.3}
+}

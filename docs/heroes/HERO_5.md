@@ -1,94 +1,176 @@
 # Hero 5 — Vạn Tượng Quán Âm · Pháp Thể Song Tu
 
-C366 v0.2.1 · 22/12/2026 · [Chỉ số](../HERO_STATS_CURRENT.md) · [Cách đọc hệ số](../HERO_SKILLS_CURRENT.md)
-
-Pháp Thể Song Tu. Công, HP và Phòng thủ đóng góp ngang nhau ở mốc chuẩn. Phật Môn Thế Tôn đắc đạo Kim Cương Bất Hoại Thần Thể, chưởng quản uy năng vạn tượng trấn áp cửu u tà ma. Giáng thế thi triển Hoàng Kim Chỉ nổ tung kim quang đẩy lùi yêu khí, triệu hồi Cửu Phẩm Kim Liên hút gom trấn áp phóng sóng hoa sen hộ thể, dẫn động Như Lai Thần Chưởng long trời lở đất và kích phát Vạn Trượng Kim Thân hủy diệt vạn ma.
+Cập nhật 29/12/2026 · [Danh sách kỹ năng](../HERO_SKILLS_CURRENT.md) · [Chỉ số V2](../HERO_STATS_CURRENT.md)
 
 ## Chỉ số tự nhiên
 
-| Chỉ số | Base | Growth |
-| --- | --- | --- |
-| hp | 580.8 | 261.36 |
-| atk | 33 | 18.3749 |
-| def | 13.2 | 2.97 |
-| luck | 0.0 | 0.0 |
-| crit_rate | 0.08 | 0.004 |
-| move_speed | 285.0 | 0.57 |
-| crit_damage | 1.5 | 0.008 |
-| attack_range | 350.0 | 0.0 |
-| attack_speed | 100 | 1 |
-| element_resist_pct | 0.0 | 0.0 |
-| regen_percent_per_10s | 0.02 | 0.001 |
+33.3333% HP, 33.3334% ATK, 33.3333% DEF
 
-| Cấp | HP | ATK | DEF | SPD | EHP |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 580.8 | 33.0 | 13.2 | 100 | 657.4656 |
-| 10 | 3050.652 | 206.6428 | 41.2665 | 109 | 4309.5493 |
-| 20 | 5925.612 | 408.7667 | 73.9365 | 119 | 10306.8021 |
-| 30 | 8931.252 | 620.0781 | 108.0915 | 129 | 18585.1763 |
-| 45 | 13831.752 | 964.6074 | 163.779 | 144 | 36485.2571 |
-| 60 | 19516.332 | 1364.2615 | 228.3765 | 159 | 64087.0479 |
-| 75 | 26181.012 | 1832.8215 | 304.1115 | 174 | 105800.4803 |
-| 90 | 33629.772 | 2356.5061 | 388.7565 | 189 | 164367.6966 |
-| 99 | 38569.476 | 2703.7917 | 444.8895 | 198 | 210161.0249 |
+| Chỉ số | Cấp 1 | Mỗi cấp | Cấp 50 | Cấp 99 |
+| --- | --- | --- | --- | --- |
+| hp | 580.8 | 387.6396 | 19575.1404 | 38569.4808 |
+| atk | 33 | 27.253 | 1368.397 | 2703.794 |
+| def | 13.2 | 4.405 | 229.045 | 444.89 |
+| luck | 0 | 0 | 0 | 0 |
+| crit_rate | 0.08 | 0.004 | 0.276 | 0.472 |
+| move_speed | 285 | 0.57 | 312.93 | 340.86 |
+| crit_damage | 1.5 | 0.008 | 1.892 | 2.284 |
+| attack_range | 350 | 0 | 350 | 350 |
+| attack_speed | 100 | 1 | 149 | 198 |
+| element_resist_pct | 0 | 0 | 0 | 0 |
+| regen_percent_per_10s | 0.01 | 0.0002 | 0.0208 | 0.0316 |
 
-## Kỹ năng
+## Quy tắc chiến đấu
 
-Trọng số chuẩn gồm ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
+- **Hoàng Kim Chỉ** bắn 1/1/2/2/3 tia. Mỗi tia dừng ở mục tiêu đầu tiên. Nếu mục tiêu nằm trong vụ nổ, nó nhận cả sát thương trực tiếp và sát thương nổ.
+- **Cửu Phẩm Kim Liên** chỉ hút địch. Vụ nổ và ba đợt sóng dùng chung hạn mức hồi máu. Hạ 40 quái thường đạt trần 10% HP tối đa trước hiệu ứng điều chỉnh hồi máu. Boss không cấp hồi máu. Mỗi sóng lên boss cộng giá trị nhỏ hơn giữa phần trăm HP tối đa của boss và 150% sức mạnh kỹ năng. Sát thương cơ bản của sóng tính riêng.
+- **Như Lai Thần Chưởng** khóa cùng một tâm. Chưởng đầu chạm đất ở giây 0,35, chưởng sau ở giây 0,85. Hệ số nhịp đầu đã giảm 25% trong dữ liệu. Nhịp hai nhân 0,4 cho sát thương chưởng, từng sóng và địa liệt. Trúng đủ cả hai nhịp tương đương 105% tổng sát thương cũ trước làm tròn. Mỗi sóng xét choáng độc lập.
+- **Vạn Trượng Kim Thân** phóng một quyền mỗi 0,2 giây. Hình ảnh tồn tại 2,4/2,8/3,2/3,6/4 giây. Bảo hộ chỉ kéo dài 0,5 giây đầu. Mỗi cặp người tung chiêu và mục tiêu có cửa sổ 4 giây bắt đầu từ lần trúng đầu tiên. Đòn hụt không cộng điểm. Mốc 4 và 20 gây choáng một lần. Mốc 8, 12 và 16 giảm thuộc tính trong 4 giây tính từ lúc đạt từng mốc. Chỉ cấp 5 có thể đạt 20 quyền trong một lần dùng.
 
-| Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Hoàng Kim Chỉ | 1 | damage_pct | 39.954 | 49.9425 | 56.6015 | 66.59 | 79.908 |
-| Hoàng Kim Chỉ | 1 | explosion_damage_pct | 16.6475 | 19.977 | 23.3065 | 26.636 | 29.9655 |
-| Cửu Phẩm Kim Liên | 10 | damage_pct | 56.6015 | 66.59 | 76.5785 | 86.567 | 99.885 |
-| Cửu Phẩm Kim Liên | 10 | rune_damage_pct | 19.977 | 23.9724 | 27.9678 | 31.9632 | 36.6245 |
-| Như Lai Thần Chưởng | 20 | damage_pct | 66.59 | 73.249 | 79.908 | 86.567 | 93.226 |
-| Như Lai Thần Chưởng | 20 | wave_damage_pct | 19.977 | 26.636 | 33.295 | 39.954 | 46.613 |
-| Vạn Trượng Kim Thân | 30 | damage_pct | 26.636 | 26.636 | 33.295 | 36.6245 | 39.954 |
+## Thông số từng cấp
 
 ### Hoàng Kim Chỉ
 
-Điểm xuất Hoàng Kim Chỉ mang theo Phật quang sắc bén, chạm mục tiêu sẽ bạo phá diện rộng và đánh bật kẻ địch lui bước. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
-
-- **Bậc 1** Bắn 1 tia Hoàng Kim Chỉ gây 39.954% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 16.6475% sức mạnh kỹ năng (bán kính 45 đơn vị) · Đẩy lùi mục tiêu 30 đơn vị · Hồi chiêu: 2 giây
-- **Bậc 2** Bắn 1 tia Hoàng Kim Chỉ gây 49.9425% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 19.977% sức mạnh kỹ năng (bán kính 50 đơn vị) · Đẩy lùi mục tiêu 35 đơn vị · Hồi chiêu: 1.9 giây
-- **Bậc 3** Bắn 2 tia Hoàng Kim Chỉ gây 56.6015% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 23.3065% sức mạnh kỹ năng (bán kính 60 đơn vị) · Đẩy lùi mục tiêu 40 đơn vị · Hồi chiêu: 1.8 giây
-- **Bậc 4** Bắn 2 tia Hoàng Kim Chỉ gây 66.59% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 26.636% sức mạnh kỹ năng (bán kính 70 đơn vị) · Đẩy lùi mục tiêu 45 đơn vị · Hồi chiêu: 1.7 giây
-- **Bậc 5** Bắn 3 tia Hoàng Kim Chỉ gây 79.908% sức mạnh kỹ năng mỗi tia · Chạm đích phát nổ 29.9655% sức mạnh kỹ năng (bán kính 80 đơn vị) · Đẩy lùi mục tiêu 50 đơn vị · Hồi chiêu: 1.6 giây
+- **Bậc 1** 1 tia cách nhau 5°, mỗi tia gây 55% sức mạnh kỹ năng. Nổ thêm 20% sức mạnh kỹ năng trong bán kính 60, đẩy lùi 30 đơn vị. Hồi chiêu: 2 giây
+- **Bậc 2** 1 tia cách nhau 5°, mỗi tia gây 62.5% sức mạnh kỹ năng. Nổ thêm 22.5% sức mạnh kỹ năng trong bán kính 65, đẩy lùi 35 đơn vị. Hồi chiêu: 1.9 giây
+- **Bậc 3** 2 tia cách nhau 5°, mỗi tia gây 70% sức mạnh kỹ năng. Nổ thêm 25% sức mạnh kỹ năng trong bán kính 70, đẩy lùi 40 đơn vị. Hồi chiêu: 1.8 giây
+- **Bậc 4** 2 tia cách nhau 5°, mỗi tia gây 75% sức mạnh kỹ năng. Nổ thêm 27.5% sức mạnh kỹ năng trong bán kính 75, đẩy lùi 45 đơn vị. Hồi chiêu: 1.7 giây
+- **Bậc 5** 3 tia cách nhau 5°, mỗi tia gây 80% sức mạnh kỹ năng. Nổ thêm 30% sức mạnh kỹ năng trong bán kính 80, đẩy lùi 50 đơn vị. Hồi chiêu: 1.6 giây
 
 ### Cửu Phẩm Kim Liên
 
-Triệu hồi đóa Cửu Phẩm Kim Liên chín tầng khổng lồ bừng nở hút gom và trấn áp định thân cụm địch, liên tiếp phóng 3 đợt Sóng Hoa Sen gây sát thương theo Công Kích lẫn % Sinh Lực tối đa, suy yếu địch và kết tụ Lá Chắn Kim Liên khi trúng từ 3 mục tiêu trở lên. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
-
-- **Bậc 1** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 220 đơn vị), nổ 56.6015% sức mạnh kỹ năng (r=150) và định thân 0.4 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 190 đơn vị): mỗi đợt gây 19.977% sức mạnh kỹ năng + 0.4% Sinh Lực tối đa, giảm 15% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 40 đơn vị; trúng từ 3 mục tiêu trở lên nhận +4% HP Lá Chắn (4 giây) · Hồi chiêu: 7 giây
-- **Bậc 2** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 240 đơn vị), nổ 66.59% sức mạnh kỹ năng (r=165) và định thân 0.45 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 210 đơn vị): mỗi đợt gây 23.9724% sức mạnh kỹ năng + 0.6% Sinh Lực tối đa, giảm 17.5% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 45 đơn vị; trúng từ 3 mục tiêu trở lên nhận +5% HP Lá Chắn (4 giây) · Hồi chiêu: 6.5 giây
-- **Bậc 3** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 260 đơn vị), nổ 76.5785% sức mạnh kỹ năng (r=180) và định thân 0.5 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 230 đơn vị): mỗi đợt gây 27.9678% sức mạnh kỹ năng + 0.8% Sinh Lực tối đa, giảm 20% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 50 đơn vị; trúng từ 3 mục tiêu trở lên nhận +6% HP Lá Chắn (4 giây) · Hồi chiêu: 6 giây
-- **Bậc 4** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 280 đơn vị), nổ 86.567% sức mạnh kỹ năng (r=200) và định thân 0.55 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 255 đơn vị): mỗi đợt gây 31.9632% sức mạnh kỹ năng + 1% Sinh Lực tối đa, giảm 22.5% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 55 đơn vị; trúng từ 3 mục tiêu trở lên nhận +7% HP Lá Chắn (4 giây) · Hồi chiêu: 5.5 giây
-- **Bậc 5** Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 300 đơn vị), nổ 99.885% sức mạnh kỹ năng (r=220) và định thân 0.6 giây · Phóng 3 đợt Sóng Hoa Sen (bán kính 280 đơn vị): mỗi đợt gây 36.6245% sức mạnh kỹ năng + 1.2% Sinh Lực tối đa, giảm 25% Công Kích địch (3 giây) · Kết chiêu đẩy lùi nhẹ 60 đơn vị; trúng từ 3 mục tiêu trở lên nhận +8% HP Lá Chắn (4 giây) · Hồi chiêu: 5 giây
+- **Bậc 1** Hút địch trong bán kính 220, nổ 56.6015% sức mạnh kỹ năng trong bán kính 150, choáng 0.4 giây. 3 sóng bán kính 190, mỗi sóng gây 19.977% sức mạnh kỹ năng và 0.4% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng. Giảm 15% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng. Hồi chiêu: 7 giây
+- **Bậc 2** Hút địch trong bán kính 240, nổ 66.59% sức mạnh kỹ năng trong bán kính 165, choáng 0.45 giây. 3 sóng bán kính 210, mỗi sóng gây 23.9724% sức mạnh kỹ năng và 0.6% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng. Giảm 17.5% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng. Hồi chiêu: 6.5 giây
+- **Bậc 3** Hút địch trong bán kính 260, nổ 76.5785% sức mạnh kỹ năng trong bán kính 180, choáng 0.5 giây. 3 sóng bán kính 230, mỗi sóng gây 27.9678% sức mạnh kỹ năng và 0.8% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng. Giảm 20% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng. Hồi chiêu: 6 giây
+- **Bậc 4** Hút địch trong bán kính 280, nổ 86.567% sức mạnh kỹ năng trong bán kính 200, choáng 0.55 giây. 3 sóng bán kính 255, mỗi sóng gây 31.9632% sức mạnh kỹ năng và 1% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng. Giảm 22.5% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng. Hồi chiêu: 5.5 giây
+- **Bậc 5** Hút địch trong bán kính 300, nổ 99.885% sức mạnh kỹ năng trong bán kính 220, choáng 0.6 giây. 3 sóng bán kính 280, mỗi sóng gây 36.6245% sức mạnh kỹ năng và 1.2% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng. Giảm 25% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng. Hồi chiêu: 5 giây
 
 ### Như Lai Thần Chưởng
 
-Vận Như Lai Thần Chưởng từ tầng mây ép xuống nghiền nát và chấn lùi trận địa, địa liệt thiêu đốt sinh lực và phát ra nhiều tầng Phật Ba rộng lớn làm choáng. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
-
-- **Bậc 1** Như Lai Thần Chưởng giáng đập gây 66.59% sức mạnh kỹ năng (bán kính 145 đơn vị), đẩy lùi nhẹ 45 đơn vị · Địa liệt thiêu đốt 0.5% Sinh Lực tối đa trong 1 giây · Phát 1 lớp Phật Ba rộng 240 đơn vị (19.977% sức mạnh kỹ năng/lớp), 20% choáng 0.1 giây · Hồi chiêu: 11 giây
-- **Bậc 2** Như Lai Thần Chưởng giáng đập gây 73.249% sức mạnh kỹ năng (bán kính 155 đơn vị), đẩy lùi nhẹ 50 đơn vị · Địa liệt thiêu đốt 0.6% Sinh Lực tối đa trong 1 giây · Phát 2 lớp Phật Ba rộng 265 đơn vị (26.636% sức mạnh kỹ năng/lớp), 20% choáng 0.15 giây · Hồi chiêu: 10 giây
-- **Bậc 3** Như Lai Thần Chưởng giáng đập gây 79.908% sức mạnh kỹ năng (bán kính 165 đơn vị), đẩy lùi nhẹ 55 đơn vị · Địa liệt thiêu đốt 0.7% Sinh Lực tối đa trong 1 giây · Phát 2 lớp Phật Ba rộng 290 đơn vị (33.295% sức mạnh kỹ năng/lớp), 20% choáng 0.2 giây · Hồi chiêu: 9 giây
-- **Bậc 4** Như Lai Thần Chưởng giáng đập gây 86.567% sức mạnh kỹ năng (bán kính 175 đơn vị), đẩy lùi nhẹ 60 đơn vị · Địa liệt thiêu đốt 0.8% Sinh Lực tối đa trong 1 giây · Phát 3 lớp Phật Ba rộng 315 đơn vị (39.954% sức mạnh kỹ năng/lớp), 20% choáng 0.25 giây · Hồi chiêu: 8 giây
-- **Bậc 5** Như Lai Thần Chưởng giáng đập gây 93.226% sức mạnh kỹ năng (bán kính 185 đơn vị), đẩy lùi nhẹ 65 đơn vị · Địa liệt thiêu đốt 1% Sinh Lực tối đa trong 1 giây · Phát 3 lớp Phật Ba rộng 340 đơn vị (46.613% sức mạnh kỹ năng/lớp), 20% choáng 0.3 giây · Hồi chiêu: 7 giây
+- **Bậc 1** Chưởng đầu gây 49.9425% sức mạnh kỹ năng trong bán kính 145, làm chậm 50% trong 0,5 giây. Địa liệt gây 0.375% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 1 sóng, mỗi sóng nhịp đầu gây 14.9828% sức mạnh kỹ năng trong bán kính 240. Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 45 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu. Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.1 giây. Hồi chiêu: 11 giây
+- **Bậc 2** Chưởng đầu gây 54.9368% sức mạnh kỹ năng trong bán kính 155, làm chậm 50% trong 0,5 giây. Địa liệt gây 0.45% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 2 sóng, mỗi sóng nhịp đầu gây 19.977% sức mạnh kỹ năng trong bán kính 265. Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 50 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu. Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.15 giây. Hồi chiêu: 10 giây
+- **Bậc 3** Chưởng đầu gây 59.931% sức mạnh kỹ năng trong bán kính 165, làm chậm 50% trong 0,5 giây. Địa liệt gây 0.525% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 2 sóng, mỗi sóng nhịp đầu gây 24.9713% sức mạnh kỹ năng trong bán kính 290. Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 55 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu. Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.2 giây. Hồi chiêu: 9 giây
+- **Bậc 4** Chưởng đầu gây 64.9253% sức mạnh kỹ năng trong bán kính 175, làm chậm 50% trong 0,5 giây. Địa liệt gây 0.6% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 3 sóng, mỗi sóng nhịp đầu gây 29.9655% sức mạnh kỹ năng trong bán kính 315. Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 60 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu. Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.25 giây. Hồi chiêu: 8 giây
+- **Bậc 5** Chưởng đầu gây 69.9195% sức mạnh kỹ năng trong bán kính 185, làm chậm 50% trong 0,5 giây. Địa liệt gây 0.75% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 3 sóng, mỗi sóng nhịp đầu gây 34.9598% sức mạnh kỹ năng trong bán kính 340. Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 65 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu. Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.3 giây. Hồi chiêu: 7 giây
 
 ### Vạn Trượng Kim Thân
 
-Hóa thân Vạn Trượng Kim Thân thanh tẩy mọi bất lợi, bất tử ngắn và tỏa sóng Phật Quang đẩy lùi địch áp sát, liên hoàn vung hàng chục kim quyền chấn ngất cường địch. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.
+- **Bậc 1** Kim Thân 2.4 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 65 đơn vị. Tung 12 quyền hệ Kim trong tầm 800, mỗi quyền gây 26.636% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương. Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây. Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây. Hồi chiêu: 14 giây
+- **Bậc 2** Kim Thân 2.8 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 70 đơn vị. Tung 14 quyền hệ Kim trong tầm 840, mỗi quyền gây 26.636% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương. Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây. Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây. Hồi chiêu: 13.1 giây
+- **Bậc 3** Kim Thân 3.2 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 75 đơn vị. Tung 16 quyền hệ Kim trong tầm 875, mỗi quyền gây 33.295% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương. Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây. Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây. Hồi chiêu: 12.2 giây
+- **Bậc 4** Kim Thân 3.6 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 80 đơn vị. Tung 18 quyền hệ Kim trong tầm 915, mỗi quyền gây 36.6245% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương. Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây. Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây. Hồi chiêu: 11.3 giây
+- **Bậc 5** Kim Thân 4 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 85 đơn vị. Tung 20 quyền hệ Kim trong tầm 950, mỗi quyền gây 39.954% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương. Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây. Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây. Hồi chiêu: 10 giây
 
-- **Bậc 1** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (65 đơn vị) · Liên hoàn vung 12 quyền (26.636% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 800 đơn vị · Hồi chiêu: 14 giây
-- **Bậc 2** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (70 đơn vị) · Liên hoàn vung 14 quyền (26.636% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 840 đơn vị · Hồi chiêu: 13.1 giây
-- **Bậc 3** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (75 đơn vị) · Liên hoàn vung 16 quyền (33.295% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 875 đơn vị · Hồi chiêu: 12.2 giây
-- **Bậc 4** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (80 đơn vị) · Liên hoàn vung 18 quyền (36.6245% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 915 đơn vị · Hồi chiêu: 11.3 giây
-- **Bậc 5** Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (85 đơn vị) · Liên hoàn vung 20 quyền (39.954% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%) · Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây · Tầm đánh 950 đơn vị · Hồi chiêu: 10 giây
+## Thẻ kỹ năng theo cấp · VI / EN / ZH · 29/12/2026
 
-## Số liệu và cơ chế trước migration 379
+### S1 · Hoàng Kim Chỉ · Golden Finger · 黄金指
 
-<details><summary>Lịch sử triển khai, VFX và thông số cũ</summary>
+| VI | Hoàng Kim Chỉ |
+| --- | --- |
+| 1 | 1 tia cách nhau 5°, mỗi tia gây 55%. Nổ thêm 20% trong bán kính 60, đẩy lùi 30 đơn vị. Hồi chiêu 2 giây |
+| 2 | 1 tia cách nhau 5°, mỗi tia gây 62,5%. Nổ thêm 22,5% trong bán kính 65, đẩy lùi 35 đơn vị. Hồi chiêu 1,9 giây |
+| 3 | 2 tia cách nhau 5°, mỗi tia gây 70%. Nổ thêm 25% trong bán kính 70, đẩy lùi 40 đơn vị. Hồi chiêu 1,8 giây |
+| 4 | 2 tia cách nhau 5°, mỗi tia gây 75%. Nổ thêm 27,5% trong bán kính 75, đẩy lùi 45 đơn vị. Hồi chiêu 1,7 giây |
+| 5 | 3 tia cách nhau 5°, mỗi tia gây 80%. Nổ thêm 30% trong bán kính 80, đẩy lùi 50 đơn vị. Hồi chiêu 1,6 giây |
+
+| EN | Golden Finger |
+| --- | --- |
+| 1 | 1 rays spaced 5° apart deal 55% each. Explode for 20% within radius 60 and push back 30 units. Cooldown 2s |
+| 2 | 1 rays spaced 5° apart deal 62.5% each. Explode for 22.5% within radius 65 and push back 35 units. Cooldown 1.9s |
+| 3 | 2 rays spaced 5° apart deal 70% each. Explode for 25% within radius 70 and push back 40 units. Cooldown 1.8s |
+| 4 | 2 rays spaced 5° apart deal 75% each. Explode for 27.5% within radius 75 and push back 45 units. Cooldown 1.7s |
+| 5 | 3 rays spaced 5° apart deal 80% each. Explode for 30% within radius 80 and push back 50 units. Cooldown 1.6s |
+
+| ZH | 黄金指 |
+| --- | --- |
+| 1 | 发射1道间隔5°的金光，每道造成55%伤害。 半径60内爆炸追加20%伤害，击退30单位。 冷却2秒 |
+| 2 | 发射1道间隔5°的金光，每道造成62.5%伤害。 半径65内爆炸追加22.5%伤害，击退35单位。 冷却1.9秒 |
+| 3 | 发射2道间隔5°的金光，每道造成70%伤害。 半径70内爆炸追加25%伤害，击退40单位。 冷却1.8秒 |
+| 4 | 发射2道间隔5°的金光，每道造成75%伤害。 半径75内爆炸追加27.5%伤害，击退45单位。 冷却1.7秒 |
+| 5 | 发射3道间隔5°的金光，每道造成80%伤害。 半径80内爆炸追加30%伤害，击退50单位。 冷却1.6秒 |
+
+### S2 · Cửu Phẩm Kim Liên · Nine-Petal Golden Lotus · 九品金莲
+
+| VI | Cửu Phẩm Kim Liên |
+| --- | --- |
+| 1 | Hút địch, nổ 56,6015%. Mỗi đợt trong 3 sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị hạ hồi 0,25% HP tối đa, giới hạn 10% mỗi lần dùng. Hồi chiêu 7 giây |
+| 2 | Hút địch, nổ 66,59%. Mỗi đợt trong 3 sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị hạ hồi 0,25% HP tối đa, giới hạn 10% mỗi lần dùng. Hồi chiêu 6,5 giây |
+| 3 | Hút địch, nổ 76,5785%. Mỗi đợt trong 3 sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị hạ hồi 0,25% HP tối đa, giới hạn 10% mỗi lần dùng. Hồi chiêu 6 giây |
+| 4 | Hút địch, nổ 86,567%. Mỗi đợt trong 3 sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị hạ hồi 0,25% HP tối đa, giới hạn 10% mỗi lần dùng. Hồi chiêu 5,5 giây |
+| 5 | Hút địch, nổ 99,885%. Mỗi đợt trong 3 sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị hạ hồi 0,25% HP tối đa, giới hạn 10% mỗi lần dùng. Hồi chiêu 5 giây |
+
+| EN | Nine-Petal Golden Lotus |
+| --- | --- |
+| 1 | Pull inward and burst for 56.6015%. Each of 3 waves has a 35% chance to stun for 0.3s. Heal 0.25% max HP per creep killed, up to 10% per cast. Cooldown 7s |
+| 2 | Pull inward and burst for 66.59%. Each of 3 waves has a 35% chance to stun for 0.3s. Heal 0.25% max HP per creep killed, up to 10% per cast. Cooldown 6.5s |
+| 3 | Pull inward and burst for 76.5785%. Each of 3 waves has a 35% chance to stun for 0.3s. Heal 0.25% max HP per creep killed, up to 10% per cast. Cooldown 6s |
+| 4 | Pull inward and burst for 86.567%. Each of 3 waves has a 35% chance to stun for 0.3s. Heal 0.25% max HP per creep killed, up to 10% per cast. Cooldown 5.5s |
+| 5 | Pull inward and burst for 99.885%. Each of 3 waves has a 35% chance to stun for 0.3s. Heal 0.25% max HP per creep killed, up to 10% per cast. Cooldown 5s |
+
+| ZH | 九品金莲 |
+| --- | --- |
+| 1 | 吸引敌人并爆发造成56.6015%伤害。3道波每道有35%概率眩晕0.3秒。 每击杀一只小怪回复生命上限的0.25%，每次最多10%。 冷却7秒 |
+| 2 | 吸引敌人并爆发造成66.59%伤害。3道波每道有35%概率眩晕0.3秒。 每击杀一只小怪回复生命上限的0.25%，每次最多10%。 冷却6.5秒 |
+| 3 | 吸引敌人并爆发造成76.5785%伤害。3道波每道有35%概率眩晕0.3秒。 每击杀一只小怪回复生命上限的0.25%，每次最多10%。 冷却6秒 |
+| 4 | 吸引敌人并爆发造成86.567%伤害。3道波每道有35%概率眩晕0.3秒。 每击杀一只小怪回复生命上限的0.25%，每次最多10%。 冷却5.5秒 |
+| 5 | 吸引敌人并爆发造成99.885%伤害。3道波每道有35%概率眩晕0.3秒。 每击杀一只小怪回复生命上限的0.25%，每次最多10%。 冷却5秒 |
+
+### S3 · Như Lai Thần Chưởng · Tathagata's Palm · 如来神掌
+
+| VI | Như Lai Thần Chưởng |
+| --- | --- |
+| 1 | Chưởng đầu gây 49,9425%, làm chậm 50%. Sau 0,5 giây, chưởng thứ hai rộng hơn 25%, gây 40% nhịp đầu và đẩy lùi. Mỗi chưởng phát 1 sóng, mỗi sóng có 20% cơ hội choáng. |
+| 2 | Chưởng đầu gây 54,9368%, làm chậm 50%. Sau 0,5 giây, chưởng thứ hai rộng hơn 25%, gây 40% nhịp đầu và đẩy lùi. Mỗi chưởng phát 2 sóng, mỗi sóng có 20% cơ hội choáng. |
+| 3 | Chưởng đầu gây 59,931%, làm chậm 50%. Sau 0,5 giây, chưởng thứ hai rộng hơn 25%, gây 40% nhịp đầu và đẩy lùi. Mỗi chưởng phát 2 sóng, mỗi sóng có 20% cơ hội choáng. |
+| 4 | Chưởng đầu gây 64,9253%, làm chậm 50%. Sau 0,5 giây, chưởng thứ hai rộng hơn 25%, gây 40% nhịp đầu và đẩy lùi. Mỗi chưởng phát 3 sóng, mỗi sóng có 20% cơ hội choáng. |
+| 5 | Chưởng đầu gây 69,9195%, làm chậm 50%. Sau 0,5 giây, chưởng thứ hai rộng hơn 25%, gây 40% nhịp đầu và đẩy lùi. Mỗi chưởng phát 3 sóng, mỗi sóng có 20% cơ hội choáng. |
+
+| EN | Tathagata's Palm |
+| --- | --- |
+| 1 | First palm deals 49.9425% and slows by 50%. After 0.5s, a 25% larger palm deals 40% of the first and pushes outward. Each palm emits 1 waves with a 20% stun chance each. |
+| 2 | First palm deals 54.9368% and slows by 50%. After 0.5s, a 25% larger palm deals 40% of the first and pushes outward. Each palm emits 2 waves with a 20% stun chance each. |
+| 3 | First palm deals 59.931% and slows by 50%. After 0.5s, a 25% larger palm deals 40% of the first and pushes outward. Each palm emits 2 waves with a 20% stun chance each. |
+| 4 | First palm deals 64.9253% and slows by 50%. After 0.5s, a 25% larger palm deals 40% of the first and pushes outward. Each palm emits 3 waves with a 20% stun chance each. |
+| 5 | First palm deals 69.9195% and slows by 50%. After 0.5s, a 25% larger palm deals 40% of the first and pushes outward. Each palm emits 3 waves with a 20% stun chance each. |
+
+| ZH | 如来神掌 |
+| --- | --- |
+| 1 | 首掌造成49.9425%伤害并减速50%。0.5秒后第二掌扩大25%，造成首掌40%的伤害并击退。 每掌释放1道波，每波有20%概率眩晕。 |
+| 2 | 首掌造成54.9368%伤害并减速50%。0.5秒后第二掌扩大25%，造成首掌40%的伤害并击退。 每掌释放2道波，每波有20%概率眩晕。 |
+| 3 | 首掌造成59.931%伤害并减速50%。0.5秒后第二掌扩大25%，造成首掌40%的伤害并击退。 每掌释放2道波，每波有20%概率眩晕。 |
+| 4 | 首掌造成64.9253%伤害并减速50%。0.5秒后第二掌扩大25%，造成首掌40%的伤害并击退。 每掌释放3道波，每波有20%概率眩晕。 |
+| 5 | 首掌造成69.9195%伤害并减速50%。0.5秒后第二掌扩大25%，造成首掌40%的伤害并击退。 每掌释放3道波，每波有20%概率眩晕。 |
+
+### S4 · Vạn Trượng Kim Thân · Ten-Thousand-Zhang Golden Body · 万丈金身
+
+| VI | Vạn Trượng Kim Thân |
+| --- | --- |
+| 1 | Kim Thân 2,4 giây, tung 12 quyền hệ Kim, mỗi quyền gây 26,636%. Trong 4 giây, quyền 4/20 gây choáng, quyền 8/12/16 giảm tốc chạy/Công/Phòng thủ. Hồi chiêu 14 giây |
+| 2 | Kim Thân 2,8 giây, tung 14 quyền hệ Kim, mỗi quyền gây 26,636%. Trong 4 giây, quyền 4/20 gây choáng, quyền 8/12/16 giảm tốc chạy/Công/Phòng thủ. Hồi chiêu 13,1 giây |
+| 3 | Kim Thân 3,2 giây, tung 16 quyền hệ Kim, mỗi quyền gây 33,295%. Trong 4 giây, quyền 4/20 gây choáng, quyền 8/12/16 giảm tốc chạy/Công/Phòng thủ. Hồi chiêu 12,2 giây |
+| 4 | Kim Thân 3,6 giây, tung 18 quyền hệ Kim, mỗi quyền gây 36,6245%. Trong 4 giây, quyền 4/20 gây choáng, quyền 8/12/16 giảm tốc chạy/Công/Phòng thủ. Hồi chiêu 11,3 giây |
+| 5 | Kim Thân 4 giây, tung 20 quyền hệ Kim, mỗi quyền gây 39,954%. Trong 4 giây, quyền 4/20 gây choáng, quyền 8/12/16 giảm tốc chạy/Công/Phòng thủ. Hồi chiêu 10 giây |
+
+| EN | Ten-Thousand-Zhang Golden Body |
+| --- | --- |
+| 1 | Transform for 2.4s and launch 12 Metal punches at 26.636% each. Within 4s, hits 4/20 stun and hits 8/12/16 reduce movement/ATK/DEF. Cooldown 14s |
+| 2 | Transform for 2.8s and launch 14 Metal punches at 26.636% each. Within 4s, hits 4/20 stun and hits 8/12/16 reduce movement/ATK/DEF. Cooldown 13.1s |
+| 3 | Transform for 3.2s and launch 16 Metal punches at 33.295% each. Within 4s, hits 4/20 stun and hits 8/12/16 reduce movement/ATK/DEF. Cooldown 12.2s |
+| 4 | Transform for 3.6s and launch 18 Metal punches at 36.6245% each. Within 4s, hits 4/20 stun and hits 8/12/16 reduce movement/ATK/DEF. Cooldown 11.3s |
+| 5 | Transform for 4s and launch 20 Metal punches at 39.954% each. Within 4s, hits 4/20 stun and hits 8/12/16 reduce movement/ATK/DEF. Cooldown 10s |
+
+| ZH | 万丈金身 |
+| --- | --- |
+| 1 | 金身持续2.4秒，打出12记金属性拳击，每拳造成26.636%伤害。 4秒内第4、20拳眩晕，第8、12、16拳降低移速、攻击、防御。 冷却14秒 |
+| 2 | 金身持续2.8秒，打出14记金属性拳击，每拳造成26.636%伤害。 4秒内第4、20拳眩晕，第8、12、16拳降低移速、攻击、防御。 冷却13.1秒 |
+| 3 | 金身持续3.2秒，打出16记金属性拳击，每拳造成33.295%伤害。 4秒内第4、20拳眩晕，第8、12、16拳降低移速、攻击、防御。 冷却12.2秒 |
+| 4 | 金身持续3.6秒，打出18记金属性拳击，每拳造成36.6245%伤害。 4秒内第4、20拳眩晕，第8、12、16拳降低移速、攻击、防御。 冷却11.3秒 |
+| 5 | 金身持续4秒，打出20记金属性拳击，每拳造成39.954%伤害。 4秒内第4、20拳眩晕，第8、12、16拳降低移速、攻击、防御。 冷却10秒 |
+
+## Phụ lục lịch sử trước bản cập nhật 415
+
+<details>
+<summary>Thiết kế cũ và ghi chú tài nguyên</summary>
 
 ## Skill 1 — Hoàng Kim Chỉ
 
@@ -347,44 +429,4 @@ C199 v1.1.0: chưởng tầng 2 Skill 4 dùng hero_5_skill4_effect1.png, chạy 
 
 </details>
 
-## Thẻ chọn kỹ năng theo dữ liệu khởi tạo · 28/12/2026
-
-### S1 · Hoàng Kim Chỉ · Golden Finger · 黄金指
-
-| Cấp | Nội dung thẻ |
-| --- | --- |
-| 1 | Bắn 1 tia kim quang, mỗi tia gây 39,954% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 16,6475% trong bán kính 45. Hồi chiêu 2 giây. |
-| 2 | Bắn 1 tia kim quang, mỗi tia gây 49,9425% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 19,977% trong bán kính 50. Hồi chiêu 1,9 giây. |
-| 3 | Bắn 2 tia kim quang, mỗi tia gây 56,6015% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 23,3065% trong bán kính 60. Hồi chiêu 1,8 giây. |
-| 4 | Bắn 2 tia kim quang, mỗi tia gây 66,59% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 26,636% trong bán kính 70. Hồi chiêu 1,7 giây. |
-| 5 | Bắn 3 tia kim quang, mỗi tia gây 79,908% sát thương. Khi trúng địch, tia sáng phát nổ gây thêm 29,9655% trong bán kính 80. Hồi chiêu 1,6 giây. |
-
-### S2 · Cửu Phẩm Kim Liên · Nine-Petal Golden Lotus · 九品金莲
-
-| Cấp | Nội dung thẻ |
-| --- | --- |
-| 1 | Sen vàng hút địch trong bán kính 220, phát nổ gây 56,6015% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 7 giây. |
-| 2 | Sen vàng hút địch trong bán kính 240, phát nổ gây 66,59% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 6,5 giây. |
-| 3 | Sen vàng hút địch trong bán kính 260, phát nổ gây 76,5785% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 6 giây. |
-| 4 | Sen vàng hút địch trong bán kính 280, phát nổ gây 86,567% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 5,5 giây. |
-| 5 | Sen vàng hút địch trong bán kính 300, phát nổ gây 99,885% sát thương. Tạo 3 đợt sóng và làm suy yếu địch. Hồi chiêu 5 giây. |
-
-### S3 · Như Lai Thần Chưởng · Tathagata's Palm · 如来神掌
-
-| Cấp | Nội dung thẻ |
-| --- | --- |
-| 1 | Phật chưởng gây 66,59% sát thương và đẩy lùi 45 đơn vị. Phát 1 đợt sóng, mỗi đợt gây 19,977%. Hồi chiêu 11 giây. |
-| 2 | Phật chưởng gây 73,249% sát thương và đẩy lùi 50 đơn vị. Phát 2 đợt sóng, mỗi đợt gây 26,636%. Hồi chiêu 10 giây. |
-| 3 | Phật chưởng gây 79,908% sát thương và đẩy lùi 55 đơn vị. Phát 2 đợt sóng, mỗi đợt gây 33,295%. Hồi chiêu 9 giây. |
-| 4 | Phật chưởng gây 86,567% sát thương và đẩy lùi 60 đơn vị. Phát 3 đợt sóng, mỗi đợt gây 39,954%. Hồi chiêu 8 giây. |
-| 5 | Phật chưởng gây 93,226% sát thương và đẩy lùi 65 đơn vị. Phát 3 đợt sóng, mỗi đợt gây 46,613%. Hồi chiêu 7 giây. |
-
-### S4 · Vạn Trượng Kim Thân · Ten-Thousand-Zhang Golden Body · 万丈金身
-
-| Cấp | Nội dung thẻ |
-| --- | --- |
-| 1 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 12 quyền, mỗi quyền gây 26,636% sát thương trước khi giảm do trúng lặp. Hồi chiêu 14 giây. |
-| 2 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 14 quyền, mỗi quyền gây 26,636% sát thương trước khi giảm do trúng lặp. Hồi chiêu 13,1 giây. |
-| 3 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 16 quyền, mỗi quyền gây 33,295% sát thương trước khi giảm do trúng lặp. Hồi chiêu 12,2 giây. |
-| 4 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 18 quyền, mỗi quyền gây 36,6245% sát thương trước khi giảm do trúng lặp. Hồi chiêu 11,3 giây. |
-| 5 | Hóa Kim Thân trong 2 giây, giải trừ hiệu ứng bất lợi. Tung 20 quyền, mỗi quyền gây 39,954% sát thương trước khi giảm do trúng lặp. Hồi chiêu 10 giây. |
+</details>

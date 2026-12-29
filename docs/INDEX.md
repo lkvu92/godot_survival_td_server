@@ -570,3 +570,5 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - [C373 Linh Cơ](contracts/C373_LINH_CO_COMMAND.md) v1.0.0
 
 - [C374_KIM_ARRAYS](contracts/C374_KIM_ARRAYS.md)
+
+- [C376 Creep passives](contracts/C376_CREEP_PASSIVES.md)

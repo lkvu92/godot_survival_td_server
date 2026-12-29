@@ -1144,7 +1144,7 @@ function startRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrunt
     if (upgradeCount && !run.draft_offer.length) return fail("RUINS_DRAFT_INVALID", "Cấu hình chọn thẻ Di tích chưa sẵn sàng.");
     if (!upgradeCount) run.combat_started_at_ms = Date.now() + 5000;
     profile.activity = {type:"combat", activity_id:run.run_id};
-    const response = {success:true, run, tickets:ticketBalance, attempts_remaining:status.attempts_remaining};
+    const response = {success:true, server_time_ms:Date.now(), run, tickets:ticketBalance, attempts_remaining:status.attempts_remaining};
     const writes = [
         {collection:"player_profiles", key:"main", userId, value:profile, version:p.version, permissionRead:1, permissionWrite:0},
         {collection:"player_stage_runs", key:"active", userId, value:run, version:active?.version || "*", permissionRead:1, permissionWrite:0},
@@ -1315,7 +1315,7 @@ function getRuinsRun(ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkru
     if (!ctx.userId) return JSON.stringify({success:false, code:"AUTH_REQUIRED"});
     const row = nk.storageRead([{collection:"player_stage_runs", key:"active", userId:ctx.userId}])[0];
     const run = row?.value;
-    return JSON.stringify({success:true, run:run?.mode === "ruins" && run.status === "active"
+    return JSON.stringify({success:true, server_time_ms:Date.now(), run:run?.mode === "ruins" && run.status === "active"
         && run.expires_at_ms > Date.now() ? run : null});
 }
 
@@ -1338,8 +1338,11 @@ function checkpointRuins(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const row = nk.storageRead([ref])[0];
     const run = row?.value, now = Date.now();
     if (!run || run.mode !== "ruins" || run.run_id !== req.run_id || run.status !== "active"
-        || run.phase !== "countdown" || now < run.combat_started_at_ms || now >= run.expires_at_ms)
+        || run.phase !== "countdown" || !Number.isFinite(run.combat_started_at_ms)
+        || !Number.isFinite(run.expires_at_ms) || now >= run.expires_at_ms)
         return fail("RUN_MISMATCH");
+    if (now < run.combat_started_at_ms)
+        return JSON.stringify({success:false,code:"NOT_STARTED",retry_after_ms:run.combat_started_at_ms-now});
     const effects = state.item_effects ?? {};
     const shield = state.item_shield_ratio ?? 0;
     if (typeof effects !== "object" || Array.isArray(effects) || Object.keys(effects).length > COMBAT_POUCH_KINDS.length
@@ -1651,7 +1654,7 @@ function pickRuinsCard(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkr
         return fail("RUINS_DRAFT_INVALID", "Phiên chọn thẻ không hợp lệ.");
     const alreadyChosen = (current: any): string|null =>
         current?.run_id === req.run_id && Array.isArray(current.player_picks) && current.player_picks.length > req.pick_index
-            ? current.player_picks[req.pick_index] === req.card_id ? JSON.stringify({success:true, run:current})
+            ? current.player_picks[req.pick_index] === req.card_id ? JSON.stringify({success:true, server_time_ms:Date.now(), run:current})
                 : fail("PICK_CONFLICT", "Ô này đã được chọn thẻ khác.")
             : null;
     const prior = alreadyChosen(run);
@@ -1677,7 +1680,7 @@ function pickRuinsCard(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkr
     }
     logger.info(JSON.stringify({event:"ruins.draft.pick_committed", run_id:run.run_id, pick_index:req.pick_index,
         card_id:card.id, stage_id:run.stage_key, grade_id:run.grade_id, completed}));
-    return JSON.stringify({success:true, run});
+    return JSON.stringify({success:true, server_time_ms:Date.now(), run});
 }
 
 function towerHeroDraftCatalog(nk: nkruntime.Nakama, heroId: string, heroLevel: number, supports: any[], combatLevel = 20): any[] {
@@ -3199,7 +3202,7 @@ function economyCampaignResolveWave(doc:any,framework:any,difficulty:string,seed
             if(!ecObject(entry)||!ecObject(entry.difficulty_overrides||{}))throw Error('MATCH_WAVE_INPUTS_INVALID');
             for(const mode of ['normal','epic','legend']){
                 const override=(entry.difficulty_overrides||{})[mode]||{};
-                if(!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id'].includes(k)))throw Error('MATCH_WAVE_INPUTS_INVALID');
+                if(!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id','passive_ids'].includes(k)))throw Error('MATCH_WAVE_INPUTS_INVALID');
                 if(['skills','skills_by_element','loadout_template_id'].filter(key=>Object.prototype.hasOwnProperty.call(override,key)).length>1)throw Error('MATCH_WAVE_INPUTS_INVALID');
                 if(ecValidateEntry(ecEffectiveEntry(entry,override),framework,doc))throw Error('MATCH_WAVE_INPUTS_INVALID');
             }
@@ -5621,6 +5624,7 @@ function publishContentRelease(nk: nkruntime.Nakama): { release_id: string; stag
     for (const tId of Object.keys(tplMap).sort()) {
         entities.push({ kind: 'loadout_template', id: tId, payload: tplMap[tId] });
     }
+    if (fw.creep_passives) entities.push({kind:'native_defaults',id:'creep_passives',payload:fw.creep_passives});
     if (fw.native_defaults !== undefined) {
         entities.push({ kind: 'native_defaults', id: 'default', payload: fw.native_defaults });
     }
@@ -6143,7 +6147,7 @@ function economyGetReleaseMatchBundle(ctx: nkruntime.Context, nk: nkruntime.Naka
     const species = c401LoadEntitiesByKind(rawNk, releaseId, 'enemy_species', spIds);
     const enemySkills = c401LoadEntitiesByKind(rawNk, releaseId, 'enemy_skill', skIds);
     const loadoutTemplates = c401LoadEntitiesByKind(rawNk, releaseId, 'loadout_template', tplIds);
-    const nativeDefaultsMap = c401LoadEntitiesByKind(rawNk, releaseId, 'native_defaults', ['default']);
+    const nativeDefaultsMap = c401LoadEntitiesByKind(rawNk, releaseId, 'native_defaults', ['default','creep_passives']);
     const heroBlob = c401LoadEntityBlob(rawNk, releaseId, 'hero', heroId).payload;
     const heroDef = economyHeroObject(heroBlob.definition);
     const hSkIds = economyHeroIds(heroDef.skill_pool).slice();
@@ -6167,6 +6171,7 @@ function economyGetReleaseMatchBundle(ctx: nkruntime.Context, nk: nkruntime.Naka
             skill_atlas: enemySkills,
             loadout_templates: loadoutTemplates,
             native_defaults: nativeDefaultsMap.default || {},
+            creep_passives: nativeDefaultsMap.creep_passives || {},
         },
         hero: heroBlob,
         hero_skills: heroSkills,

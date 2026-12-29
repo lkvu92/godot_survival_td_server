@@ -177,7 +177,7 @@ Yêu cầu thêm: đã học `hero_2_skill_1`.
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
-| Giảm hồi chiêu Skill 1 (%) (`skill_1_cooldown_reduction`) | 10 | 15 | 20 | 25 | 30 |
+| Giảm hồi chiêu Skill 1 (%) (`skill_1_cooldown_reduction`) | 10 | 12 | 15 | 18 | 20 |
 | Tổng thiêu đốt (% ATK) (`burn_total_damage_pct`) | 12.5 | 16.5 | 21 | 25.5 | 30 |
 | `split_arrow_count` | 1 | 1 | 2 | 2 | 3 |
 

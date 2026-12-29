@@ -1,0 +1,57 @@
+-- Hero 4 skill text only. Preserve unrelated drafts and published keys.
+WITH incoming(module,key,vi,en,zh,note,updated_by,updated_at) AS (VALUES
+('skill','sk_noi_tai_moi_ky_nang_cua_doc_ton_deu_gay','Kỹ năng cấm hồi máu và tích điểm độc. Đủ 3 điểm gây nổ và ghim 1 tiêu. Thu tiêu sau 15 giây hoặc khi đủ khiên. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa trong 5 giây, giới hạn 4–12% theo cấp. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.','Skill hits block healing. Every 3 points trigger a burst and embed a dart. Recall after 15s or at shield cap. Each dart grants 0.5% max HP as a shield for 5s, capped at 4–12% by rank. Scaling: 70% Attack Speed, 30% ATK.','技能命中禁疗，每3点引爆并留下1枚飞镖。每15秒或达到护盾上限时收回，每镖提供生命上限0.5%的护盾，持续5秒，上限随等级提升至4%至12%。 属性权重：70%攻速、30%攻击。','','migration:414',now()),
+('skill','sk_phong_lien_hoan_doc_phi_tieu_nham_chuan','Phi tiêu gây sát thương, làm chậm và cộng 1 tầng độc mỗi lần trúng. Mỗi tầng gây 10% sức mạnh kỹ năng mỗi giây, tối đa 15 tầng. Trúng tiếp làm mới độc trong 3 giây. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.','Each dart slows and adds one poison stack, refreshing the 3s duration. Each stack deals 10% Skill Power per second, up to 15 stacks. Scaling: 70% Attack Speed, 30% ATK.','每镖减速并叠加一层毒，刷新持续时间至3秒。每层每秒造成技能强度10%的伤害，最多15层。 属性权重：70%攻速、30%攻击。','','migration:414',now()),
+('skill','sk_trieu_hoi_hu_anh_lien_no_pha_vo_vong_ma','Liên nỏ bắn tên song song, đẩy lùi, làm chậm và tăng né tránh. Mỗi mũi có 30% cơ hội cộng 1 tầng độc trong 3 giây, tối đa 15 tầng chung với phi tiêu và độc châm. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.','Each arrow pushes back and slows, with a 30% chance to add one poison stack for 3s. Darts, arrows and needles share a 15-stack limit. Gain dodge. Scaling: 70% Attack Speed, 30% ATK.','连弩击退并减速敌人，提升自身闪避。每箭有30%概率叠加一层毒，持续3秒，与飞镖和毒针共享15层上限。 属性权重：70%攻速、30%攻击。','','migration:414',now()),
+('skill','sk_trieu_hoi_van_doc_than_phong_cuon_hut_di','Lốc độc hút địch vào tâm và tăng né tránh. Mỗi độc châm cộng 1 tầng độc và kéo dài độc 0,5 giây. Đòn kết màn gây thêm sát thương lên địch nhiễm độc và địch trong Lĩnh Vực. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.','The vortex pulls enemies inward and grants dodge. Each needle adds one poison stack and extends poison by 0.5s. The finale deals bonus damage against poisoned enemies and enemies in the domain. Scaling: 70% Attack Speed, 30% ATK.','毒风将敌人吸向中心并提升闪避。每针叠加一层毒并延长0.5秒。终结一击对中毒或领域内的敌人造成额外伤害。 属性权重：70%攻速、30%攻击。','','migration:414',now()),
+('skill','uirow_du_diem_kich_no_aoe_nho_ban_kinh_don_v','Đủ {0} điểm kích nổ AoE nhỏ (bán kính {1} đơn vị) gây {2}% sức mạnh kỹ năng và ghim {3} Phi Tiêu','At {0} points, trigger a blast within {1} units for {2}% Skill Power and embed {3} dart.','累积{0}点后引爆（半径{1}单位），造成{2}%技能强度的伤害并留下{3}枚飞镖。','','migration:414',now()),
+('skill','uirow_hoi_chieu_giay','Hồi chiêu: {0} giây','Cooldown: {0} seconds','冷却：{0} 秒','','migration:414',now()),
+('skill','uirow_hu_anh_no_pha_vo_vong_ma_phap_doc_xa_m','Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả {0} mũi tên khí độc bay song song (bề rộng {1} đơn vị)','Phantom Crossbow shatters the Venom Magic Circle to unleash {0} parallel toxic qi bolts (width {1} units)','虚影弩击碎毒魔法阵，齐射 {0} 支平行飞行的毒气箭矢（宽度 {1} 单位）','','migration:414',now()),
+('skill','uirow_moi_ky_nang_ap_dat_cam_hoi_mau_trong_g','Mọi kỹ năng áp đặt Cấm Hồi Máu {0}% trong {1} giây và tích điểm độc','Skill hits reduce healing by {0}% for {1}s and grant burst points.','技能命中使治疗效果降低{0}%，持续{1}秒，并累积引爆点数。','','migration:414',now()),
+('skill','uirow_phong_doc_phi_tieu_gay_uc_manh_ky_nang','Phóng {0} Độc Phi Tiêu gây {1}% sức mạnh kỹ năng mỗi tiêu','Fires {0} Poison Darts dealing {1}% skill power each','发射 {0} 枚毒飞镖，每枚造成 {1}% 技能威力','','migration:414',now()),
+('skill','uirow_tang_ne_tranh_ban_than_trong_giay_hoi','Tăng +{0}% Né Tránh bản thân trong {1} giây · Hồi chiêu: {2} giây','Increases self Evasion by +{0}% for {1} seconds · Cooldown: {2} seconds','自身闪避提升 +{0}%，持续 {1} 秒 · 冷却：{2} 秒','','migration:414',now()),
+('skill','uirow_trieu_hoi_cuong_phong_doc_giay_cuon_hu','Triệu hồi cuồng phong độc {0} giây cuộn hút địch vào tâm gây tổng {1}% sức mạnh kỹ năng, tăng +{2}% Né Tránh trong {3} giây','Summons a {0}-second venom gale pulling enemies into the center for {1}% total skill power and granting +{2}% Evasion for {3} seconds','召唤持续 {0} 秒的毒狂风将敌人卷入中心，总计造成 {1}% 技能威力，并在 {3} 秒内提升 +{2}% 闪避','','migration:414',now()),
+('skill','card_hero_4_skill_1_name','Độc Phi Tiêu','Poison Dart','毒飞镖','','migration:414',now()),
+('skill','card_hero_4_skill_1_text','{projectile_count} phi tiêu, mỗi tiêu gây {damage_pct}%, cộng 1 tầng độc và làm chậm {slow_percent_pct}% trong {slow_duration} giây.
+Mỗi tầng gây {poison_dps_pct}% sức mạnh kỹ năng/giây trong {poison_duration} giây, tối đa {poison_stack_limit} tầng.','{projectile_count} darts, each dealing {damage_pct}%, adding 1 poison stack and slowing by {slow_percent_pct}% for {slow_duration}s.
+Each stack deals {poison_dps_pct}% Skill Power/s for {poison_duration}s, max {poison_stack_limit}.','发射{projectile_count}枚飞镖，每镖造成{damage_pct}%伤害，叠加1层毒并减速{slow_percent_pct}%，持续{slow_duration}秒。
+每层毒每秒造成{poison_dps_pct}%技能强度的伤害，持续{poison_duration}秒，最多{poison_stack_limit}层。','','migration:414',now()),
+('skill','card_hero_4_skill_2_name','Kính Ảnh Liên Nỏ','Phantom Repeating Crossbow','镜影连弩','','migration:414',now()),
+('skill','card_hero_4_skill_2_text','{arrow_count} tên, mỗi tên gây {damage_pct}%, có {poison_chance_pct}% cơ hội cộng 1 tầng độc.
+Từ lần trúng thứ {repeat_hit_threshold} trên cùng mục tiêu còn {repeat_hit_multiplier_pct}% sát thương. Tăng {dodge_bonus_pct_pct}% né trong {dodge_duration} giây.','{arrow_count} arrows at {damage_pct}% each, with a {poison_chance_pct}% chance to add 1 poison stack per arrow.
+From hit {repeat_hit_threshold} on the same target, deal {repeat_hit_multiplier_pct}% of normal damage. Gain {dodge_bonus_pct_pct}% dodge for {dodge_duration}s.','发射{arrow_count}支箭，每箭造成{damage_pct}%伤害，有{poison_chance_pct}%概率叠加1层毒。
+同一目标从第{repeat_hit_threshold}次命中起伤害降至原来的{repeat_hit_multiplier_pct}%。闪避提高{dodge_bonus_pct_pct}%，持续{dodge_duration}秒。','','migration:414',now()),
+('skill','card_hero_4_skill_3_name','U Độc Thu Tiêu','Nether Venom Shuriken','幽毒手镖','','migration:414',now()),
+('skill','card_hero_4_skill_3_text','Cấm hồi máu {anti_heal_duration} giây. Đủ {poison_burst_stacks} điểm gây nổ {poison_burst_damage_pct}% và ghim 1 tiêu.
+Thu tiêu mỗi {dart_recall_interval} giây hoặc khi đủ khiên. Mỗi tiêu tạo khiên {shield_pct_per_dart_pct}% HP tối đa, giới hạn {max_shield_pct_pct}% trong {shield_duration} giây.','Block healing for {anti_heal_duration}s. At {poison_burst_stacks} points, burst for {poison_burst_damage_pct}% and embed 1 dart.
+Recall every {dart_recall_interval}s or at cap. Each dart shields {shield_pct_per_dart_pct}% max HP, up to {max_shield_pct_pct}% for {shield_duration}s.','禁疗{anti_heal_duration}秒。每{poison_burst_stacks}点引爆造成{poison_burst_damage_pct}%伤害并留下1枚飞镖。
+每{dart_recall_interval}秒或达到护盾上限时收回。每镖提供生命上限{shield_pct_per_dart_pct}%的护盾，上限{max_shield_pct_pct}%，持续{shield_duration}秒。','','migration:414',now()),
+('skill','card_hero_4_skill_4_name','Vạn Độc Thần Phong','Myriad Venom Gale','万毒神风','','migration:414',now()),
+('skill','card_hero_4_skill_4_text','Hút địch {vortex_duration} giây, gây tổng {damage_pct}%. Kết màn gây thêm {finale_damage_pct}%.
+{needle_count} độc châm, mỗi châm gây {needle_damage_pct}%, cộng 1 tầng và kéo dài độc {needle_poison_duration_extension} giây.','Pull enemies inward for {vortex_duration}s, dealing {damage_pct}% total, then burst for {finale_damage_pct}%.
+{needle_count} needles at {needle_damage_pct}% each. Each adds 1 stack and extends poison by {needle_poison_duration_extension}s.','吸引敌人{vortex_duration}秒，共造成{damage_pct}%伤害，终结爆发再造成{finale_damage_pct}%伤害。
+发射{needle_count}枚毒针，每针造成{needle_damage_pct}%伤害，叠加1层毒并延长{needle_poison_duration_extension}秒。','','migration:414',now()),
+('skill','uirow_hero4_finisher','Kết màn bùng nổ Độc Bạo Thần Phong gây {0}% sức mạnh kỹ năng (+{1}% với địch trúng độc, +{2}% trong Lĩnh Vực) · Hồi chiêu: {3} giây','The final burst deals {0}% Skill Power (+{1}% against poisoned enemies, +{2}% in the Domain). Cooldown: {3}s.','终结爆发造成{0}%技能强度的伤害（对中毒目标额外+{1}%，领域内额外+{2}%）。冷却{3}秒。','','migration:414',now()),
+('skill','uirow_hero4_arrow_poison','Mỗi mũi có {0}% cơ hội cộng {1} tầng độc. Mỗi tầng độc gây {2}% sức mạnh kỹ năng/giây trong {3} giây, tối đa {4} tầng.','Each arrow has a {0}% chance to add {1} poison stack. Each stack deals {2}% Skill Power per second for {3}s, up to {4} stacks.','每箭有{0}%概率叠加{1}层毒。每层每秒造成{2}%技能强度的伤害，持续{3}秒，最多{4}层。','','migration:414',now()),
+('skill','uirow_hero4_needles','Mỗi nhịp làm chậm {0}% ({1} giây), có {2}% làm choáng nhẹ; phóng xoáy {3} độc châm ({4}% sức mạnh kỹ năng/châm) mỗi châm cộng {5} tầng độc ({6}% sức mạnh kỹ năng/giây, tối đa {7} tầng) và gia hạn {8},{9} giây','Each pulse slows by {0}% for {1}s with a {2}% chance to briefly stun. Fires {3} needles at {4}% Skill Power each. Each adds {5} poison stack ({6}% Skill Power/s, max {7}) and extends poison by {8}.{9}s.','每次减速{0}%，持续{1}秒，有{2}%概率短暂眩晕。发射{3}枚毒针，每针造成{4}%技能强度的伤害，叠加{5}层毒（每层每秒{6}%技能强度，最多{7}层），并延长{8}.{9}秒。','','migration:414',now()),
+('skill','uirow_hero4_darts','Mỗi tiêu cộng {0} tầng và làm chậm {1}% trong {2} giây. Mỗi tầng độc gây {3}% sức mạnh kỹ năng/giây trong {4} giây, tối đa {5} tầng.','Each dart adds {0} poison stack and slows by {1}% for {2}s. Each stack deals {3}% Skill Power per second for {4}s, up to {5} stacks.','每镖叠加{0}层毒并减速{1}%，持续{2}秒。每层毒每秒造成{3}%技能强度的伤害，持续{4}秒，最多{5}层。','','migration:414',now()),
+('skill','uirow_hero4_repeat','Mỗi tên gây {0}% sức mạnh kỹ năng (còn {1}% từ lần trúng thứ {2} trên cùng mục tiêu), đẩy lùi {3} đơn vị và làm chậm {4}% trong {5} giây.','Each arrow deals {0}% Skill Power (reduced to {1}% of that from hit {2} on the same target), pushes back {3} units and slows by {4}% for {5}s.','每箭造成{0}%技能强度的伤害（同一目标从第{2}次命中起降至原伤害的{1}%），击退{3}单位并减速{4}%，持续{5}秒。','','migration:414',now()),
+('skill','uirow_hero4_recall','Thu tiêu sau {0} giây hoặc khi đủ {1} tiêu. Mỗi tiêu tạo lá chắn bằng {2},{3}% HP tối đa, giới hạn {4}% trong {5} giây.','Recall after {0}s or at {1} darts. Each dart grants a shield worth {2}.{3}% of max HP, capped at {4}% for {5}s.','每{0}秒或累积{1}枚飞镖时收回。每镖提供生命上限{2}.{3}%的护盾，上限{4}%，持续{5}秒。','','migration:414',now())
+), changed AS (
+INSERT INTO public.lang_keys AS t (module,key,vi,en,zh,note,updated_by,updated_at) SELECT * FROM incoming WHERE true
+ON CONFLICT (module,key) DO UPDATE SET vi=excluded.vi,en=excluded.en,zh=excluded.zh,updated_by=excluded.updated_by,updated_at=now()
+WHERE (t.vi,t.en,t.zh) IS DISTINCT FROM (excluded.vi,excluded.en,excluded.zh)
+RETURNING key
+), patches AS (
+SELECT l.locale,jsonb_object_agg(i.key,to_jsonb(i)->>l.locale) AS delta
+FROM incoming i CROSS JOIN (VALUES ('vi'),('en'),('zh')) l(locale) GROUP BY l.locale
+), published AS (
+UPDATE public.lang_published_bundles b
+SET payload=b.payload || p.delta, version=greatest(20,b.version+1),published_at=now()
+FROM patches p WHERE b.module='skill' AND b.locale=p.locale
+AND (b.version<20 OR NOT b.payload @> p.delta)
+RETURNING b.*
+)
+UPDATE public.lang_module_versions v SET version=p.version,published_at=p.published_at,
+content_hash=(SELECT encode(sha256(convert_to('{' || string_agg(to_json(key)::text || ':' || value::text, ',' ORDER BY key COLLATE "C") || '}', 'UTF8')), 'hex') FROM jsonb_each(p.payload))
+FROM published p WHERE v.locale=p.locale AND v.module=p.module;

@@ -22065,7 +22065,7 @@ function startRuins(ctx, logger, nk, payload) {
   if (upgradeCount && !run.draft_offer.length) return fail("RUINS_DRAFT_INVALID", "C\u1EA5u h\xECnh ch\u1ECDn th\u1EBB Di t\xEDch ch\u01B0a s\u1EB5n s\xE0ng.");
   if (!upgradeCount) run.combat_started_at_ms = Date.now() + 5e3;
   profile.activity = { type: "combat", activity_id: run.run_id };
-  const response = { success: true, run, tickets: ticketBalance, attempts_remaining: status.attempts_remaining };
+  const response = { success: true, server_time_ms: Date.now(), run, tickets: ticketBalance, attempts_remaining: status.attempts_remaining };
   const writes = [
     { collection: "player_profiles", key: "main", userId, value: profile, version: p.version, permissionRead: 1, permissionWrite: 0 },
     { collection: "player_stage_runs", key: "active", userId, value: run, version: (active == null ? void 0 : active.version) || "*", permissionRead: 1, permissionWrite: 0 },
@@ -22238,7 +22238,7 @@ function getRuinsRun(ctx, _logger, nk, _payload) {
   if (!ctx.userId) return JSON.stringify({ success: false, code: "AUTH_REQUIRED" });
   const row = nk.storageRead([{ collection: "player_stage_runs", key: "active", userId: ctx.userId }])[0];
   const run = row == null ? void 0 : row.value;
-  return JSON.stringify({ success: true, run: (run == null ? void 0 : run.mode) === "ruins" && run.status === "active" && run.expires_at_ms > Date.now() ? run : null });
+  return JSON.stringify({ success: true, server_time_ms: Date.now(), run: (run == null ? void 0 : run.mode) === "ruins" && run.status === "active" && run.expires_at_ms > Date.now() ? run : null });
 }
 function checkpointRuins(ctx, logger, nk, payload) {
   var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j, _k;
@@ -22259,8 +22259,10 @@ function checkpointRuins(ctx, logger, nk, payload) {
   const ref = { collection: "player_stage_runs", key: "active", userId: ctx.userId };
   const row = nk.storageRead([ref])[0];
   const run = row == null ? void 0 : row.value, now = Date.now();
-  if (!run || run.mode !== "ruins" || run.run_id !== req.run_id || run.status !== "active" || run.phase !== "countdown" || now < run.combat_started_at_ms || now >= run.expires_at_ms)
+  if (!run || run.mode !== "ruins" || run.run_id !== req.run_id || run.status !== "active" || run.phase !== "countdown" || !Number.isFinite(run.combat_started_at_ms) || !Number.isFinite(run.expires_at_ms) || now >= run.expires_at_ms)
     return fail("RUN_MISMATCH");
+  if (now < run.combat_started_at_ms)
+    return JSON.stringify({ success: false, code: "NOT_STARTED", retry_after_ms: run.combat_started_at_ms - now });
   const effects = (_a = state.item_effects) != null ? _a : {};
   const shield = (_b = state.item_shield_ratio) != null ? _b : 0;
   if (typeof effects !== "object" || Array.isArray(effects) || Object.keys(effects).length > COMBAT_POUCH_KINDS.length || !bounded(shield, 0, 1)) return fail("INVALID_CHECKPOINT");
@@ -22660,7 +22662,7 @@ function pickRuinsCard(ctx, logger, nk, payload) {
   const picks = run.player_picks;
   if (!Array.isArray(picks) || !Array.isArray(run.draft_catalog) || !Array.isArray(run.draft_offer))
     return fail("RUINS_DRAFT_INVALID", "Phi\xEAn ch\u1ECDn th\u1EBB kh\xF4ng h\u1EE3p l\u1EC7.");
-  const alreadyChosen = (current) => (current == null ? void 0 : current.run_id) === req.run_id && Array.isArray(current.player_picks) && current.player_picks.length > req.pick_index ? current.player_picks[req.pick_index] === req.card_id ? JSON.stringify({ success: true, run: current }) : fail("PICK_CONFLICT", "\xD4 n\xE0y \u0111\xE3 \u0111\u01B0\u1EE3c ch\u1ECDn th\u1EBB kh\xE1c.") : null;
+  const alreadyChosen = (current) => (current == null ? void 0 : current.run_id) === req.run_id && Array.isArray(current.player_picks) && current.player_picks.length > req.pick_index ? current.player_picks[req.pick_index] === req.card_id ? JSON.stringify({ success: true, server_time_ms: Date.now(), run: current }) : fail("PICK_CONFLICT", "\xD4 n\xE0y \u0111\xE3 \u0111\u01B0\u1EE3c ch\u1ECDn th\u1EBB kh\xE1c.") : null;
   const prior = alreadyChosen(run);
   if (prior) return prior;
   if (run.phase !== "preparing" || req.pick_index !== picks.length || picks.length >= run.upgrade_count)
@@ -22691,7 +22693,7 @@ function pickRuinsCard(ctx, logger, nk, payload) {
     grade_id: run.grade_id,
     completed
   }));
-  return JSON.stringify({ success: true, run });
+  return JSON.stringify({ success: true, server_time_ms: Date.now(), run });
 }
 function towerHeroDraftCatalog(nk, heroId, heroLevel, supports, combatLevel = 20) {
   const skills = nk.sqlQuery("SELECT id,display_name,criteria_unlock,hero_level_unlock,levels FROM game_skills WHERE id IN (SELECT jsonb_array_elements_text(skill_pool) FROM game_heroes WHERE id=$1) ORDER BY id", [heroId]);
@@ -24521,7 +24523,7 @@ function economyCampaignResolveWave(doc, framework, difficulty, seed, version) {
       if (!ecObject(entry) || !ecObject(entry.difficulty_overrides || {})) throw Error("MATCH_WAVE_INPUTS_INVALID");
       for (const mode of ["normal", "epic", "legend"]) {
         const override = (entry.difficulty_overrides || {})[mode] || {};
-        if (!ecObject(override) || Object.keys(override).some((k) => !["level", "skills", "skills_by_element", "loadout_template_id"].includes(k))) throw Error("MATCH_WAVE_INPUTS_INVALID");
+        if (!ecObject(override) || Object.keys(override).some((k) => !["level", "skills", "skills_by_element", "loadout_template_id", "passive_ids"].includes(k))) throw Error("MATCH_WAVE_INPUTS_INVALID");
         if (["skills", "skills_by_element", "loadout_template_id"].filter((key) => Object.prototype.hasOwnProperty.call(override, key)).length > 1) throw Error("MATCH_WAVE_INPUTS_INVALID");
         if (ecValidateEntry(ecEffectiveEntry(entry, override), framework, doc)) throw Error("MATCH_WAVE_INPUTS_INVALID");
       }
@@ -27222,6 +27224,7 @@ function publishContentRelease(nk) {
   for (const tId of Object.keys(tplMap).sort()) {
     entities.push({ kind: "loadout_template", id: tId, payload: tplMap[tId] });
   }
+  if (fw.creep_passives) entities.push({ kind: "native_defaults", id: "creep_passives", payload: fw.creep_passives });
   if (fw.native_defaults !== void 0) {
     entities.push({ kind: "native_defaults", id: "default", payload: fw.native_defaults });
   }
@@ -27731,7 +27734,7 @@ function economyGetReleaseMatchBundle(ctx, nk, matchId) {
   const species = c401LoadEntitiesByKind(rawNk, releaseId, "enemy_species", spIds);
   const enemySkills = c401LoadEntitiesByKind(rawNk, releaseId, "enemy_skill", skIds);
   const loadoutTemplates = c401LoadEntitiesByKind(rawNk, releaseId, "loadout_template", tplIds);
-  const nativeDefaultsMap = c401LoadEntitiesByKind(rawNk, releaseId, "native_defaults", ["default"]);
+  const nativeDefaultsMap = c401LoadEntitiesByKind(rawNk, releaseId, "native_defaults", ["default", "creep_passives"]);
   const heroBlob = c401LoadEntityBlob(rawNk, releaseId, "hero", heroId).payload;
   const heroDef = economyHeroObject(heroBlob.definition);
   const hSkIds = economyHeroIds(heroDef.skill_pool).slice();
@@ -27753,7 +27756,8 @@ function economyGetReleaseMatchBundle(ctx, nk, matchId) {
       species,
       skill_atlas: enemySkills,
       loadout_templates: loadoutTemplates,
-      native_defaults: nativeDefaultsMap.default || {}
+      native_defaults: nativeDefaultsMap.default || {},
+      creep_passives: nativeDefaultsMap.creep_passives || {}
     },
     hero: heroBlob,
     hero_skills: heroSkills,
@@ -37165,7 +37169,7 @@ function ecValidData(kind, id, data, checkSize = true) {
       if (!ecObject(data.difficulty_overrides)) errors.push("Invalid difficulty overrides");
       else for (const difficulty of Object.keys(data.difficulty_overrides)) {
         const override = data.difficulty_overrides[difficulty];
-        if (!["normal", "epic", "legend"].includes(difficulty) || !ecObject(override) || Object.keys(override).some((k) => !["level", "skills", "skills_by_element", "loadout_template_id"].includes(k))) errors.push("Difficulty overrides accept level/loadout fields only: " + difficulty);
+        if (!["normal", "epic", "legend"].includes(difficulty) || !ecObject(override) || Object.keys(override).some((k) => !["level", "skills", "skills_by_element", "loadout_template_id", "passive_ids"].includes(k))) errors.push("Difficulty overrides accept level/loadout fields only: " + difficulty);
         else if (["skills", "skills_by_element", "loadout_template_id"].filter((key) => Object.prototype.hasOwnProperty.call(override, key)).length > 1) errors.push("Choose one difficulty loadout source: " + difficulty);
       }
     }
@@ -37282,9 +37286,19 @@ function ecHasDuplicateStrings(arr) {
   return false;
 }
 function ecValidateEntry(entry, framework, stage, skillLevelMap) {
+  var _a;
   if (!framework.species[entry.species_id] || !Number.isInteger(entry.level) || entry.level < 1 || entry.level > framework.max_level) return "Unknown enemy/invalid level";
   if (!Number.isInteger(entry.count) || entry.count < 1 || entry.count > 1e3 || typeof entry.interval !== "number" || !Number.isFinite(entry.interval) || entry.interval <= 0 || typeof entry.start_delay !== "number" || !Number.isFinite(entry.start_delay) || entry.start_delay < 0) return "Invalid effective spawn schedule";
   if (entry.exp !== void 0 && (!Number.isSafeInteger(entry.exp) || entry.exp < 0)) return "Invalid EXP";
+  if (entry.passive_ids !== void 0) {
+    const ids = entry.passive_ids;
+    if (!Array.isArray(ids) || ids.length > 1) return "Invalid passive_ids";
+    if (ids.length) {
+      const id = ids[0], config = (_a = framework.creep_passives) == null ? void 0 : _a[id];
+      const keys = { hp_threshold_dash: ["high", "low", "distance", "warning", "duration"], anti_pierce_shield: ["duration", "rest"], directional_blink: ["cooldown", "minimum", "distance", "angle", "warning"], post_attack_move: ["distance", "duration"] };
+      if (entry.boss || framework.species[entry.species_id].kind === "boss" || typeof id !== "string" || !Array.isArray(keys[id]) || !ecObject(config) || keys[id].some((k) => !Number.isFinite(config[k]) || config[k] <= 0 || config[k] > 1e3) || config.high >= 1 || config.low >= config.high || config.minimum > config.distance || config.angle >= 90) return "Invalid creep passive";
+    }
+  }
   if (entry.formation_lead_seconds !== void 0 && (typeof entry.formation_lead_seconds !== "number" || !Number.isFinite(entry.formation_lead_seconds) || entry.formation_lead_seconds < 0)) return "Invalid formation delay";
   if (entry.presentation_id && entry.presentation_id !== framework.species[entry.species_id].visual_definition_id && !(framework.species[entry.species_id].presentation_variants || []).includes(entry.presentation_id)) return "Invalid presentation";
   let pool = entry.elements;
@@ -37890,7 +37904,7 @@ function campaignValidate(doc, framework) {
       const elements = fixed ? entry.elements : EC_ELEMENTS.filter((e) => rates[e] > 0);
       for (const difficulty of ["normal", "epic", "legend"]) {
         const override = (entry.difficulty_overrides || {})[difficulty] || {};
-        if (!ecObject(override) || Object.keys(override).some((k) => !["level", "skills", "skills_by_element", "loadout_template_id"].includes(k))) {
+        if (!ecObject(override) || Object.keys(override).some((k) => !["level", "skills", "skills_by_element", "loadout_template_id", "passive_ids"].includes(k))) {
           fail(ep + ".difficulty_overrides", "Only level/loadout fields supported");
           continue;
         }

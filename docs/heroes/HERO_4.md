@@ -38,52 +38,54 @@ Trọng số chuẩn gồm 70% Tốc đánh, 30% Công.
 
 | Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Độc Phi Tiêu | 1 | damage_pct | 33.46 | 46.0075 | 58.555 | 71.1025 | 83.65 |
-| Kính Ảnh Liên Nỏ | 10 | damage_pct | 7.5285 | 8.7833 | 10.038 | 11.2927 | 12.5475 |
+| Độc Phi Tiêu | 1 | damage_pct | 55 | 62.5 | 70 | 77.5 | 85 |
+| Kính Ảnh Liên Nỏ | 10 | damage_pct | 12 | 14 | 16 | 18 | 20 |
 | U Độc Thu Tiêu | 20 | poison_burst_damage_pct | 46.0075 | 54.3725 | 62.7375 | 75.285 | 87.8325 |
 | Vạn Độc Thần Phong | 30 | damage_pct | 100.38 | 108.745 | 117.11 | 125.475 | 133.84 |
 | Vạn Độc Thần Phong | 30 | finale_damage_pct | 37.6425 | 43.498 | 50.19 | 56.0455 | 62.7375 |
 | Vạn Độc Thần Phong | 30 | needle_damage_pct | 20.9125 | 23.0038 | 25.095 | 29.2775 | 33.46 |
 
+S1, S2 và S4 dùng chung tối đa 15 tầng độc trên mỗi mục tiêu, tương đương 150% sức mạnh kỹ năng mỗi giây khi đủ tầng. S3 tính điểm riêng, cách nhau ít nhất 0,08 giây trên từng mục tiêu. Đòn thường không tích điểm hoặc cấm hồi máu.
+
 ### Độc Phi Tiêu
 
-Phóng liên hoàn Độc Phi Tiêu nhắm chuẩn vào kẻ thù, gây sát thương trực tiếp kèm kịch độc và làm chậm. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
+Phi tiêu gây sát thương, làm chậm và cộng 1 tầng độc mỗi lần trúng. Mỗi tầng gây 10% sức mạnh kỹ năng mỗi giây, tối đa 15 tầng. Trúng tiếp làm mới độc trong 3 giây. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
 
-- **Bậc 1** Phóng 1 Độc Phi Tiêu gây 33.46% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 10.4563% sức mạnh kỹ năng/giây (2 giây) và làm chậm 15% · Hồi chiêu: 2.4 giây
-- **Bậc 2** Phóng 2 Độc Phi Tiêu gây 46.0075% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 12.5475% sức mạnh kỹ năng/giây (2 giây) và làm chậm 16% · Hồi chiêu: 2.2 giây
-- **Bậc 3** Phóng 2 Độc Phi Tiêu gây 58.555% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 14.6387% sức mạnh kỹ năng/giây (2 giây) và làm chậm 17.5% · Hồi chiêu: 2 giây
-- **Bậc 4** Phóng 3 Độc Phi Tiêu gây 71.1025% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 16.73% sức mạnh kỹ năng/giây (2 giây) và làm chậm 19% · Hồi chiêu: 1.8 giây
-- **Bậc 5** Phóng 3 Độc Phi Tiêu gây 83.65% sức mạnh kỹ năng mỗi tiêu · Nhiễm kịch độc 18.8212% sức mạnh kỹ năng/giây (2 giây) và làm chậm 20% · Hồi chiêu: 1.6 giây
+- **Bậc 1** Phóng 1 Độc Phi Tiêu gây 55% sức mạnh kỹ năng mỗi tiêu · Mỗi tiêu cộng 1 tầng và làm chậm 15% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Hồi chiêu: 2.4 giây
+- **Bậc 2** Phóng 2 Độc Phi Tiêu gây 62.5% sức mạnh kỹ năng mỗi tiêu · Mỗi tiêu cộng 1 tầng và làm chậm 16% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Hồi chiêu: 2.2 giây
+- **Bậc 3** Phóng 2 Độc Phi Tiêu gây 70% sức mạnh kỹ năng mỗi tiêu · Mỗi tiêu cộng 1 tầng và làm chậm 17.5% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Hồi chiêu: 2 giây
+- **Bậc 4** Phóng 3 Độc Phi Tiêu gây 77.5% sức mạnh kỹ năng mỗi tiêu · Mỗi tiêu cộng 1 tầng và làm chậm 19% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Hồi chiêu: 1.8 giây
+- **Bậc 5** Phóng 3 Độc Phi Tiêu gây 85% sức mạnh kỹ năng mỗi tiêu · Mỗi tiêu cộng 1 tầng và làm chậm 20% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Hồi chiêu: 1.6 giây
 
 ### Kính Ảnh Liên Nỏ
 
-Triệu hồi Hư Ảnh Liên Nỏ phá vỡ Vòng Ma Pháp Độc trước mặt, tuôn trào vô số mũi tên khí độc bay song song diện rộng đẩy lùi nhẹ kẻ địch và gia tăng Né Tránh bản thân. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
+Liên nỏ bắn tên song song, đẩy lùi, làm chậm và tăng né tránh. Mỗi mũi có 30% cơ hội cộng 1 tầng độc trong 3 giây, tối đa 15 tầng chung với phi tiêu và độc châm. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
 
-- **Bậc 1** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 10 mũi tên khí độc bay song song (bề rộng 110 đơn vị) · Mỗi mũi gây 7.5285% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 18 đơn vị kèm kịch độc 18.403% sức mạnh kỹ năng/giây · Tăng +15% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 6.5 giây
-- **Bậc 2** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 12 mũi tên khí độc bay song song (bề rộng 120 đơn vị) · Mỗi mũi gây 8.7833% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 20 đơn vị kèm kịch độc 20.9125% sức mạnh kỹ năng/giây · Tăng +17.5% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 6 giây
-- **Bậc 3** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 14 mũi tên khí độc bay song song (bề rộng 130 đơn vị) · Mỗi mũi gây 10.038% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 22 đơn vị kèm kịch độc 23.422% sức mạnh kỹ năng/giây · Tăng +20% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 5.5 giây
-- **Bậc 4** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 16 mũi tên khí độc bay song song (bề rộng 145 đơn vị) · Mỗi mũi gây 11.2927% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 24 đơn vị kèm kịch độc 25.9315% sức mạnh kỹ năng/giây · Tăng +22.5% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 5 giây
-- **Bậc 5** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 20 mũi tên khí độc bay song song (bề rộng 160 đơn vị) · Mỗi mũi gây 12.5475% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 26 đơn vị kèm kịch độc 29.2775% sức mạnh kỹ năng/giây · Tăng +25% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 4.5 giây
+- **Bậc 1** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 10 mũi tên khí độc bay song song (bề rộng 110 đơn vị) · Mỗi tên gây 12% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 18 đơn vị và làm chậm 15% trong 2 giây. · Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Tăng +15% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 6.5 giây
+- **Bậc 2** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 12 mũi tên khí độc bay song song (bề rộng 120 đơn vị) · Mỗi tên gây 14% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 20 đơn vị và làm chậm 17.5% trong 2 giây. · Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Tăng +17.5% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 6 giây
+- **Bậc 3** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 14 mũi tên khí độc bay song song (bề rộng 130 đơn vị) · Mỗi tên gây 16% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 22 đơn vị và làm chậm 20% trong 2 giây. · Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Tăng +20% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 5.5 giây
+- **Bậc 4** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 16 mũi tên khí độc bay song song (bề rộng 145 đơn vị) · Mỗi tên gây 18% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 24 đơn vị và làm chậm 22.5% trong 2 giây. · Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Tăng +22.5% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 5 giây
+- **Bậc 5** Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 20 mũi tên khí độc bay song song (bề rộng 160 đơn vị) · Mỗi tên gây 20% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 26 đơn vị và làm chậm 25% trong 2 giây. · Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. · Tăng +25% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 4.5 giây
 
 ### U Độc Thu Tiêu
 
-Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +1% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
+Kỹ năng cấm hồi máu và tích điểm độc. Đủ 3 điểm gây nổ và ghim 1 tiêu. Thu tiêu sau 15 giây hoặc khi đủ khiên. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa trong 5 giây, giới hạn 4–12% theo cấp. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
 
-- **Bậc 1** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 2.5 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 90 đơn vị) gây 46.0075% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 25% trong 8 giây)
-- **Bậc 2** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 98 đơn vị) gây 54.3725% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 30% trong 9 giây)
-- **Bậc 3** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3.5 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 106 đơn vị) gây 62.7375% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 35% trong 10 giây)
-- **Bậc 4** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 114 đơn vị) gây 75.285% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 40% trong 11 giây)
-- **Bậc 5** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4.5 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 122 đơn vị) gây 87.8325% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +1% HP tối đa Lá Chắn (tối đa 50% trong 12 giây)
+- **Bậc 1** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 2.5 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 90 đơn vị) gây 46.0075% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Thu tiêu sau 15 giây hoặc khi đủ 8 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 4% trong 5 giây.
+- **Bậc 2** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 98 đơn vị) gây 54.3725% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Thu tiêu sau 15 giây hoặc khi đủ 12 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 6% trong 5 giây.
+- **Bậc 3** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3.5 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 106 đơn vị) gây 62.7375% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Thu tiêu sau 15 giây hoặc khi đủ 16 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 8% trong 5 giây.
+- **Bậc 4** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 114 đơn vị) gây 75.285% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Thu tiêu sau 15 giây hoặc khi đủ 20 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 10% trong 5 giây.
+- **Bậc 5** Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4.5 giây và tích điểm độc · Đủ 3 điểm kích nổ AoE nhỏ (bán kính 122 đơn vị) gây 87.8325% sức mạnh kỹ năng và ghim 1 Phi Tiêu · Thu tiêu sau 15 giây hoặc khi đủ 24 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 12% trong 5 giây.
 
 ### Vạn Độc Thần Phong
 
-Triệu hồi Vạn Độc Thần Phong cuộn hút địch vào tâm bão, tăng Né Tránh bản thân, phóng xoáy hàng loạt độc châm cộng dồn kịch độc trước khi kích nổ Độc Bạo Thần Phong hất tung mục tiêu (gây thêm sát thương lên kẻ trúng độc và địch trong Lĩnh Vực). Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
+Lốc độc hút địch vào tâm và tăng né tránh. Mỗi độc châm cộng 1 tầng độc và kéo dài độc 0,5 giây. Đòn kết màn gây thêm sát thương lên địch nhiễm độc và địch trong Lĩnh Vực. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.
 
-- **Bậc 1** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 100.38% sức mạnh kỹ năng, tăng +20% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 10% (2 giây), có 20% làm choáng nhẹ; phóng xoáy 4 độc châm (20.9125% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 37.6425% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 13.5 giây
-- **Bậc 2** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 108.745% sức mạnh kỹ năng, tăng +21% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 15% (2.2 giây), có 20% làm choáng nhẹ; phóng xoáy 5 độc châm (23.0038% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 43.498% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 12.6 giây
-- **Bậc 3** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 117.11% sức mạnh kỹ năng, tăng +22.5% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 20% (2.4 giây), có 20% làm choáng nhẹ; phóng xoáy 6 độc châm (25.095% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 50.19% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 11.7 giây
-- **Bậc 4** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 125.475% sức mạnh kỹ năng, tăng +24% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 25% (2.6 giây), có 20% làm choáng nhẹ; phóng xoáy 7 độc châm (29.2775% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 56.0455% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 10.8 giây
-- **Bậc 5** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 133.84% sức mạnh kỹ năng, tăng +25% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 30% (3 giây), có 20% làm choáng nhẹ; phóng xoáy 8 độc châm (33.46% sức mạnh kỹ năng/châm) cộng dồn độc tố · Kết màn bùng nổ Độc Bạo Thần Phong gây 62.7375% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 9.6 giây
+- **Bậc 1** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 100.38% sức mạnh kỹ năng, tăng +20% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 10% (2 giây), có 20% làm choáng nhẹ; phóng xoáy 4 độc châm (20.9125% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây · Kết màn bùng nổ Độc Bạo Thần Phong gây 37.6425% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 13.5 giây
+- **Bậc 2** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 108.745% sức mạnh kỹ năng, tăng +21% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 15% (2.2 giây), có 20% làm choáng nhẹ; phóng xoáy 5 độc châm (23.0038% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây · Kết màn bùng nổ Độc Bạo Thần Phong gây 43.498% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 12.6 giây
+- **Bậc 3** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 117.11% sức mạnh kỹ năng, tăng +22.5% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 20% (2.4 giây), có 20% làm choáng nhẹ; phóng xoáy 6 độc châm (25.095% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây · Kết màn bùng nổ Độc Bạo Thần Phong gây 50.19% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 11.7 giây
+- **Bậc 4** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 125.475% sức mạnh kỹ năng, tăng +24% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 25% (2.6 giây), có 20% làm choáng nhẹ; phóng xoáy 7 độc châm (29.2775% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây · Kết màn bùng nổ Độc Bạo Thần Phong gây 56.0455% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 10.8 giây
+- **Bậc 5** Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 133.84% sức mạnh kỹ năng, tăng +25% Né Tránh trong 3 giây · Mỗi nhịp làm chậm 30% (3 giây), có 20% làm choáng nhẹ; phóng xoáy 8 độc châm (33.46% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây · Kết màn bùng nổ Độc Bạo Thần Phong gây 62.7375% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 9.6 giây
 
 ## Số liệu và cơ chế trước migration 379
 
@@ -341,44 +343,108 @@ Chi tiết: [C200](../contracts/C200_HERO4_ASSET_GRID.md).
 
 </details>
 
-## Thẻ chọn kỹ năng theo dữ liệu khởi tạo · 28/12/2026
+## Thẻ kỹ năng theo cấp · VI / EN / ZH · 29/12/2026
 
 ### S1 · Độc Phi Tiêu · Poison Dart · 毒飞镖
 
-| Cấp | Nội dung thẻ |
+| VI | Độc Phi Tiêu |
 | --- | --- |
-| 1 | Ném 1 phi tiêu, mỗi tiêu gây 33,46% sát thương. Độc gây 10,4563% mỗi giây trong 2 giây và làm chậm 15%. Hồi chiêu 2,4 giây. |
-| 2 | Ném 2 phi tiêu, mỗi tiêu gây 46,0075% sát thương. Độc gây 12,5475% mỗi giây trong 2 giây và làm chậm 16%. Hồi chiêu 2,2 giây. |
-| 3 | Ném 2 phi tiêu, mỗi tiêu gây 58,555% sát thương. Độc gây 14,6387% mỗi giây trong 2 giây và làm chậm 17,5%. Hồi chiêu 2 giây. |
-| 4 | Ném 3 phi tiêu, mỗi tiêu gây 71,1025% sát thương. Độc gây 16,73% mỗi giây trong 2 giây và làm chậm 19%. Hồi chiêu 1,8 giây. |
-| 5 | Ném 3 phi tiêu, mỗi tiêu gây 83,65% sát thương. Độc gây 18,8212% mỗi giây trong 2 giây và làm chậm 20%. Hồi chiêu 1,6 giây. |
+| 1 | 1 phi tiêu, mỗi tiêu gây 55%, cộng 1 tầng độc và làm chậm 15% trong 2 giây. Mỗi tầng gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. Hồi chiêu 2,4 giây |
+| 2 | 2 phi tiêu, mỗi tiêu gây 62,5%, cộng 1 tầng độc và làm chậm 16% trong 2 giây. Mỗi tầng gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. Hồi chiêu 2,2 giây |
+| 3 | 2 phi tiêu, mỗi tiêu gây 70%, cộng 1 tầng độc và làm chậm 17,5% trong 2 giây. Mỗi tầng gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. Hồi chiêu 2 giây |
+| 4 | 3 phi tiêu, mỗi tiêu gây 77,5%, cộng 1 tầng độc và làm chậm 19% trong 2 giây. Mỗi tầng gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. Hồi chiêu 1,8 giây |
+| 5 | 3 phi tiêu, mỗi tiêu gây 85%, cộng 1 tầng độc và làm chậm 20% trong 2 giây. Mỗi tầng gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng. Hồi chiêu 1,6 giây |
+
+| EN | Poison Dart |
+| --- | --- |
+| 1 | 1 darts, each dealing 55%, adding 1 poison stack and slowing by 15% for 2s. Each stack deals 10% Skill Power/s for 3s, max 15. Cooldown 2.4s |
+| 2 | 2 darts, each dealing 62.5%, adding 1 poison stack and slowing by 16% for 2s. Each stack deals 10% Skill Power/s for 3s, max 15. Cooldown 2.2s |
+| 3 | 2 darts, each dealing 70%, adding 1 poison stack and slowing by 17.5% for 2s. Each stack deals 10% Skill Power/s for 3s, max 15. Cooldown 2s |
+| 4 | 3 darts, each dealing 77.5%, adding 1 poison stack and slowing by 19% for 2s. Each stack deals 10% Skill Power/s for 3s, max 15. Cooldown 1.8s |
+| 5 | 3 darts, each dealing 85%, adding 1 poison stack and slowing by 20% for 2s. Each stack deals 10% Skill Power/s for 3s, max 15. Cooldown 1.6s |
+
+| ZH | 毒飞镖 |
+| --- | --- |
+| 1 | 发射1枚飞镖，每镖造成55%伤害，叠加1层毒并减速15%，持续2秒。 每层毒每秒造成10%技能强度的伤害，持续3秒，最多15层。 冷却2.4秒 |
+| 2 | 发射2枚飞镖，每镖造成62.5%伤害，叠加1层毒并减速16%，持续2秒。 每层毒每秒造成10%技能强度的伤害，持续3秒，最多15层。 冷却2.2秒 |
+| 3 | 发射2枚飞镖，每镖造成70%伤害，叠加1层毒并减速17.5%，持续2秒。 每层毒每秒造成10%技能强度的伤害，持续3秒，最多15层。 冷却2秒 |
+| 4 | 发射3枚飞镖，每镖造成77.5%伤害，叠加1层毒并减速19%，持续2秒。 每层毒每秒造成10%技能强度的伤害，持续3秒，最多15层。 冷却1.8秒 |
+| 5 | 发射3枚飞镖，每镖造成85%伤害，叠加1层毒并减速20%，持续2秒。 每层毒每秒造成10%技能强度的伤害，持续3秒，最多15层。 冷却1.6秒 |
 
 ### S2 · Kính Ảnh Liên Nỏ · Phantom Repeating Crossbow · 镜影连弩
 
-| Cấp | Nội dung thẻ |
+| VI | Kính Ảnh Liên Nỏ |
 | --- | --- |
-| 1 | Nỏ ảo bắn 10 mũi tên độc, mỗi mũi gây 7,5285% sát thương. Tăng 15% né tránh trong 2,5 giây. Hồi chiêu 6,5 giây. |
-| 2 | Nỏ ảo bắn 12 mũi tên độc, mỗi mũi gây 8,7833% sát thương. Tăng 17,5% né tránh trong 2,5 giây. Hồi chiêu 6 giây. |
-| 3 | Nỏ ảo bắn 14 mũi tên độc, mỗi mũi gây 10,038% sát thương. Tăng 20% né tránh trong 2,5 giây. Hồi chiêu 5,5 giây. |
-| 4 | Nỏ ảo bắn 16 mũi tên độc, mỗi mũi gây 11,2927% sát thương. Tăng 22,5% né tránh trong 2,5 giây. Hồi chiêu 5 giây. |
-| 5 | Nỏ ảo bắn 20 mũi tên độc, mỗi mũi gây 12,5475% sát thương. Tăng 25% né tránh trong 2,5 giây. Hồi chiêu 4,5 giây. |
+| 1 | 10 tên, mỗi tên gây 12%, có 30% cơ hội cộng 1 tầng độc. Từ lần trúng thứ 3 trên cùng mục tiêu còn 40% sát thương. Tăng 15% né trong 2,5 giây. Hồi chiêu 6,5 giây |
+| 2 | 12 tên, mỗi tên gây 14%, có 30% cơ hội cộng 1 tầng độc. Từ lần trúng thứ 3 trên cùng mục tiêu còn 40% sát thương. Tăng 17,5% né trong 2,5 giây. Hồi chiêu 6 giây |
+| 3 | 14 tên, mỗi tên gây 16%, có 30% cơ hội cộng 1 tầng độc. Từ lần trúng thứ 3 trên cùng mục tiêu còn 40% sát thương. Tăng 20% né trong 2,5 giây. Hồi chiêu 5,5 giây |
+| 4 | 16 tên, mỗi tên gây 18%, có 30% cơ hội cộng 1 tầng độc. Từ lần trúng thứ 3 trên cùng mục tiêu còn 40% sát thương. Tăng 22,5% né trong 2,5 giây. Hồi chiêu 5 giây |
+| 5 | 20 tên, mỗi tên gây 20%, có 30% cơ hội cộng 1 tầng độc. Từ lần trúng thứ 3 trên cùng mục tiêu còn 40% sát thương. Tăng 25% né trong 2,5 giây. Hồi chiêu 4,5 giây |
+
+| EN | Phantom Repeating Crossbow |
+| --- | --- |
+| 1 | 10 arrows at 12% each, with a 30% chance to add 1 poison stack per arrow. From hit 3 on the same target, deal 40% of normal damage. Gain 15% dodge for 2.5s. Cooldown 6.5s |
+| 2 | 12 arrows at 14% each, with a 30% chance to add 1 poison stack per arrow. From hit 3 on the same target, deal 40% of normal damage. Gain 17.5% dodge for 2.5s. Cooldown 6s |
+| 3 | 14 arrows at 16% each, with a 30% chance to add 1 poison stack per arrow. From hit 3 on the same target, deal 40% of normal damage. Gain 20% dodge for 2.5s. Cooldown 5.5s |
+| 4 | 16 arrows at 18% each, with a 30% chance to add 1 poison stack per arrow. From hit 3 on the same target, deal 40% of normal damage. Gain 22.5% dodge for 2.5s. Cooldown 5s |
+| 5 | 20 arrows at 20% each, with a 30% chance to add 1 poison stack per arrow. From hit 3 on the same target, deal 40% of normal damage. Gain 25% dodge for 2.5s. Cooldown 4.5s |
+
+| ZH | 镜影连弩 |
+| --- | --- |
+| 1 | 发射10支箭，每箭造成12%伤害，有30%概率叠加1层毒。 同一目标从第3次命中起伤害降至原来的40%。闪避提高15%，持续2.5秒。 冷却6.5秒 |
+| 2 | 发射12支箭，每箭造成14%伤害，有30%概率叠加1层毒。 同一目标从第3次命中起伤害降至原来的40%。闪避提高17.5%，持续2.5秒。 冷却6秒 |
+| 3 | 发射14支箭，每箭造成16%伤害，有30%概率叠加1层毒。 同一目标从第3次命中起伤害降至原来的40%。闪避提高20%，持续2.5秒。 冷却5.5秒 |
+| 4 | 发射16支箭，每箭造成18%伤害，有30%概率叠加1层毒。 同一目标从第3次命中起伤害降至原来的40%。闪避提高22.5%，持续2.5秒。 冷却5秒 |
+| 5 | 发射20支箭，每箭造成20%伤害，有30%概率叠加1层毒。 同一目标从第3次命中起伤害降至原来的40%。闪避提高25%，持续2.5秒。 冷却4.5秒 |
 
 ### S3 · U Độc Thu Tiêu · Nether Venom Shuriken · 幽毒手镖
 
-| Cấp | Nội dung thẻ |
+| VI | U Độc Thu Tiêu |
 | --- | --- |
-| 1 | Chặn hồi máu trong 2,5 giây. Đủ 3 điểm độc gây nổ 46,0075% sát thương. Thu hồi phi tiêu tạo khiên tối đa 10% máu. Hồi chiêu 30 giây. |
-| 2 | Chặn hồi máu trong 3 giây. Đủ 3 điểm độc gây nổ 54,3725% sát thương. Thu hồi phi tiêu tạo khiên tối đa 12% máu. Hồi chiêu 30 giây. |
-| 3 | Chặn hồi máu trong 3,5 giây. Đủ 3 điểm độc gây nổ 62,7375% sát thương. Thu hồi phi tiêu tạo khiên tối đa 14% máu. Hồi chiêu 30 giây. |
-| 4 | Chặn hồi máu trong 4 giây. Đủ 3 điểm độc gây nổ 75,285% sát thương. Thu hồi phi tiêu tạo khiên tối đa 16% máu. Hồi chiêu 30 giây. |
-| 5 | Chặn hồi máu trong 4,5 giây. Đủ 3 điểm độc gây nổ 87,8325% sát thương. Thu hồi phi tiêu tạo khiên tối đa 20% máu. Hồi chiêu 30 giây. |
+| 1 | Cấm hồi máu 2,5 giây. Đủ 3 điểm gây nổ 46,0075% và ghim 1 tiêu. Thu tiêu mỗi 15 giây hoặc khi đủ khiên. Mỗi tiêu tạo khiên 0,5% HP tối đa, giới hạn 4% trong 5 giây. |
+| 2 | Cấm hồi máu 3 giây. Đủ 3 điểm gây nổ 54,3725% và ghim 1 tiêu. Thu tiêu mỗi 15 giây hoặc khi đủ khiên. Mỗi tiêu tạo khiên 0,5% HP tối đa, giới hạn 6% trong 5 giây. |
+| 3 | Cấm hồi máu 3,5 giây. Đủ 3 điểm gây nổ 62,7375% và ghim 1 tiêu. Thu tiêu mỗi 15 giây hoặc khi đủ khiên. Mỗi tiêu tạo khiên 0,5% HP tối đa, giới hạn 8% trong 5 giây. |
+| 4 | Cấm hồi máu 4 giây. Đủ 3 điểm gây nổ 75,285% và ghim 1 tiêu. Thu tiêu mỗi 15 giây hoặc khi đủ khiên. Mỗi tiêu tạo khiên 0,5% HP tối đa, giới hạn 10% trong 5 giây. |
+| 5 | Cấm hồi máu 4,5 giây. Đủ 3 điểm gây nổ 87,8325% và ghim 1 tiêu. Thu tiêu mỗi 15 giây hoặc khi đủ khiên. Mỗi tiêu tạo khiên 0,5% HP tối đa, giới hạn 12% trong 5 giây. |
+
+| EN | Nether Venom Shuriken |
+| --- | --- |
+| 1 | Block healing for 2.5s. At 3 points, burst for 46.0075% and embed 1 dart. Recall every 15s or at cap. Each dart shields 0.5% max HP, up to 4% for 5s. |
+| 2 | Block healing for 3s. At 3 points, burst for 54.3725% and embed 1 dart. Recall every 15s or at cap. Each dart shields 0.5% max HP, up to 6% for 5s. |
+| 3 | Block healing for 3.5s. At 3 points, burst for 62.7375% and embed 1 dart. Recall every 15s or at cap. Each dart shields 0.5% max HP, up to 8% for 5s. |
+| 4 | Block healing for 4s. At 3 points, burst for 75.285% and embed 1 dart. Recall every 15s or at cap. Each dart shields 0.5% max HP, up to 10% for 5s. |
+| 5 | Block healing for 4.5s. At 3 points, burst for 87.8325% and embed 1 dart. Recall every 15s or at cap. Each dart shields 0.5% max HP, up to 12% for 5s. |
+
+| ZH | 幽毒手镖 |
+| --- | --- |
+| 1 | 禁疗2.5秒。每3点引爆造成46.0075%伤害并留下1枚飞镖。 每15秒或达到护盾上限时收回。每镖提供生命上限0.5%的护盾，上限4%，持续5秒。 |
+| 2 | 禁疗3秒。每3点引爆造成54.3725%伤害并留下1枚飞镖。 每15秒或达到护盾上限时收回。每镖提供生命上限0.5%的护盾，上限6%，持续5秒。 |
+| 3 | 禁疗3.5秒。每3点引爆造成62.7375%伤害并留下1枚飞镖。 每15秒或达到护盾上限时收回。每镖提供生命上限0.5%的护盾，上限8%，持续5秒。 |
+| 4 | 禁疗4秒。每3点引爆造成75.285%伤害并留下1枚飞镖。 每15秒或达到护盾上限时收回。每镖提供生命上限0.5%的护盾，上限10%，持续5秒。 |
+| 5 | 禁疗4.5秒。每3点引爆造成87.8325%伤害并留下1枚飞镖。 每15秒或达到护盾上限时收回。每镖提供生命上限0.5%的护盾，上限12%，持续5秒。 |
 
 ### S4 · Vạn Độc Thần Phong · Myriad Venom Gale · 万毒神风
 
-| Cấp | Nội dung thẻ |
+| VI | Vạn Độc Thần Phong |
 | --- | --- |
-| 1 | Lốc độc hút địch trong 2,5 giây, gây tổng 100,38% sát thương. Bắn 4 châm độc, mỗi châm gây 20,9125%. Hồi chiêu 13,5 giây. |
-| 2 | Lốc độc hút địch trong 2,5 giây, gây tổng 108,745% sát thương. Bắn 5 châm độc, mỗi châm gây 23,0038%. Hồi chiêu 12,6 giây. |
-| 3 | Lốc độc hút địch trong 2,5 giây, gây tổng 117,11% sát thương. Bắn 6 châm độc, mỗi châm gây 25,095%. Hồi chiêu 11,7 giây. |
-| 4 | Lốc độc hút địch trong 2,5 giây, gây tổng 125,475% sát thương. Bắn 7 châm độc, mỗi châm gây 29,2775%. Hồi chiêu 10,8 giây. |
-| 5 | Lốc độc hút địch trong 2,5 giây, gây tổng 133,84% sát thương. Bắn 8 châm độc, mỗi châm gây 33,46%. Hồi chiêu 9,6 giây. |
+| 1 | Hút địch 2,5 giây, gây tổng 100,38%. Kết màn gây thêm 37,6425%. 4 độc châm, mỗi châm gây 20,9125%, cộng 1 tầng và kéo dài độc 0,5 giây. Hồi chiêu 13,5 giây |
+| 2 | Hút địch 2,5 giây, gây tổng 108,745%. Kết màn gây thêm 43,498%. 5 độc châm, mỗi châm gây 23,0038%, cộng 1 tầng và kéo dài độc 0,5 giây. Hồi chiêu 12,6 giây |
+| 3 | Hút địch 2,5 giây, gây tổng 117,11%. Kết màn gây thêm 50,19%. 6 độc châm, mỗi châm gây 25,095%, cộng 1 tầng và kéo dài độc 0,5 giây. Hồi chiêu 11,7 giây |
+| 4 | Hút địch 2,5 giây, gây tổng 125,475%. Kết màn gây thêm 56,0455%. 7 độc châm, mỗi châm gây 29,2775%, cộng 1 tầng và kéo dài độc 0,5 giây. Hồi chiêu 10,8 giây |
+| 5 | Hút địch 2,5 giây, gây tổng 133,84%. Kết màn gây thêm 62,7375%. 8 độc châm, mỗi châm gây 33,46%, cộng 1 tầng và kéo dài độc 0,5 giây. Hồi chiêu 9,6 giây |
+
+| EN | Myriad Venom Gale |
+| --- | --- |
+| 1 | Pull enemies inward for 2.5s, dealing 100.38% total, then burst for 37.6425%. 4 needles at 20.9125% each. Each adds 1 stack and extends poison by 0.5s. Cooldown 13.5s |
+| 2 | Pull enemies inward for 2.5s, dealing 108.745% total, then burst for 43.498%. 5 needles at 23.0038% each. Each adds 1 stack and extends poison by 0.5s. Cooldown 12.6s |
+| 3 | Pull enemies inward for 2.5s, dealing 117.11% total, then burst for 50.19%. 6 needles at 25.095% each. Each adds 1 stack and extends poison by 0.5s. Cooldown 11.7s |
+| 4 | Pull enemies inward for 2.5s, dealing 125.475% total, then burst for 56.0455%. 7 needles at 29.2775% each. Each adds 1 stack and extends poison by 0.5s. Cooldown 10.8s |
+| 5 | Pull enemies inward for 2.5s, dealing 133.84% total, then burst for 62.7375%. 8 needles at 33.46% each. Each adds 1 stack and extends poison by 0.5s. Cooldown 9.6s |
+
+| ZH | 万毒神风 |
+| --- | --- |
+| 1 | 吸引敌人2.5秒，共造成100.38%伤害，终结爆发再造成37.6425%伤害。 发射4枚毒针，每针造成20.9125%伤害，叠加1层毒并延长0.5秒。 冷却13.5秒 |
+| 2 | 吸引敌人2.5秒，共造成108.745%伤害，终结爆发再造成43.498%伤害。 发射5枚毒针，每针造成23.0038%伤害，叠加1层毒并延长0.5秒。 冷却12.6秒 |
+| 3 | 吸引敌人2.5秒，共造成117.11%伤害，终结爆发再造成50.19%伤害。 发射6枚毒针，每针造成25.095%伤害，叠加1层毒并延长0.5秒。 冷却11.7秒 |
+| 4 | 吸引敌人2.5秒，共造成125.475%伤害，终结爆发再造成56.0455%伤害。 发射7枚毒针，每针造成29.2775%伤害，叠加1层毒并延长0.5秒。 冷却10.8秒 |
+| 5 | 吸引敌人2.5秒，共造成133.84%伤害，终结爆发再造成62.7375%伤害。 发射8枚毒针，每针造成33.46%伤害，叠加1层毒并延长0.5秒。 冷却9.6秒 |

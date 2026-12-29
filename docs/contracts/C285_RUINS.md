@@ -1,6 +1,10 @@
 # C285 · Di tích
 
-Version 1.10.1 · IMPLEMENTING
+Version 1.10.2 · IMPLEMENTING
+
+## 1.10.2 · Đồng bộ đếm ngược
+
+Responses with a countdown run provide server_time_ms. Use a monotonic deadline after receipt. A valid active run before combat starts returns NOT_STARTED and retry_after_ms without writing the checkpoint. Keep the same pending revision for retry. Wrong run, phase and expiry remain terminal. No offline admission.
 
 ## 1.10.0 · Trừ vé khi thắng
 

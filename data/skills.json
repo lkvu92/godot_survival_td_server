@@ -1668,10 +1668,11 @@
           "cooldown": 2.4,
           "vfx_scale": 0.264,
           "angle_step": 10,
-          "damage_pct": 77.3058,
+          "damage_pct": 120,
           "fan_half_angle": 30,
           "projectile_count": 1,
-          "projectile_speed": 416
+          "projectile_speed": 416,
+          "seal_def_pct": 10
         },
         "effects": [
           {
@@ -1682,14 +1683,16 @@
         ],
         "description_rows": [
           "Fan of 1 blade(s) (step 10 deg, max 60 deg, r=28px, range 768px)",
-          "Damage 77.3058% skill power/blade | Speed 416px/s",
+          "Damage 120% skill power/blade | Speed 416px/s",
           "Knockback 35px (0.16s)",
-          "CD 2.4s"
+          "CD 2.4s",
+          "Sword Seal deals 10% DEF once per target per volley"
         ],
         "ui_description_rows": [
-          "Phất kiếm phóng 1 đạo kiếm khí hình quạt, gây 77.3058% sức mạnh kỹ năng mỗi đạo",
+          "Phất kiếm phóng 1 đạo kiếm khí hình quạt, gây 120% sức mạnh kỹ năng mỗi đạo",
           "Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị",
-          "Hồi chiêu: 2.4 giây"
+          "Hồi chiêu: 2.4 giây",
+          "Tiểu Kiếm Ấn gây thêm 10% DEF lên từng mục tiêu, một lần mỗi loạt kiếm"
         ]
       },
       {
@@ -1701,10 +1704,11 @@
           "cooldown": 2.25,
           "vfx_scale": 0.276,
           "angle_step": 10,
-          "damage_pct": 82.5528,
+          "damage_pct": 110,
           "fan_half_angle": 30,
           "projectile_count": 2,
-          "projectile_speed": 416
+          "projectile_speed": 416,
+          "seal_def_pct": 20
         },
         "effects": [
           {
@@ -1715,14 +1719,16 @@
         ],
         "description_rows": [
           "Fan of 2 blade(s) (step 10 deg, max 60 deg, r=29px, range 782px)",
-          "Damage 82.5528% skill power/blade | Speed 416px/s",
+          "Damage 110% skill power/blade | Speed 416px/s",
           "Knockback 35px (0.17s)",
-          "CD 2.25s"
+          "CD 2.25s",
+          "Sword Seal deals 20% DEF once per target per volley"
         ],
         "ui_description_rows": [
-          "Phất kiếm phóng 2 đạo kiếm khí hình quạt, gây 82.5528% sức mạnh kỹ năng mỗi đạo",
+          "Phất kiếm phóng 2 đạo kiếm khí hình quạt, gây 110% sức mạnh kỹ năng mỗi đạo",
           "Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị",
-          "Hồi chiêu: 2.25 giây"
+          "Hồi chiêu: 2.25 giây",
+          "Tiểu Kiếm Ấn gây thêm 20% DEF lên từng mục tiêu, một lần mỗi loạt kiếm"
         ]
       },
       {
@@ -1734,10 +1740,11 @@
           "cooldown": 2.05,
           "vfx_scale": 0.288,
           "angle_step": 10,
-          "damage_pct": 88.8492,
+          "damage_pct": 100,
           "fan_half_angle": 30,
           "projectile_count": 3,
-          "projectile_speed": 416
+          "projectile_speed": 416,
+          "seal_def_pct": 30
         },
         "effects": [
           {
@@ -1748,14 +1755,16 @@
         ],
         "description_rows": [
           "Fan of 3 blade(s) (step 10 deg, max 60 deg, r=31px, range 822.25px)",
-          "Damage 88.8492% skill power/blade | Speed 416px/s",
+          "Damage 100% skill power/blade | Speed 416px/s",
           "Knockback 35px (0.18s)",
-          "CD 2.05s"
+          "CD 2.05s",
+          "Sword Seal deals 30% DEF once per target per volley"
         ],
         "ui_description_rows": [
-          "Phất kiếm phóng 3 đạo kiếm khí hình quạt, gây 88.8492% sức mạnh kỹ năng mỗi đạo",
+          "Phất kiếm phóng 3 đạo kiếm khí hình quạt, gây 100% sức mạnh kỹ năng mỗi đạo",
           "Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị",
-          "Hồi chiêu: 2.05 giây"
+          "Hồi chiêu: 2.05 giây",
+          "Tiểu Kiếm Ấn gây thêm 30% DEF lên từng mục tiêu, một lần mỗi loạt kiếm"
         ]
       },
       {
@@ -1767,10 +1776,11 @@
           "cooldown": 1.85,
           "vfx_scale": 0.3,
           "angle_step": 10,
-          "damage_pct": 96.195,
+          "damage_pct": 100,
           "fan_half_angle": 30,
           "projectile_count": 4,
-          "projectile_speed": 416
+          "projectile_speed": 416,
+          "seal_def_pct": 40
         },
         "effects": [
           {
@@ -1781,14 +1791,16 @@
         ],
         "description_rows": [
           "Fan of 4 blade(s) (step 10 deg, max 60 deg, r=33px, range 868.25px)",
-          "Damage 96.195% skill power/blade | Speed 416px/s",
+          "Damage 100% skill power/blade | Speed 416px/s",
           "Knockback 35px (0.19s)",
-          "CD 1.85s"
+          "CD 1.85s",
+          "Sword Seal deals 40% DEF once per target per volley"
         ],
         "ui_description_rows": [
-          "Phất kiếm phóng 4 đạo kiếm khí hình quạt, gây 96.195% sức mạnh kỹ năng mỗi đạo",
+          "Phất kiếm phóng 4 đạo kiếm khí hình quạt, gây 100% sức mạnh kỹ năng mỗi đạo",
           "Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị",
-          "Hồi chiêu: 1.85 giây"
+          "Hồi chiêu: 1.85 giây",
+          "Tiểu Kiếm Ấn gây thêm 40% DEF lên từng mục tiêu, một lần mỗi loạt kiếm"
         ]
       },
       {
@@ -1800,10 +1812,11 @@
           "cooldown": 1.6,
           "vfx_scale": 0.312,
           "angle_step": 10,
-          "damage_pct": 104.5902,
+          "damage_pct": 105,
           "fan_half_angle": 30,
           "projectile_count": 5,
-          "projectile_speed": 416
+          "projectile_speed": 416,
+          "seal_def_pct": 50
         },
         "effects": [
           {
@@ -1814,14 +1827,16 @@
         ],
         "description_rows": [
           "Fan of 5 blade(s) (step 10 deg, max 60 deg, r=35px, range 896px)",
-          "Damage 104.5902% skill power/blade | Speed 416px/s",
+          "Damage 105% skill power/blade | Speed 416px/s",
           "Knockback 35px (0.2s)",
-          "CD 1.6s"
+          "CD 1.6s",
+          "Sword Seal deals 50% DEF once per target per volley"
         ],
         "ui_description_rows": [
-          "Phất kiếm phóng 5 đạo kiếm khí hình quạt, gây 104.5902% sức mạnh kỹ năng mỗi đạo",
+          "Phất kiếm phóng 5 đạo kiếm khí hình quạt, gây 105% sức mạnh kỹ năng mỗi đạo",
           "Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị",
-          "Hồi chiêu: 1.6 giây"
+          "Hồi chiêu: 1.6 giây",
+          "Tiểu Kiếm Ấn gây thêm 50% DEF lên từng mục tiêu, một lần mỗi loạt kiếm"
         ]
       }
     ],
@@ -2491,8 +2506,8 @@
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 6,
-          "max_shield_pct": 0.12,
+          "blade_lifetime": 10,
+          "max_shield_pct": 0.02,
           "recall_interval": 9,
           "recall_vfx_scale": 0.36,
           "min_recall_blades": 2,
@@ -2501,7 +2516,6 @@
           "max_embedded_blades": 6,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
           "recall_move_speed_pct": 8,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.1,
@@ -2518,12 +2532,12 @@
           "Base Dodge +8% | S2 CD -15% | S3 Crit DMG +10%",
           "S1/S2/S3 embed up to 6 Phantom Blades (recall at cap or every 9s)",
           "Recalled blades pierce back for 19.5888% skill power each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +8% Move SPD (4s)"
+          "Blades last 10s. Recall grants up to 2% Max HP shield proportional to blades recalled, +6% dodge and +8% move speed for 4s"
         ],
         "ui_description_rows": [
           "Tăng +8% Né Tránh nền, giảm 15% hồi chiêu Kiếm Ấn và +10% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 6 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 19.5888% sức mạnh kỹ năng mỗi thanh (chu kỳ 9 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +8% Tốc Chạy trong 4 giây"
+          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 2% HP, tăng 6% né và 8% tốc chạy trong 4 giây"
         ]
       },
       {
@@ -2534,8 +2548,8 @@
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 6,
-          "max_shield_pct": 0.12,
+          "blade_lifetime": 10,
+          "max_shield_pct": 0.035,
           "recall_interval": 8.5,
           "recall_vfx_scale": 0.36,
           "min_recall_blades": 2,
@@ -2544,7 +2558,6 @@
           "max_embedded_blades": 8,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
           "recall_move_speed_pct": 11,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.15,
@@ -2561,12 +2574,12 @@
           "Base Dodge +12% | S2 CD -20% | S3 Crit DMG +15%",
           "S1/S2/S3 embed up to 8 Phantom Blades (recall at cap or every 8.5s)",
           "Recalled blades pierce back for 22.3872% skill power each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +11% Move SPD (4s)"
+          "Blades last 10s. Recall grants up to 3.5% Max HP shield proportional to blades recalled, +6% dodge and +11% move speed for 4s"
         ],
         "ui_description_rows": [
           "Tăng +12% Né Tránh nền, giảm 20% hồi chiêu Kiếm Ấn và +15% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 8 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 22.3872% sức mạnh kỹ năng mỗi thanh (chu kỳ 8.5 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +11% Tốc Chạy trong 4 giây"
+          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 3.5% HP, tăng 6% né và 11% tốc chạy trong 4 giây"
         ]
       },
       {
@@ -2577,8 +2590,8 @@
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 6,
-          "max_shield_pct": 0.12,
+          "blade_lifetime": 10,
+          "max_shield_pct": 0.05,
           "recall_interval": 8,
           "recall_vfx_scale": 0.36,
           "min_recall_blades": 2,
@@ -2587,7 +2600,6 @@
           "max_embedded_blades": 9,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
           "recall_move_speed_pct": 14,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.2,
@@ -2604,12 +2616,12 @@
           "Base Dodge +16% | S2 CD -25% | S3 Crit DMG +20%",
           "S1/S2/S3 embed up to 9 Phantom Blades (recall at cap or every 8s)",
           "Recalled blades pierce back for 25.1856% skill power each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +14% Move SPD (4s)"
+          "Blades last 10s. Recall grants up to 5% Max HP shield proportional to blades recalled, +6% dodge and +14% move speed for 4s"
         ],
         "ui_description_rows": [
           "Tăng +16% Né Tránh nền, giảm 25% hồi chiêu Kiếm Ấn và +20% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 9 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 25.1856% sức mạnh kỹ năng mỗi thanh (chu kỳ 8 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +14% Tốc Chạy trong 4 giây"
+          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 5% HP, tăng 6% né và 14% tốc chạy trong 4 giây"
         ]
       },
       {
@@ -2620,8 +2632,8 @@
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 6,
-          "max_shield_pct": 0.12,
+          "blade_lifetime": 10,
+          "max_shield_pct": 0.065,
           "recall_interval": 7.5,
           "recall_vfx_scale": 0.36,
           "min_recall_blades": 2,
@@ -2630,7 +2642,6 @@
           "max_embedded_blades": 10,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
           "recall_move_speed_pct": 17,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.25,
@@ -2647,12 +2658,12 @@
           "Base Dodge +20% | S2 CD -30% | S3 Crit DMG +25%",
           "S1/S2/S3 embed up to 10 Phantom Blades (recall at cap or every 7.5s)",
           "Recalled blades pierce back for 29.3832% skill power each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +17% Move SPD (4s)"
+          "Blades last 10s. Recall grants up to 6.5% Max HP shield proportional to blades recalled, +6% dodge and +17% move speed for 4s"
         ],
         "ui_description_rows": [
           "Tăng +20% Né Tránh nền, giảm 30% hồi chiêu Kiếm Ấn và +25% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 10 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 29.3832% sức mạnh kỹ năng mỗi thanh (chu kỳ 7.5 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +17% Tốc Chạy trong 4 giây"
+          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 6.5% HP, tăng 6% né và 17% tốc chạy trong 4 giây"
         ]
       },
       {
@@ -2663,8 +2674,8 @@
           "vfx_scale": 0.24,
           "recall_speed": 920,
           "recall_radius": 36,
-          "blade_lifetime": 6,
-          "max_shield_pct": 0.12,
+          "blade_lifetime": 10,
+          "max_shield_pct": 0.08,
           "recall_interval": 7,
           "recall_vfx_scale": 0.36,
           "min_recall_blades": 2,
@@ -2673,7 +2684,6 @@
           "max_embedded_blades": 12,
           "recall_buff_duration": 4,
           "repeat_hit_threshold": 3,
-          "shield_pct_per_blade": 0.012,
           "recall_move_speed_pct": 20,
           "repeat_hit_multiplier": 0.45,
           "skill_3_crit_damage_bonus": 0.3,
@@ -2690,12 +2700,12 @@
           "Base Dodge +24% | S2 CD -35% | S3 Crit DMG +30%",
           "S1/S2/S3 embed up to 12 Phantom Blades (recall at cap or every 7s)",
           "Recalled blades pierce back for 33.5808% skill power each (0.45x from 3rd hit/target)",
-          "Each recalled blade grants +1.2% Max HP Shield (cap 12%) + 6% Dodge & +20% Move SPD (4s)"
+          "Blades last 10s. Recall grants up to 8% Max HP shield proportional to blades recalled, +6% dodge and +20% move speed for 4s"
         ],
         "ui_description_rows": [
           "Tăng +24% Né Tránh nền, giảm 35% hồi chiêu Kiếm Ấn và +30% sát thương chí mạng Vạn Kiếm",
           "Chiêu S1/S2/S3 găm tối đa 12 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 33.5808% sức mạnh kỹ năng mỗi thanh (chu kỳ 7 giây)",
-          "Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +20% Tốc Chạy trong 4 giây"
+          "Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 8% HP, tăng 6% né và 20% tốc chạy trong 4 giây"
         ]
       }
     ],
@@ -3116,16 +3126,16 @@
           "split_arrow_count": 1,
           "burn_total_damage_pct": 31.6156,
           "split_damage_multiplier": 0.35,
-          "skill_1_cooldown_reduction": 0.15,
+          "skill_1_cooldown_reduction": 0.12,
           "split_vfx_scale_multiplier": 0.55
         },
         "description_rows": [
-          "hero_2_skill_1 CD -15%",
+          "hero_2_skill_1 CD -12%",
           "Adds burn total 31.6156% skill power over 3s (1s tick)",
           "Splits 1 homing arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
-          "Giảm 15% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
+          "Giảm 12% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
           "Đạn trúng đích thiêu đốt tổng 31.6156% sức mạnh kỹ năng trong 3 giây",
           "Phân tách 1 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
         ]
@@ -3137,16 +3147,16 @@
           "split_arrow_count": 2,
           "burn_total_damage_pct": 40.2381,
           "split_damage_multiplier": 0.35,
-          "skill_1_cooldown_reduction": 0.2,
+          "skill_1_cooldown_reduction": 0.15,
           "split_vfx_scale_multiplier": 0.55
         },
         "description_rows": [
-          "hero_2_skill_1 CD -20%",
+          "hero_2_skill_1 CD -15%",
           "Adds burn total 40.2381% skill power over 3s (1s tick)",
           "Splits 2 homing arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
-          "Giảm 20% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
+          "Giảm 15% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
           "Đạn trúng đích thiêu đốt tổng 40.2381% sức mạnh kỹ năng trong 3 giây",
           "Phân tách 2 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
         ]
@@ -3158,16 +3168,16 @@
           "split_arrow_count": 2,
           "burn_total_damage_pct": 48.8605,
           "split_damage_multiplier": 0.35,
-          "skill_1_cooldown_reduction": 0.25,
+          "skill_1_cooldown_reduction": 0.18,
           "split_vfx_scale_multiplier": 0.55
         },
         "description_rows": [
-          "hero_2_skill_1 CD -25%",
+          "hero_2_skill_1 CD -18%",
           "Adds burn total 48.8605% skill power over 3s (1s tick)",
           "Splits 2 homing arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
-          "Giảm 25% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
+          "Giảm 18% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
           "Đạn trúng đích thiêu đốt tổng 48.8605% sức mạnh kỹ năng trong 3 giây",
           "Phân tách 2 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
         ]
@@ -3179,16 +3189,16 @@
           "split_arrow_count": 3,
           "burn_total_damage_pct": 57.483,
           "split_damage_multiplier": 0.35,
-          "skill_1_cooldown_reduction": 0.3,
+          "skill_1_cooldown_reduction": 0.2,
           "split_vfx_scale_multiplier": 0.55
         },
         "description_rows": [
-          "hero_2_skill_1 CD -30%",
+          "hero_2_skill_1 CD -20%",
           "Adds burn total 57.483% skill power over 3s (1s tick)",
           "Splits 3 homing arrow(s) on hit: 35% main dmg each (range 360px)"
         ],
         "ui_description_rows": [
-          "Giảm 30% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
+          "Giảm 20% thời gian hồi chiêu của Liệt Diễm Liên Tiễn",
           "Đạn trúng đích thiêu đốt tổng 57.483% sức mạnh kỹ năng trong 3 giây",
           "Phân tách 3 hỏa tiễn nhỏ tự truy kích (mỗi tiễn 35% sát thương)"
         ]
@@ -3525,7 +3535,7 @@
     "deployment": {
       "type": "single_target"
     },
-    "description": "Phóng liên hoàn Độc Phi Tiêu nhắm chuẩn vào kẻ thù, gây sát thương trực tiếp kèm kịch độc và làm chậm. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "description": "Phi tiêu gây sát thương, làm chậm và cộng 1 tầng độc mỗi lần trúng. Mỗi tầng gây 10% sức mạnh kỹ năng mỗi giây, tối đa 15 tầng. Trúng tiếp làm mới độc trong 3 giây. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
     "vfx_frames": [
       "hero_4_skill_1_frame_0",
       "hero_4_skill_1_frame_1",
@@ -3546,15 +3556,17 @@
           "cooldown": 2.4,
           "speed_pct": 230,
           "vfx_scale": 0.09,
-          "damage_pct": 33.46,
+          "damage_pct": 55,
           "volley_interval": 0.12,
           "projectile_count": 1
         },
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 10.4563,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 1
           },
           {
             "id": "slow",
@@ -3564,13 +3576,13 @@
         ],
         "description_rows": [
           "Single-target volley: 1 dart(s) (0.12s interval, range 750px)",
-          "Damage 33.46% skill power",
-          "Poison 10.4563% skill power/s for 2s | Slow 15% (2s)",
+          "Damage 55% skill power",
+          "Each hit adds one poison stack (10% skill power/s, 3s, max 15) | Slow 15% (2s)",
           "CD 2.4s"
         ],
         "ui_description_rows": [
-          "Phóng 1 Độc Phi Tiêu gây 33.46% sức mạnh kỹ năng mỗi tiêu",
-          "Nhiễm kịch độc 10.4563% sức mạnh kỹ năng/giây (2 giây) và làm chậm 15%",
+          "Phóng 1 Độc Phi Tiêu gây 55% sức mạnh kỹ năng mỗi tiêu",
+          "Mỗi tiêu cộng 1 tầng và làm chậm 15% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Hồi chiêu: 2.4 giây"
         ]
       },
@@ -3582,15 +3594,17 @@
           "cooldown": 2.2,
           "speed_pct": 244,
           "vfx_scale": 0.095,
-          "damage_pct": 46.0075,
+          "damage_pct": 62.5,
           "volley_interval": 0.12,
           "projectile_count": 2
         },
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 12.5475,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 1
           },
           {
             "id": "slow",
@@ -3600,13 +3614,13 @@
         ],
         "description_rows": [
           "Single-target volley: 2 dart(s) (0.12s interval, range 775px)",
-          "Damage 46.0075% skill power",
-          "Poison 12.5475% skill power/s for 2s | Slow 16% (2s)",
+          "Damage 62.5% skill power",
+          "Each hit adds one poison stack (10% skill power/s, 3s, max 15) | Slow 16% (2s)",
           "CD 2.2s"
         ],
         "ui_description_rows": [
-          "Phóng 2 Độc Phi Tiêu gây 46.0075% sức mạnh kỹ năng mỗi tiêu",
-          "Nhiễm kịch độc 12.5475% sức mạnh kỹ năng/giây (2 giây) và làm chậm 16%",
+          "Phóng 2 Độc Phi Tiêu gây 62.5% sức mạnh kỹ năng mỗi tiêu",
+          "Mỗi tiêu cộng 1 tầng và làm chậm 16% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Hồi chiêu: 2.2 giây"
         ]
       },
@@ -3618,15 +3632,17 @@
           "cooldown": 2,
           "speed_pct": 258,
           "vfx_scale": 0.0975,
-          "damage_pct": 58.555,
+          "damage_pct": 70,
           "volley_interval": 0.12,
           "projectile_count": 2
         },
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 14.6387,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 1
           },
           {
             "id": "slow",
@@ -3636,13 +3652,13 @@
         ],
         "description_rows": [
           "Single-target volley: 2 dart(s) (0.12s interval, range 800px)",
-          "Damage 58.555% skill power",
-          "Poison 14.6387% skill power/s for 2s | Slow 17.5% (2s)",
+          "Damage 70% skill power",
+          "Each hit adds one poison stack (10% skill power/s, 3s, max 15) | Slow 17.5% (2s)",
           "CD 2s"
         ],
         "ui_description_rows": [
-          "Phóng 2 Độc Phi Tiêu gây 58.555% sức mạnh kỹ năng mỗi tiêu",
-          "Nhiễm kịch độc 14.6387% sức mạnh kỹ năng/giây (2 giây) và làm chậm 17.5%",
+          "Phóng 2 Độc Phi Tiêu gây 70% sức mạnh kỹ năng mỗi tiêu",
+          "Mỗi tiêu cộng 1 tầng và làm chậm 17.5% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Hồi chiêu: 2 giây"
         ]
       },
@@ -3654,15 +3670,17 @@
           "cooldown": 1.8,
           "speed_pct": 274,
           "vfx_scale": 0.1025,
-          "damage_pct": 71.1025,
+          "damage_pct": 77.5,
           "volley_interval": 0.12,
           "projectile_count": 3
         },
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 16.73,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 1
           },
           {
             "id": "slow",
@@ -3672,13 +3690,13 @@
         ],
         "description_rows": [
           "Single-target volley: 3 dart(s) (0.12s interval, range 825px)",
-          "Damage 71.1025% skill power",
-          "Poison 16.73% skill power/s for 2s | Slow 19% (2s)",
+          "Damage 77.5% skill power",
+          "Each hit adds one poison stack (10% skill power/s, 3s, max 15) | Slow 19% (2s)",
           "CD 1.8s"
         ],
         "ui_description_rows": [
-          "Phóng 3 Độc Phi Tiêu gây 71.1025% sức mạnh kỹ năng mỗi tiêu",
-          "Nhiễm kịch độc 16.73% sức mạnh kỹ năng/giây (2 giây) và làm chậm 19%",
+          "Phóng 3 Độc Phi Tiêu gây 77.5% sức mạnh kỹ năng mỗi tiêu",
+          "Mỗi tiêu cộng 1 tầng và làm chậm 19% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Hồi chiêu: 1.8 giây"
         ]
       },
@@ -3690,15 +3708,17 @@
           "cooldown": 1.6,
           "speed_pct": 292,
           "vfx_scale": 0.105,
-          "damage_pct": 83.65,
+          "damage_pct": 85,
           "volley_interval": 0.1,
           "projectile_count": 3
         },
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 18.8212,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 1
           },
           {
             "id": "slow",
@@ -3708,13 +3728,13 @@
         ],
         "description_rows": [
           "Single-target volley: 3 dart(s) (0.1s interval, range 850px)",
-          "Damage 83.65% skill power",
-          "Poison 18.8212% skill power/s for 2s | Slow 20% (2s)",
+          "Damage 85% skill power",
+          "Each hit adds one poison stack (10% skill power/s, 3s, max 15) | Slow 20% (2s)",
           "CD 1.6s"
         ],
         "ui_description_rows": [
-          "Phóng 3 Độc Phi Tiêu gây 83.65% sức mạnh kỹ năng mỗi tiêu",
-          "Nhiễm kịch độc 18.8212% sức mạnh kỹ năng/giây (2 giây) và làm chậm 20%",
+          "Phóng 3 Độc Phi Tiêu gây 85% sức mạnh kỹ năng mỗi tiêu",
+          "Mỗi tiêu cộng 1 tầng và làm chậm 20% trong 2 giây. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Hồi chiêu: 1.6 giây"
         ]
       }
@@ -3726,7 +3746,7 @@
       }
     ],
     "element": "wood",
-    "ui_description": "Phóng liên hoàn Độc Phi Tiêu nhắm chuẩn vào kẻ thù, gây sát thương trực tiếp kèm kịch độc và làm chậm. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "ui_description": "Phi tiêu gây sát thương, làm chậm và cộng 1 tầng độc mỗi lần trúng. Mỗi tầng gây 10% sức mạnh kỹ năng mỗi giây, tối đa 15 tầng. Trúng tiếp làm mới độc trong 3 giây. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -3798,8 +3818,8 @@
       }
     ],
     "element": "wood",
-    "description": "Triệu hồi Hư Ảnh Liên Nỏ phá vỡ Vòng Ma Pháp Độc trước mặt, tuôn trào vô số mũi tên khí độc bay song song diện rộng đẩy lùi nhẹ kẻ địch và gia tăng Né Tránh bản thân. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
-    "ui_description": "Triệu hồi Hư Ảnh Liên Nỏ phá vỡ Vòng Ma Pháp Độc trước mặt, tuôn trào vô số mũi tên khí độc bay song song diện rộng đẩy lùi nhẹ kẻ địch và gia tăng Né Tránh bản thân. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "description": "Liên nỏ bắn tên song song, đẩy lùi, làm chậm và tăng né tránh. Mỗi mũi có 30% cơ hội cộng 1 tầng độc trong 3 giây, tối đa 15 tầng chung với phi tiêu và độc châm. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "ui_description": "Liên nỏ bắn tên song song, đẩy lùi, làm chậm và tăng né tránh. Mỗi mũi có 30% cơ hội cộng 1 tầng độc trong 3 giây, tối đa 15 tầng chung với phi tiêu và độc châm. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
     "levels": [
       {
         "level": 1,
@@ -3810,7 +3830,7 @@
           "cooldown": 6.5,
           "speed_pct": 330,
           "vfx_scale": 0.28,
-          "damage_pct": 7.5285,
+          "damage_pct": 12,
           "arrow_count": 10,
           "arrow_interval": 0.04,
           "corridor_width": 110,
@@ -3829,8 +3849,10 @@
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 18.403,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 0.3
           },
           {
             "id": "slow",
@@ -3840,13 +3862,14 @@
         ],
         "description_rows": [
           "Phantom Crossbow shatters Poison Ring -> 10 parallel energy arrows (width 110px, range 800px, pierce=1)",
-          "Damage 7.5285% skill power/arrow (0.4x from 3rd hit) + light knockback 18px",
-          "Poison 18.403% skill power/s (2s) | Slow 15% (2s) | Self Dodge +15% (2.5s)",
+          "Damage 12% skill power/arrow (0.4x from 3rd hit) + light knockback 18px",
+          "30% chance per arrow adds one poison stack (10% skill power/s, 3s, max 15) | Slow 15% (2s) | Self Dodge +15% (2.5s)",
           "CD 6.5s"
         ],
         "ui_description_rows": [
           "Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 10 mũi tên khí độc bay song song (bề rộng 110 đơn vị)",
-          "Mỗi mũi gây 7.5285% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 18 đơn vị kèm kịch độc 18.403% sức mạnh kỹ năng/giây",
+          "Mỗi tên gây 12% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 18 đơn vị và làm chậm 15% trong 2 giây.",
+          "Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Tăng +15% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 6.5 giây"
         ]
       },
@@ -3859,7 +3882,7 @@
           "cooldown": 6,
           "speed_pct": 330,
           "vfx_scale": 0.28,
-          "damage_pct": 8.7833,
+          "damage_pct": 14,
           "arrow_count": 12,
           "arrow_interval": 0.04,
           "corridor_width": 120,
@@ -3878,8 +3901,10 @@
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 20.9125,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 0.3
           },
           {
             "id": "slow",
@@ -3889,13 +3914,14 @@
         ],
         "description_rows": [
           "Phantom Crossbow shatters Poison Ring -> 12 parallel energy arrows (width 120px, range 830px, pierce=1)",
-          "Damage 8.7833% skill power/arrow (0.4x from 3rd hit) + light knockback 20px",
-          "Poison 20.9125% skill power/s (2s) | Slow 17.5% (2s) | Self Dodge +17.5% (2.5s)",
+          "Damage 14% skill power/arrow (0.4x from 3rd hit) + light knockback 20px",
+          "30% chance per arrow adds one poison stack (10% skill power/s, 3s, max 15) | Slow 17.5% (2s) | Self Dodge +17.5% (2.5s)",
           "CD 6s"
         ],
         "ui_description_rows": [
           "Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 12 mũi tên khí độc bay song song (bề rộng 120 đơn vị)",
-          "Mỗi mũi gây 8.7833% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 20 đơn vị kèm kịch độc 20.9125% sức mạnh kỹ năng/giây",
+          "Mỗi tên gây 14% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 20 đơn vị và làm chậm 17.5% trong 2 giây.",
+          "Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Tăng +17.5% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 6 giây"
         ]
       },
@@ -3908,7 +3934,7 @@
           "cooldown": 5.5,
           "speed_pct": 330,
           "vfx_scale": 0.28,
-          "damage_pct": 10.038,
+          "damage_pct": 16,
           "arrow_count": 14,
           "arrow_interval": 0.04,
           "corridor_width": 130,
@@ -3927,8 +3953,10 @@
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 23.422,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 0.3
           },
           {
             "id": "slow",
@@ -3938,13 +3966,14 @@
         ],
         "description_rows": [
           "Phantom Crossbow shatters Poison Ring -> 14 parallel energy arrows (width 130px, range 860px, pierce=1)",
-          "Damage 10.038% skill power/arrow (0.4x from 3rd hit) + light knockback 22px",
-          "Poison 23.422% skill power/s (2s) | Slow 20% (2s) | Self Dodge +20% (2.5s)",
+          "Damage 16% skill power/arrow (0.4x from 3rd hit) + light knockback 22px",
+          "30% chance per arrow adds one poison stack (10% skill power/s, 3s, max 15) | Slow 20% (2s) | Self Dodge +20% (2.5s)",
           "CD 5.5s"
         ],
         "ui_description_rows": [
           "Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 14 mũi tên khí độc bay song song (bề rộng 130 đơn vị)",
-          "Mỗi mũi gây 10.038% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 22 đơn vị kèm kịch độc 23.422% sức mạnh kỹ năng/giây",
+          "Mỗi tên gây 16% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 22 đơn vị và làm chậm 20% trong 2 giây.",
+          "Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Tăng +20% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 5.5 giây"
         ]
       },
@@ -3957,7 +3986,7 @@
           "cooldown": 5,
           "speed_pct": 330,
           "vfx_scale": 0.28,
-          "damage_pct": 11.2927,
+          "damage_pct": 18,
           "arrow_count": 16,
           "arrow_interval": 0.04,
           "corridor_width": 145,
@@ -3976,8 +4005,10 @@
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 25.9315,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 0.3
           },
           {
             "id": "slow",
@@ -3987,13 +4018,14 @@
         ],
         "description_rows": [
           "Phantom Crossbow shatters Poison Ring -> 16 parallel energy arrows (width 145px, range 890px, pierce=1)",
-          "Damage 11.2927% skill power/arrow (0.4x from 3rd hit) + light knockback 24px",
-          "Poison 25.9315% skill power/s (2s) | Slow 22.5% (2s) | Self Dodge +22.5% (2.5s)",
+          "Damage 18% skill power/arrow (0.4x from 3rd hit) + light knockback 24px",
+          "30% chance per arrow adds one poison stack (10% skill power/s, 3s, max 15) | Slow 22.5% (2s) | Self Dodge +22.5% (2.5s)",
           "CD 5s"
         ],
         "ui_description_rows": [
           "Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 16 mũi tên khí độc bay song song (bề rộng 145 đơn vị)",
-          "Mỗi mũi gây 11.2927% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 24 đơn vị kèm kịch độc 25.9315% sức mạnh kỹ năng/giây",
+          "Mỗi tên gây 18% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 24 đơn vị và làm chậm 22.5% trong 2 giây.",
+          "Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Tăng +22.5% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 5 giây"
         ]
       },
@@ -4006,7 +4038,7 @@
           "cooldown": 4.5,
           "speed_pct": 330,
           "vfx_scale": 0.28,
-          "damage_pct": 12.5475,
+          "damage_pct": 20,
           "arrow_count": 20,
           "arrow_interval": 0.04,
           "corridor_width": 160,
@@ -4025,8 +4057,10 @@
         "effects": [
           {
             "id": "poison",
-            "dps_pct": 29.2775,
-            "duration": 2
+            "dps_pct": 10,
+            "duration": 3,
+            "poison_stack_limit": 15,
+            "chance": 0.3
           },
           {
             "id": "slow",
@@ -4036,13 +4070,14 @@
         ],
         "description_rows": [
           "Phantom Crossbow shatters Poison Ring -> 20 parallel energy arrows (width 160px, range 920px, pierce=1)",
-          "Damage 12.5475% skill power/arrow (0.4x from 3rd hit) + light knockback 26px",
-          "Poison 29.2775% skill power/s (2s) | Slow 25% (2s) | Self Dodge +25% (2.5s)",
+          "Damage 20% skill power/arrow (0.4x from 3rd hit) + light knockback 26px",
+          "30% chance per arrow adds one poison stack (10% skill power/s, 3s, max 15) | Slow 25% (2s) | Self Dodge +25% (2.5s)",
           "CD 4.5s"
         ],
         "ui_description_rows": [
           "Hư Ảnh Nỏ phá vỡ Vòng Ma Pháp Độc xả 20 mũi tên khí độc bay song song (bề rộng 160 đơn vị)",
-          "Mỗi mũi gây 12.5475% sức mạnh kỹ năng (từ mũi thứ 3 trúng cùng mục tiêu còn 40%), đẩy lùi nhẹ 26 đơn vị kèm kịch độc 29.2775% sức mạnh kỹ năng/giây",
+          "Mỗi tên gây 20% sức mạnh kỹ năng (còn 40% từ lần trúng thứ 3 trên cùng mục tiêu), đẩy lùi 26 đơn vị và làm chậm 25% trong 2 giây.",
+          "Mỗi mũi có 30% cơ hội cộng 1 tầng độc. Mỗi tầng độc gây 10% sức mạnh kỹ năng/giây trong 3 giây, tối đa 15 tầng.",
           "Tăng +25% Né Tránh bản thân trong 2.5 giây · Hồi chiêu: 4.5 giây"
         ]
       }
@@ -4110,24 +4145,24 @@
       }
     ],
     "element": "wood",
-    "description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +1% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
-    "ui_description": "Nội tại: Mọi kỹ năng của Độc Tôn đều gây Cấm Hồi Máu và tích điểm độc; tích đủ 3 điểm sẽ kích nổ AoE độc nhỏ đồng thời ghim lại 1 Phi Tiêu. Cứ mỗi 30 giây thu hồi toàn bộ Phi Tiêu, mỗi thanh tạo +0.5% HP tối đa Lá Chắn. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "description": "Kỹ năng cấm hồi máu và tích điểm độc. Đủ 3 điểm gây nổ và ghim 1 tiêu. Thu tiêu sau 15 giây hoặc khi đủ khiên. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa trong 5 giây, giới hạn 4–12% theo cấp. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "ui_description": "Kỹ năng cấm hồi máu và tích điểm độc. Đủ 3 điểm gây nổ và ghim 1 tiêu. Thu tiêu sau 15 giây hoặc khi đủ khiên. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa trong 5 giây, giới hạn 4–12% theo cấp. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
     "levels": [
       {
         "level": 1,
         "stats": {
-          "cooldown": 30,
-          "stack_icd": 0.15,
+          "cooldown": 15,
+          "stack_icd": 0.08,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.1,
+          "max_shield_pct": 0.04,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 6.0,
+          "shield_duration": 5,
           "max_visual_darts": 40,
           "anti_heal_duration": 2.5,
           "poison_burst_radius": 90,
           "poison_burst_stacks": 3,
           "shield_pct_per_dart": 0.005,
-          "dart_recall_interval": 30,
+          "dart_recall_interval": 15,
           "poison_burst_damage_pct": 46.0075
         },
         "passive_effects": [
@@ -4142,29 +4177,29 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (2.5s) & stack poison points",
           "At 3 points: small AoE burst 46.0075% skill power (r=90px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 10%, 6s)"
+          "Recall every 15s or at 8 darts. Shield 0.5% max HP per dart, up to 4% for 5s."
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 2.5 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 90 đơn vị) gây 46.0075% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 10% trong 6 giây)"
+          "Thu tiêu sau 15 giây hoặc khi đủ 8 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 4% trong 5 giây."
         ]
       },
       {
         "level": 2,
         "stats": {
-          "cooldown": 30,
-          "stack_icd": 0.15,
+          "cooldown": 15,
+          "stack_icd": 0.08,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.12,
+          "max_shield_pct": 0.06,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 6.5,
+          "shield_duration": 5,
           "max_visual_darts": 40,
           "anti_heal_duration": 3,
           "poison_burst_radius": 98,
           "poison_burst_stacks": 3,
           "shield_pct_per_dart": 0.005,
-          "dart_recall_interval": 30,
+          "dart_recall_interval": 15,
           "poison_burst_damage_pct": 54.3725
         },
         "passive_effects": [
@@ -4179,29 +4214,29 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (3s) & stack poison points",
           "At 3 points: small AoE burst 54.3725% skill power (r=98px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 12%, 6.5s)"
+          "Recall every 15s or at 12 darts. Shield 0.5% max HP per dart, up to 6% for 5s."
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 98 đơn vị) gây 54.3725% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 12% trong 6.5 giây)"
+          "Thu tiêu sau 15 giây hoặc khi đủ 12 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 6% trong 5 giây."
         ]
       },
       {
         "level": 3,
         "stats": {
-          "cooldown": 30,
-          "stack_icd": 0.15,
+          "cooldown": 15,
+          "stack_icd": 0.08,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.14,
+          "max_shield_pct": 0.08,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 7.0,
+          "shield_duration": 5,
           "max_visual_darts": 40,
           "anti_heal_duration": 3.5,
           "poison_burst_radius": 106,
           "poison_burst_stacks": 3,
           "shield_pct_per_dart": 0.005,
-          "dart_recall_interval": 30,
+          "dart_recall_interval": 15,
           "poison_burst_damage_pct": 62.7375
         },
         "passive_effects": [
@@ -4216,29 +4251,29 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (3.5s) & stack poison points",
           "At 3 points: small AoE burst 62.7375% skill power (r=106px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 14%, 7s)"
+          "Recall every 15s or at 16 darts. Shield 0.5% max HP per dart, up to 8% for 5s."
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 3.5 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 106 đơn vị) gây 62.7375% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 14% trong 7 giây)"
+          "Thu tiêu sau 15 giây hoặc khi đủ 16 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 8% trong 5 giây."
         ]
       },
       {
         "level": 4,
         "stats": {
-          "cooldown": 30,
-          "stack_icd": 0.15,
+          "cooldown": 15,
+          "stack_icd": 0.08,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.16,
+          "max_shield_pct": 0.1,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 7.5,
+          "shield_duration": 5,
           "max_visual_darts": 40,
           "anti_heal_duration": 4,
           "poison_burst_radius": 114,
           "poison_burst_stacks": 3,
           "shield_pct_per_dart": 0.005,
-          "dart_recall_interval": 30,
+          "dart_recall_interval": 15,
           "poison_burst_damage_pct": 75.285
         },
         "passive_effects": [
@@ -4253,29 +4288,29 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (4s) & stack poison points",
           "At 3 points: small AoE burst 75.285% skill power (r=114px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 16%, 7.5s)"
+          "Recall every 15s or at 20 darts. Shield 0.5% max HP per dart, up to 10% for 5s."
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 114 đơn vị) gây 75.285% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 16% trong 7.5 giây)"
+          "Thu tiêu sau 15 giây hoặc khi đủ 20 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 10% trong 5 giây."
         ]
       },
       {
         "level": 5,
         "stats": {
-          "cooldown": 30,
-          "stack_icd": 0.15,
+          "cooldown": 15,
+          "stack_icd": 0.08,
           "vfx_scale": 0.19,
-          "max_shield_pct": 0.2,
+          "max_shield_pct": 0.12,
           "burst_vfx_scale": 0.48,
-          "shield_duration": 8.0,
+          "shield_duration": 5,
           "max_visual_darts": 40,
           "anti_heal_duration": 4.5,
           "poison_burst_radius": 122,
           "poison_burst_stacks": 3,
           "shield_pct_per_dart": 0.005,
-          "dart_recall_interval": 30,
+          "dart_recall_interval": 15,
           "poison_burst_damage_pct": 87.8325
         },
         "passive_effects": [
@@ -4290,12 +4325,12 @@
         "description_rows": [
           "All Hero 4 skills apply 100% Anti-Heal (4.5s) & stack poison points",
           "At 3 points: small AoE burst 87.8325% skill power (r=122px) & embeds 1 Poison Dart",
-          "Every 30s: recalls all embedded darts -> +0.5% Max HP Shield/dart (cap 20%, 8s)"
+          "Recall every 15s or at 24 darts. Shield 0.5% max HP per dart, up to 12% for 5s."
         ],
         "ui_description_rows": [
           "Mọi kỹ năng áp đặt Cấm Hồi Máu 100% trong 4.5 giây và tích điểm độc",
           "Đủ 3 điểm kích nổ AoE nhỏ (bán kính 122 đơn vị) gây 87.8325% sức mạnh kỹ năng và ghim 1 Phi Tiêu",
-          "Mỗi 30 giây thu hồi toàn bộ Phi Tiêu: mỗi thanh cho +0.5% HP tối đa Lá Chắn (tối đa 20% trong 8 giây)"
+          "Thu tiêu sau 15 giây hoặc khi đủ 24 tiêu. Mỗi tiêu tạo lá chắn bằng 0,5% HP tối đa, giới hạn 12% trong 5 giây."
         ]
       }
     ],
@@ -4328,7 +4363,7 @@
     "deployment": {
       "type": "area"
     },
-    "description": "Triệu hồi Vạn Độc Thần Phong cuộn hút địch vào tâm bão, tăng Né Tránh bản thân, phóng xoáy hàng loạt độc châm cộng dồn kịch độc trước khi kích nổ Độc Bạo Thần Phong hất tung mục tiêu (gây thêm sát thương lên kẻ trúng độc và địch trong Lĩnh Vực). Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "description": "Lốc độc hút địch vào tâm và tăng né tránh. Mỗi độc châm cộng 1 tầng độc và kéo dài độc 0,5 giây. Đòn kết màn gây thêm sát thương lên địch nhiễm độc và địch trong Lĩnh Vực. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
     "vfx_frames": [
       "hero_4_skill_4a_frame_0",
       "hero_4_skill_4a_frame_1",
@@ -4375,15 +4410,13 @@
           "needle_damage_pct": 20.9125,
           "vortex_spin_speed": 400,
           "vortex_tick_count": 5,
-          "knockback_distance": 45,
-          "knockback_duration": 0.16,
           "vortex_tick_interval": 0.5,
-          "needle_poison_atk_pct": 6.692,
-          "needle_poison_dps_cap": 10000,
           "finale_domain_bonus_pct": 0.15,
           "finale_poisoned_bonus_pct": 0.35,
           "vortex_animation_duration": 1,
-          "needle_poison_duration_extension": 0.5
+          "needle_poison_duration_extension": 0.5,
+          "needle_poison_dps_pct": 10,
+          "poison_stack_limit": 15
         },
         "effects": [
           {
@@ -4400,13 +4433,13 @@
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=115px): 100.38% skill power total + inward pull 22px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 10% (2s) | Self Dodge +20% (3s)",
-          "Spiral needles: 4x 20.9125% skill power (delay 0.5s, 0.1s apart, r=26px, range 280px, +6.692% skill power poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 37.6425% skill power (+35% poisoned, +15% in Domain) + knockback 45px | CD 13.5s"
+          "Spiral needles: 4x 20.9125% skill power (delay 0.5s, 0.1s apart, r=26px, range 280px, +10% skill power poison DPS (max 15 stacks) & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 37.6425% skill power (+35% poisoned, +15% in Domain) | CD 13.5s"
         ],
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 100.38% sức mạnh kỹ năng, tăng +20% Né Tránh trong 3 giây",
-          "Mỗi nhịp làm chậm 10% (2 giây), có 20% làm choáng nhẹ; phóng xoáy 4 độc châm (20.9125% sức mạnh kỹ năng/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 37.6425% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 13.5 giây"
+          "Mỗi nhịp làm chậm 10% (2 giây), có 20% làm choáng nhẹ; phóng xoáy 4 độc châm (20.9125% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 37.6425% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 13.5 giây"
         ]
       },
       {
@@ -4432,15 +4465,13 @@
           "needle_damage_pct": 23.0038,
           "vortex_spin_speed": 400,
           "vortex_tick_count": 5,
-          "knockback_distance": 50,
-          "knockback_duration": 0.16,
           "vortex_tick_interval": 0.5,
-          "needle_poison_atk_pct": 6.692,
-          "needle_poison_dps_cap": 10000,
           "finale_domain_bonus_pct": 0.15,
           "finale_poisoned_bonus_pct": 0.35,
           "vortex_animation_duration": 1,
-          "needle_poison_duration_extension": 0.5
+          "needle_poison_duration_extension": 0.5,
+          "needle_poison_dps_pct": 10,
+          "poison_stack_limit": 15
         },
         "effects": [
           {
@@ -4457,13 +4488,13 @@
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=125px): 108.745% skill power total + inward pull 25px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 15% (2.2s) | Self Dodge +21% (3s)",
-          "Spiral needles: 5x 23.0038% skill power (delay 0.5s, 0.1s apart, r=27px, range 305px, +6.692% skill power poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 43.498% skill power (+35% poisoned, +15% in Domain) + knockback 50px | CD 12.6s"
+          "Spiral needles: 5x 23.0038% skill power (delay 0.5s, 0.1s apart, r=27px, range 305px, +10% skill power poison DPS (max 15 stacks) & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 43.498% skill power (+35% poisoned, +15% in Domain) | CD 12.6s"
         ],
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 108.745% sức mạnh kỹ năng, tăng +21% Né Tránh trong 3 giây",
-          "Mỗi nhịp làm chậm 15% (2.2 giây), có 20% làm choáng nhẹ; phóng xoáy 5 độc châm (23.0038% sức mạnh kỹ năng/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 43.498% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 12.6 giây"
+          "Mỗi nhịp làm chậm 15% (2.2 giây), có 20% làm choáng nhẹ; phóng xoáy 5 độc châm (23.0038% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 43.498% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 12.6 giây"
         ]
       },
       {
@@ -4489,15 +4520,13 @@
           "needle_damage_pct": 25.095,
           "vortex_spin_speed": 400,
           "vortex_tick_count": 5,
-          "knockback_distance": 55,
-          "knockback_duration": 0.16,
           "vortex_tick_interval": 0.5,
-          "needle_poison_atk_pct": 6.692,
-          "needle_poison_dps_cap": 10000,
           "finale_domain_bonus_pct": 0.15,
           "finale_poisoned_bonus_pct": 0.35,
           "vortex_animation_duration": 1,
-          "needle_poison_duration_extension": 0.5
+          "needle_poison_duration_extension": 0.5,
+          "needle_poison_dps_pct": 10,
+          "poison_stack_limit": 15
         },
         "effects": [
           {
@@ -4514,13 +4543,13 @@
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=135px): 117.11% skill power total + inward pull 28px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 20% (2.4s) | Self Dodge +22.5% (3s)",
-          "Spiral needles: 6x 25.095% skill power (delay 0.5s, 0.1s apart, r=28px, range 330px, +6.692% skill power poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 50.19% skill power (+35% poisoned, +15% in Domain) + knockback 55px | CD 11.7s"
+          "Spiral needles: 6x 25.095% skill power (delay 0.5s, 0.1s apart, r=28px, range 330px, +10% skill power poison DPS (max 15 stacks) & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 50.19% skill power (+35% poisoned, +15% in Domain) | CD 11.7s"
         ],
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 117.11% sức mạnh kỹ năng, tăng +22.5% Né Tránh trong 3 giây",
-          "Mỗi nhịp làm chậm 20% (2.4 giây), có 20% làm choáng nhẹ; phóng xoáy 6 độc châm (25.095% sức mạnh kỹ năng/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 50.19% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 11.7 giây"
+          "Mỗi nhịp làm chậm 20% (2.4 giây), có 20% làm choáng nhẹ; phóng xoáy 6 độc châm (25.095% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 50.19% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 11.7 giây"
         ]
       },
       {
@@ -4546,15 +4575,13 @@
           "needle_damage_pct": 29.2775,
           "vortex_spin_speed": 400,
           "vortex_tick_count": 5,
-          "knockback_distance": 60,
-          "knockback_duration": 0.16,
           "vortex_tick_interval": 0.5,
-          "needle_poison_atk_pct": 6.692,
-          "needle_poison_dps_cap": 10000,
           "finale_domain_bonus_pct": 0.15,
           "finale_poisoned_bonus_pct": 0.35,
           "vortex_animation_duration": 1,
-          "needle_poison_duration_extension": 0.5
+          "needle_poison_duration_extension": 0.5,
+          "needle_poison_dps_pct": 10,
+          "poison_stack_limit": 15
         },
         "effects": [
           {
@@ -4571,13 +4598,13 @@
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=145px): 125.475% skill power total + inward pull 31px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 25% (2.6s) | Self Dodge +24% (3s)",
-          "Spiral needles: 7x 29.2775% skill power (delay 0.5s, 0.1s apart, r=29px, range 355px, +6.692% skill power poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 56.0455% skill power (+35% poisoned, +15% in Domain) + knockback 60px | CD 10.8s"
+          "Spiral needles: 7x 29.2775% skill power (delay 0.5s, 0.1s apart, r=29px, range 355px, +10% skill power poison DPS (max 15 stacks) & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 56.0455% skill power (+35% poisoned, +15% in Domain) | CD 10.8s"
         ],
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 125.475% sức mạnh kỹ năng, tăng +24% Né Tránh trong 3 giây",
-          "Mỗi nhịp làm chậm 25% (2.6 giây), có 20% làm choáng nhẹ; phóng xoáy 7 độc châm (29.2775% sức mạnh kỹ năng/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 56.0455% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 10.8 giây"
+          "Mỗi nhịp làm chậm 25% (2.6 giây), có 20% làm choáng nhẹ; phóng xoáy 7 độc châm (29.2775% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 56.0455% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 10.8 giây"
         ]
       },
       {
@@ -4603,15 +4630,13 @@
           "needle_damage_pct": 33.46,
           "vortex_spin_speed": 400,
           "vortex_tick_count": 5,
-          "knockback_distance": 65,
-          "knockback_duration": 0.16,
           "vortex_tick_interval": 0.5,
-          "needle_poison_atk_pct": 6.692,
-          "needle_poison_dps_cap": 10000,
           "finale_domain_bonus_pct": 0.15,
           "finale_poisoned_bonus_pct": 0.35,
           "vortex_animation_duration": 1,
-          "needle_poison_duration_extension": 0.5
+          "needle_poison_duration_extension": 0.5,
+          "needle_poison_dps_pct": 10,
+          "poison_stack_limit": 15
         },
         "effects": [
           {
@@ -4628,13 +4653,13 @@
         "description_rows": [
           "Venom cyclone (2.5s, 5 ticks, r=155px): 133.84% skill power total + inward pull 34px/tick; spin 400 deg/s",
           "Each tick: 20% stun 0.1s | Slow 30% (3s) | Self Dodge +25% (3s)",
-          "Spiral needles: 8x 33.46% skill power (delay 0.5s, 0.1s apart, r=30px, range 380px, +6.692% skill power poison DPS & +0.5s)",
-          "Finale Độc Bạo at 2.5s: 62.7375% skill power (+35% poisoned, +15% in Domain) + knockback 65px | CD 9.6s"
+          "Spiral needles: 8x 33.46% skill power (delay 0.5s, 0.1s apart, r=30px, range 380px, +10% skill power poison DPS (max 15 stacks) & +0.5s)",
+          "Finale Độc Bạo at 2.5s: 62.7375% skill power (+35% poisoned, +15% in Domain) | CD 9.6s"
         ],
         "ui_description_rows": [
           "Triệu hồi cuồng phong độc 2.5 giây cuộn hút địch vào tâm gây tổng 133.84% sức mạnh kỹ năng, tăng +25% Né Tránh trong 3 giây",
-          "Mỗi nhịp làm chậm 30% (3 giây), có 20% làm choáng nhẹ; phóng xoáy 8 độc châm (33.46% sức mạnh kỹ năng/châm) cộng dồn độc tố",
-          "Kết màn bùng nổ Độc Bạo Thần Phong gây 62.7375% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) và hất tung địch · Hồi chiêu: 9.6 giây"
+          "Mỗi nhịp làm chậm 30% (3 giây), có 20% làm choáng nhẹ; phóng xoáy 8 độc châm (33.46% sức mạnh kỹ năng/châm) mỗi châm cộng 1 tầng độc (10% sức mạnh kỹ năng/giây, tối đa 15 tầng) và gia hạn 0,5 giây",
+          "Kết màn bùng nổ Độc Bạo Thần Phong gây 62.7375% sức mạnh kỹ năng (+35% với địch trúng độc, +15% trong Lĩnh Vực) · Hồi chiêu: 9.6 giây"
         ]
       }
     ],
@@ -4649,7 +4674,7 @@
       }
     ],
     "element": "wood",
-    "ui_description": "Triệu hồi Vạn Độc Thần Phong cuộn hút địch vào tâm bão, tăng Né Tránh bản thân, phóng xoáy hàng loạt độc châm cộng dồn kịch độc trước khi kích nổ Độc Bạo Thần Phong hất tung mục tiêu (gây thêm sát thương lên kẻ trúng độc và địch trong Lĩnh Vực). Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
+    "ui_description": "Lốc độc hút địch vào tâm và tăng né tránh. Mỗi độc châm cộng 1 tầng độc và kéo dài độc 0,5 giây. Đòn kết màn gây thêm sát thương lên địch nhiễm độc và địch trong Lĩnh Vực. Trọng số theo chỉ số chuẩn của Hồn Sư: 70% Tốc đánh, 30% Công.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -5043,12 +5068,12 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=125px, range 800px)",
-          "Damage 69.745% skill power | Light knockback 40px (0.16s)",
+          "1 ice meteor(s), 0.35s delay, 125px radius, 800px range",
+          "Each deals 69.745% skill power and knocks back 40px",
           "CD 6s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 69.745% sức mạnh kỹ năng (bán kính 125 đơn vị), đẩy lùi nhẹ 40 đơn vị",
+          "Thả 1 thiên thạch, mỗi viên gây 69.745% sức mạnh kỹ năng trong bán kính 125 và đẩy lùi 40 đơn vị",
           "Hồi chiêu: 6 giây"
         ]
       },
@@ -5070,14 +5095,12 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=145px, range 825px)",
-          "Damage 80.475% skill power | Light knockback 45px (0.16s)",
-          "+1 flank ice bolt(s) at 40% main dmg + slow 30% 2s",
+          "1 ice meteor(s), 0.35s delay, 145px radius, 825px range",
+          "Each deals 80.475% skill power and knocks back 45px",
           "CD 5.6s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 80.475% sức mạnh kỹ năng (bán kính 145 đơn vị), đẩy lùi nhẹ 45 đơn vị",
-          "Gọi thêm 1 luồng băng phụ (40% sát thương chính, làm chậm 30%)",
+          "Thả 1 thiên thạch, mỗi viên gây 80.475% sức mạnh kỹ năng trong bán kính 145 và đẩy lùi 45 đơn vị",
           "Hồi chiêu: 5.6 giây"
         ]
       },
@@ -5099,14 +5122,12 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=165px, range 850px)",
-          "Damage 91.205% skill power | Light knockback 50px (0.16s)",
-          "+2 flank ice bolt(s) at 40% main dmg + slow 30% 2s",
+          "2 ice meteor(s), 0.35s delay, 165px radius, 850px range",
+          "Each deals 91.205% skill power and knocks back 50px",
           "CD 5.2s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 91.205% sức mạnh kỹ năng (bán kính 165 đơn vị), đẩy lùi nhẹ 50 đơn vị",
-          "Gọi thêm 2 luồng băng phụ (40% sát thương chính, làm chậm 30%)",
+          "Thả 2 thiên thạch, mỗi viên gây 91.205% sức mạnh kỹ năng trong bán kính 165 và đẩy lùi 50 đơn vị",
           "Hồi chiêu: 5.2 giây"
         ]
       },
@@ -5128,14 +5149,12 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=185px, range 875px)",
-          "Damage 101.935% skill power | Light knockback 55px (0.16s)",
-          "+3 flank ice bolt(s) at 40% main dmg + slow 30% 2s",
+          "2 ice meteor(s), 0.35s delay, 185px radius, 875px range",
+          "Each deals 101.935% skill power and knocks back 55px",
           "CD 4.8s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 101.935% sức mạnh kỹ năng (bán kính 185 đơn vị), đẩy lùi nhẹ 55 đơn vị",
-          "Gọi thêm 3 luồng băng phụ (40% sát thương chính, làm chậm 30%)",
+          "Thả 2 thiên thạch, mỗi viên gây 101.935% sức mạnh kỹ năng trong bán kính 185 và đẩy lùi 55 đơn vị",
           "Hồi chiêu: 4.8 giây"
         ]
       },
@@ -5158,14 +5177,12 @@
           "knockback_duration": 0.16
         },
         "description_rows": [
-          "Falling AoE meteor (delay 0.35s, r=205px, range 900px)",
-          "Damage 112.665% skill power | Light knockback 60px (0.16s)",
-          "+4 flank ice bolt(s) at 40% main dmg + slow 30% 2s",
+          "3 ice meteor(s), 0.35s delay, 205px radius, 900px range",
+          "Each deals 112.665% skill power and knocks back 60px",
           "CD 4.2s"
         ],
         "ui_description_rows": [
-          "Thiên Băng rơi xuống nổ 112.665% sức mạnh kỹ năng (bán kính 205 đơn vị), đẩy lùi nhẹ 60 đơn vị",
-          "Gọi thêm 4 luồng băng phụ (40% sát thương chính, làm chậm 30%)",
+          "Thả 3 thiên thạch, mỗi viên gây 112.665% sức mạnh kỹ năng trong bán kính 205 và đẩy lùi 60 đơn vị",
           "Hồi chiêu: 4.2 giây"
         ]
       }
@@ -5181,8 +5198,8 @@
       }
     ],
     "element": "water",
-    "description": "Triệu hoán Thiên Băng Vẫn Thạch từ thiên khung giáng xuống đập nát và chấn lùi đội hình địch, từ tầng 2 gọi thêm luồng băng tiễn hỗ trợ xung quanh. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
-    "ui_description": "Triệu hoán Thiên Băng Vẫn Thạch từ thiên khung giáng xuống đập nát và chấn lùi đội hình địch, từ tầng 2 gọi thêm luồng băng tiễn hỗ trợ xung quanh. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
+    "description": "Thiên thạch băng gây sát thương diện rộng và đẩy lùi. Thả 1 viên ở cấp 1–2, 2 viên ở cấp 3–4 và 3 viên ở cấp 5. Mỗi viên gây đủ sát thương. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
+    "ui_description": "Thiên thạch băng gây sát thương diện rộng và đẩy lùi. Thả 1 viên ở cấp 1–2, 2 viên ở cấp 3–4 và 3 viên ở cấp 5. Mỗi viên gây đủ sát thương. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -5278,8 +5295,8 @@
       }
     ],
     "element": "water",
-    "description": "Triệu hồi Băng Lăng Kính lơ lửng phóng Xiềng Xích Hàn Băng liên kết cụm địch, chia sẻ sát thương và suy giảm mạnh giáp, tốc đánh, tốc chạy trước khi vỡ tan đóng băng diện rộng. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
-    "ui_description": "Triệu hồi Băng Lăng Kính lơ lửng phóng Xiềng Xích Hàn Băng liên kết cụm địch, chia sẻ sát thương và suy giảm mạnh giáp, tốc đánh, tốc chạy trước khi vỡ tan đóng băng diện rộng. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
+    "description": "Liên kết 3–7 mục tiêu trong 6–8 giây. Cả nhóm giảm 20% DEF, cộng 3 điểm phần trăm cho mỗi mục tiêu phụ còn sống. Mục tiêu chính chịu đủ sát thương. Mỗi mục tiêu phụ nhận thêm 30% sát thương từ mục tiêu chính. Kính vỡ gây sát thương và đóng băng. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
+    "ui_description": "Liên kết 3–7 mục tiêu trong 6–8 giây. Cả nhóm giảm 20% DEF, cộng 3 điểm phần trăm cho mỗi mục tiêu phụ còn sống. Mục tiêu chính chịu đủ sát thương. Mỗi mục tiêu phụ nhận thêm 30% sát thương từ mục tiêu chính. Kính vỡ gây sát thương và đóng băng. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
     "levels": [
       {
         "level": 1,
@@ -5291,10 +5308,10 @@
           "vfx_scale": 0.36,
           "damage_pct": 69.745,
           "chain_radius": 260,
-          "def_reduction": 0.15,
+          "def_reduction": 0.2,
           "shatter_radius": 90,
-          "tether_duration": 3.5,
-          "damage_share_pct": 0.12,
+          "tether_duration": 6.0,
+          "damage_share_pct": 0.3,
           "attack_speed_slow": 0.2,
           "impact_stun_chance": 0.5,
           "knockback_distance": 45,
@@ -5303,17 +5320,18 @@
           "impact_stun_duration": 0.1,
           "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.35,
-          "single_target_shatter_mult": 1.5
+          "single_target_shatter_mult": 1.5,
+          "def_reduction_per_link": 0.03
         },
         "description_rows": [
-          "Glacial Prism + 3 frost chains (r=260px, 3.5s) | Opening knockback 45px + 50% stun 0.1s",
-          "DEF -15% | ATK_SPD -20% | Slow 20% | Damage Share 12%",
-          "Shatter: 69.745% skill power (1.5x solo Boss, r=90px) + Freeze 0.35s",
+          "Glacial Prism + 3 targets including primary (r=260px, 6s) | Opening knockback 45px + 50% stun 0.1s",
+          "DEF -20% plus 3 percentage points per living secondary target | ATK_SPD -20% | Slow 20% | Primary damage shared to each secondary target: 30%",
+          "Shatter: 69.745% skill power (1.5x with at most one linked survivor, r=90px) + Freeze 0.35s",
           "CD 14s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 3 mục tiêu trong 3.5 giây (đẩy lùi nhẹ 45 đơn vị lúc giáng thế)",
-          "Phá 15% Phòng Thủ, giảm 20% Tốc Đánh, làm chậm 20% và chia sẻ 12% sát thương qua xích",
+          "Dựng Băng Lăng Kính khóa xích tối đa 3 mục tiêu trong 6 giây (đẩy lùi nhẹ 45 đơn vị lúc giáng thế)",
+          "Giảm 20% DEF, thêm 3 điểm % mỗi mục tiêu phụ còn sống. Giảm 20% tốc đánh và 20% tốc chạy. Mục tiêu chính chịu đủ sát thương, mỗi mục tiêu phụ nhận thêm 30% sát thương từ mục tiêu chính.",
           "Vỡ kính gây 69.745% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.35 giây · Hồi chiêu: 14 giây"
         ]
       },
@@ -5327,10 +5345,10 @@
           "vfx_scale": 0.36,
           "damage_pct": 83.694,
           "chain_radius": 280,
-          "def_reduction": 0.175,
+          "def_reduction": 0.2,
           "shatter_radius": 90,
-          "tether_duration": 4,
-          "damage_share_pct": 0.14,
+          "tether_duration": 6.5,
+          "damage_share_pct": 0.3,
           "attack_speed_slow": 0.225,
           "impact_stun_chance": 0.5,
           "knockback_distance": 50,
@@ -5339,17 +5357,18 @@
           "impact_stun_duration": 0.1,
           "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.4,
-          "single_target_shatter_mult": 1.5
+          "single_target_shatter_mult": 1.5,
+          "def_reduction_per_link": 0.03
         },
         "description_rows": [
-          "Glacial Prism + 4 frost chains (r=280px, 4s) | Opening knockback 50px + 50% stun 0.1s",
-          "DEF -17.5% | ATK_SPD -22.5% | Slow 24% | Damage Share 14%",
-          "Shatter: 83.694% skill power (1.5x solo Boss, r=90px) + Freeze 0.4s",
+          "Glacial Prism + 4 targets including primary (r=280px, 6.5s) | Opening knockback 50px + 50% stun 0.1s",
+          "DEF -20% plus 3 percentage points per living secondary target | ATK_SPD -22.5% | Slow 24% | Primary damage shared to each secondary target: 30%",
+          "Shatter: 83.694% skill power (1.5x with at most one linked survivor, r=90px) + Freeze 0.4s",
           "CD 13.5s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 4 mục tiêu trong 4 giây (đẩy lùi nhẹ 50 đơn vị lúc giáng thế)",
-          "Phá 17.5% Phòng Thủ, giảm 22.5% Tốc Đánh, làm chậm 24% và chia sẻ 14% sát thương qua xích",
+          "Dựng Băng Lăng Kính khóa xích tối đa 4 mục tiêu trong 6.5 giây (đẩy lùi nhẹ 50 đơn vị lúc giáng thế)",
+          "Giảm 20% DEF, thêm 3 điểm % mỗi mục tiêu phụ còn sống. Giảm 22.5% tốc đánh và 24% tốc chạy. Mục tiêu chính chịu đủ sát thương, mỗi mục tiêu phụ nhận thêm 30% sát thương từ mục tiêu chính.",
           "Vỡ kính gây 83.694% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.4 giây · Hồi chiêu: 13.5 giây"
         ]
       },
@@ -5365,8 +5384,8 @@
           "chain_radius": 300,
           "def_reduction": 0.2,
           "shatter_radius": 90,
-          "tether_duration": 4.5,
-          "damage_share_pct": 0.16,
+          "tether_duration": 7.0,
+          "damage_share_pct": 0.3,
           "attack_speed_slow": 0.25,
           "impact_stun_chance": 0.5,
           "knockback_distance": 55,
@@ -5375,17 +5394,18 @@
           "impact_stun_duration": 0.1,
           "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.45,
-          "single_target_shatter_mult": 1.5
+          "single_target_shatter_mult": 1.5,
+          "def_reduction_per_link": 0.03
         },
         "description_rows": [
-          "Glacial Prism + 5 frost chains (r=300px, 4.5s) | Opening knockback 55px + 50% stun 0.1s",
-          "DEF -20% | ATK_SPD -25% | Slow 28% | Damage Share 16%",
-          "Shatter: 98.716% skill power (1.5x solo Boss, r=90px) + Freeze 0.45s",
+          "Glacial Prism + 5 targets including primary (r=300px, 7s) | Opening knockback 55px + 50% stun 0.1s",
+          "DEF -20% plus 3 percentage points per living secondary target | ATK_SPD -25% | Slow 28% | Primary damage shared to each secondary target: 30%",
+          "Shatter: 98.716% skill power (1.5x with at most one linked survivor, r=90px) + Freeze 0.45s",
           "CD 13s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 5 mục tiêu trong 4.5 giây (đẩy lùi nhẹ 55 đơn vị lúc giáng thế)",
-          "Phá 20% Phòng Thủ, giảm 25% Tốc Đánh, làm chậm 28% và chia sẻ 16% sát thương qua xích",
+          "Dựng Băng Lăng Kính khóa xích tối đa 5 mục tiêu trong 7 giây (đẩy lùi nhẹ 55 đơn vị lúc giáng thế)",
+          "Giảm 20% DEF, thêm 3 điểm % mỗi mục tiêu phụ còn sống. Giảm 25% tốc đánh và 28% tốc chạy. Mục tiêu chính chịu đủ sát thương, mỗi mục tiêu phụ nhận thêm 30% sát thương từ mục tiêu chính.",
           "Vỡ kính gây 98.716% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.45 giây · Hồi chiêu: 13 giây"
         ]
       },
@@ -5399,10 +5419,10 @@
           "vfx_scale": 0.36,
           "damage_pct": 115.884,
           "chain_radius": 320,
-          "def_reduction": 0.225,
+          "def_reduction": 0.2,
           "shatter_radius": 90,
-          "tether_duration": 5,
-          "damage_share_pct": 0.18,
+          "tether_duration": 7.5,
+          "damage_share_pct": 0.3,
           "attack_speed_slow": 0.275,
           "impact_stun_chance": 0.5,
           "knockback_distance": 60,
@@ -5411,17 +5431,18 @@
           "impact_stun_duration": 0.1,
           "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.5,
-          "single_target_shatter_mult": 1.5
+          "single_target_shatter_mult": 1.5,
+          "def_reduction_per_link": 0.03
         },
         "description_rows": [
-          "Glacial Prism + 6 frost chains (r=320px, 5s) | Opening knockback 60px + 50% stun 0.1s",
-          "DEF -22.5% | ATK_SPD -27.5% | Slow 32% | Damage Share 18%",
-          "Shatter: 115.884% skill power (1.5x solo Boss, r=90px) + Freeze 0.5s",
+          "Glacial Prism + 6 targets including primary (r=320px, 7.5s) | Opening knockback 60px + 50% stun 0.1s",
+          "DEF -20% plus 3 percentage points per living secondary target | ATK_SPD -27.5% | Slow 32% | Primary damage shared to each secondary target: 30%",
+          "Shatter: 115.884% skill power (1.5x with at most one linked survivor, r=90px) + Freeze 0.5s",
           "CD 12.5s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 6 mục tiêu trong 5 giây (đẩy lùi nhẹ 60 đơn vị lúc giáng thế)",
-          "Phá 22.5% Phòng Thủ, giảm 27.5% Tốc Đánh, làm chậm 32% và chia sẻ 18% sát thương qua xích",
+          "Dựng Băng Lăng Kính khóa xích tối đa 6 mục tiêu trong 7.5 giây (đẩy lùi nhẹ 60 đơn vị lúc giáng thế)",
+          "Giảm 20% DEF, thêm 3 điểm % mỗi mục tiêu phụ còn sống. Giảm 27.5% tốc đánh và 32% tốc chạy. Mục tiêu chính chịu đủ sát thương, mỗi mục tiêu phụ nhận thêm 30% sát thương từ mục tiêu chính.",
           "Vỡ kính gây 115.884% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.5 giây · Hồi chiêu: 12.5 giây"
         ]
       },
@@ -5435,10 +5456,10 @@
           "vfx_scale": 0.36,
           "damage_pct": 134.125,
           "chain_radius": 340,
-          "def_reduction": 0.25,
+          "def_reduction": 0.2,
           "shatter_radius": 90,
-          "tether_duration": 5.5,
-          "damage_share_pct": 0.2,
+          "tether_duration": 8.0,
+          "damage_share_pct": 0.3,
           "attack_speed_slow": 0.3,
           "impact_stun_chance": 0.5,
           "knockback_distance": 65,
@@ -5447,17 +5468,18 @@
           "impact_stun_duration": 0.1,
           "min_early_shatter_time": 1.2,
           "shatter_freeze_duration": 0.55,
-          "single_target_shatter_mult": 1.5
+          "single_target_shatter_mult": 1.5,
+          "def_reduction_per_link": 0.03
         },
         "description_rows": [
-          "Glacial Prism + 7 frost chains (r=340px, 5.5s) | Opening knockback 65px + 50% stun 0.1s",
-          "DEF -25% | ATK_SPD -30% | Slow 36% | Damage Share 20%",
-          "Shatter: 134.125% skill power (1.5x solo Boss, r=90px) + Freeze 0.55s",
+          "Glacial Prism + 7 targets including primary (r=340px, 8s) | Opening knockback 65px + 50% stun 0.1s",
+          "DEF -20% plus 3 percentage points per living secondary target | ATK_SPD -30% | Slow 36% | Primary damage shared to each secondary target: 30%",
+          "Shatter: 134.125% skill power (1.5x with at most one linked survivor, r=90px) + Freeze 0.55s",
           "CD 12s"
         ],
         "ui_description_rows": [
-          "Dựng Băng Lăng Kính khóa xích tối đa 7 mục tiêu trong 5.5 giây (đẩy lùi nhẹ 65 đơn vị lúc giáng thế)",
-          "Phá 25% Phòng Thủ, giảm 30% Tốc Đánh, làm chậm 36% và chia sẻ 20% sát thương qua xích",
+          "Dựng Băng Lăng Kính khóa xích tối đa 7 mục tiêu trong 8 giây (đẩy lùi nhẹ 65 đơn vị lúc giáng thế)",
+          "Giảm 20% DEF, thêm 3 điểm % mỗi mục tiêu phụ còn sống. Giảm 30% tốc đánh và 36% tốc chạy. Mục tiêu chính chịu đủ sát thương, mỗi mục tiêu phụ nhận thêm 30% sát thương từ mục tiêu chính.",
           "Vỡ kính gây 134.125% sức mạnh kỹ năng (x1.5 lên mục tiêu đơn) và đóng băng 0.55 giây · Hồi chiêu: 12 giây"
         ]
       }
@@ -5511,21 +5533,20 @@
           "cooldown": 1,
           "speed_pct": 15,
           "damage_pct": 13.4125,
-          "freeze_chance": 0.3,
+          "freeze_chance": 0,
           "minimum_damage": 100,
-          "freeze_duration": 0.2,
-          "freeze_damage_multiplier": 0.25,
-          "damage_falloff_per_20_pct": 0.2
+          "freeze_duration": 0,
+          "freeze_damage_multiplier": 0,
+          "damage_falloff_per_20_pct": 0.2,
+          "extra_beams": 0
         },
         "description_rows": [
           "Enhances hero_1_skill_1: +13.4125% dmg, +15% flight SPD",
-          "Grants pierce=999; falloff -20% per 20% distance (floor 100)",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "Pierces unless blocked, falloff -20% per 20% distance (floor 100)"
         ],
         "ui_description_rows": [
           "Cường hóa Băng Luân: +13.4125% Sát Thương và +15% tốc độ bay",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 20% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Xuyên quái trừ mục tiêu chặn xuyên (giảm 20% mỗi 20% tầm bay, tối thiểu 100)"
         ]
       },
       {
@@ -5539,17 +5560,18 @@
           "minimum_damage": 100,
           "freeze_duration": 0.2,
           "freeze_damage_multiplier": 0.25,
-          "damage_falloff_per_20_pct": 0.175
+          "damage_falloff_per_20_pct": 0.175,
+          "extra_beams": 0
         },
         "description_rows": [
           "Enhances hero_1_skill_1: +16.095% dmg, +20% flight SPD",
-          "Grants pierce=999; falloff -17.5% per 20% distance (floor 100)",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "Pierces unless blocked, falloff -17.5% per 20% distance (floor 100)",
+          "Ice lotus on hit: 25% beam damage within 48px, 30% chance to freeze the target for 0.2s"
         ],
         "ui_description_rows": [
           "Cường hóa Băng Luân: +16.095% Sát Thương và +20% tốc độ bay",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 17.5% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Xuyên quái trừ mục tiêu chặn xuyên (giảm 17.5% mỗi 20% tầm bay, tối thiểu 100)",
+          "Cánh Sen Băng Sát nổ khi trúng, gây 25% sát thương tia trong bán kính 48 và có 30% cơ hội đóng băng mục tiêu 0,2 giây"
         ]
       },
       {
@@ -5568,15 +5590,15 @@
         },
         "description_rows": [
           "Enhances hero_1_skill_1: +18.7775% dmg, +25% flight SPD",
-          "Grants pierce=999; falloff -15% per 20% distance (floor 100)",
-          "Extra bolts +1",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "Pierces unless blocked, falloff -15% per 20% distance (floor 100)",
+          "Ice lotus on hit: 25% beam damage within 48px, 30% chance to freeze the target for 0.2s",
+          "+1 beam (4 with rank 5 S1)"
         ],
         "ui_description_rows": [
           "Cường hóa Băng Luân: +18.7775% Sát Thương và +25% tốc độ bay",
-          "Bổ sung thêm +1 luân băng cho Băng Luân Song Hành",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 15% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Xuyên quái trừ mục tiêu chặn xuyên (giảm 15% mỗi 20% tầm bay, tối thiểu 100)",
+          "Cánh Sen Băng Sát nổ khi trúng, gây 25% sát thương tia trong bán kính 48 và có 30% cơ hội đóng băng mục tiêu 0,2 giây",
+          "Thêm 1 tia băng (tổng 4 khi Băng Luân cấp 5)"
         ]
       },
       {
@@ -5595,15 +5617,15 @@
         },
         "description_rows": [
           "Enhances hero_1_skill_1: +21.46% dmg, +30% flight SPD",
-          "Grants pierce=999; falloff -12.5% per 20% distance (floor 100)",
-          "Extra bolts +1",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "Pierces unless blocked, falloff -12.5% per 20% distance (floor 100)",
+          "Ice lotus on hit: 25% beam damage within 48px, 30% chance to freeze the target for 0.2s",
+          "+1 beam (4 with rank 5 S1)"
         ],
         "ui_description_rows": [
           "Cường hóa Băng Luân: +21.46% Sát Thương và +30% tốc độ bay",
-          "Bổ sung thêm +1 luân băng cho Băng Luân Song Hành",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 12.5% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Xuyên quái trừ mục tiêu chặn xuyên (giảm 12.5% mỗi 20% tầm bay, tối thiểu 100)",
+          "Cánh Sen Băng Sát nổ khi trúng, gây 25% sát thương tia trong bán kính 48 và có 30% cơ hội đóng băng mục tiêu 0,2 giây",
+          "Thêm 1 tia băng (tổng 4 khi Băng Luân cấp 5)"
         ]
       },
       {
@@ -5613,7 +5635,7 @@
           "cooldown": 1,
           "speed_pct": 35,
           "damage_pct": 24.1425,
-          "extra_beams": 2,
+          "extra_beams": 1,
           "freeze_chance": 0.3,
           "minimum_damage": 100,
           "freeze_duration": 0.2,
@@ -5622,15 +5644,15 @@
         },
         "description_rows": [
           "Enhances hero_1_skill_1: +24.1425% dmg, +35% flight SPD",
-          "Grants pierce=999; falloff -10% per 20% distance (floor 100)",
-          "Extra bolts +2",
-          "30% freeze 0.2s + 48px AoE burst 25% main dmg on freeze"
+          "Pierces unless blocked, falloff -10% per 20% distance (floor 100)",
+          "Ice lotus on hit: 25% beam damage within 48px, 30% chance to freeze the target for 0.2s",
+          "+1 beam (4 with rank 5 S1)"
         ],
         "ui_description_rows": [
           "Cường hóa Băng Luân: +24.1425% Sát Thương và +35% tốc độ bay",
-          "Bổ sung thêm +2 luân băng cho Băng Luân Song Hành",
-          "Xuyên thấu toàn bộ mục tiêu (giảm 10% mỗi đoạn bay xa, tối thiểu 100)",
-          "30% đóng băng 0.2 giây kèm nổ hàn khí gây 25% sát thương tia chính"
+          "Xuyên quái trừ mục tiêu chặn xuyên (giảm 10% mỗi 20% tầm bay, tối thiểu 100)",
+          "Cánh Sen Băng Sát nổ khi trúng, gây 25% sát thương tia trong bán kính 48 và có 30% cơ hội đóng băng mục tiêu 0,2 giây",
+          "Thêm 1 tia băng (tổng 4 khi Băng Luân cấp 5)"
         ]
       }
     ],
@@ -5641,8 +5663,8 @@
       }
     ],
     "element": "water",
-    "description": "Tu luyện Hàn Băng Thấu Thể cường hóa uy lực Băng Luân Song Hành: luân băng xuyên thấu toàn bộ kẻ địch, gia tăng sát thương, số tia và có tỷ lệ đóng băng kèm bạo phá. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
-    "ui_description": "Tu luyện Hàn Băng Thấu Thể cường hóa uy lực Băng Luân Song Hành: luân băng xuyên thấu toàn bộ kẻ địch, gia tăng sát thương, số tia và có tỷ lệ đóng băng kèm bạo phá. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
+    "description": "Tăng sát thương và tốc độ bay của Băng Luân. Cấp 1 xuyên quái. Cấp 2 mở Cánh Sen Băng Sát, nổ mỗi lần trúng và có 30% cơ hội đóng băng. Từ cấp 3 thêm 1 tia, tối đa 4 tia khi Băng Luân cấp 5. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
+    "ui_description": "Tăng sát thương và tốc độ bay của Băng Luân. Cấp 1 xuyên quái. Cấp 2 mở Cánh Sen Băng Sát, nổ mỗi lần trúng và có 30% cơ hội đóng băng. Từ cấp 3 thêm 1 tia, tối đa 4 tia khi Băng Luân cấp 5. Trọng số theo chỉ số chuẩn của Trường Sinh: 70% HP, 30% Công.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -5695,15 +5717,15 @@
           "pierce": 0,
           "radius": 24,
           "cooldown": 2,
-          "fan_angle": 10,
+          "fan_angle": 5,
           "speed_pct": 240,
           "vfx_scale": 0.0686,
-          "aoe_radius": 45,
-          "damage_pct": 39.954,
+          "aoe_radius": 60,
+          "damage_pct": 55,
           "projectile_count": 1,
           "knockback_distance": 30,
           "explosion_vfx_scale": 0.1225,
-          "explosion_damage_pct": 16.6475
+          "explosion_damage_pct": 20
         },
         "effects": [
           {
@@ -5713,15 +5735,15 @@
           }
         ],
         "description_rows": [
-          "Bolts: 1 (pierce 0, 10 deg fan, r=24px, range 760px)",
-          "Direct 39.954% skill power | On-hit AoE burst 16.6475% skill power (r=45px)",
+          "Bolts: 1 (pierce 0, 5 deg fan, r=24px, range 760px)",
+          "Direct 55% skill power | On-hit explosion 20% skill power (r=60px)",
           "Knockback 30px | SPD 240% Move",
           "CD 2s"
         ],
         "ui_description_rows": [
-          "Bắn 1 tia Hoàng Kim Chỉ gây 39.954% sức mạnh kỹ năng mỗi tia",
-          "Chạm đích phát nổ 16.6475% sức mạnh kỹ năng (bán kính 45 đơn vị)",
-          "Đẩy lùi mục tiêu 30 đơn vị · Hồi chiêu: 2 giây"
+          "1 tia cách nhau 5°, mỗi tia gây 55% sức mạnh kỹ năng.",
+          "Nổ thêm 20% sức mạnh kỹ năng trong bán kính 60, đẩy lùi 30 đơn vị.",
+          "Hồi chiêu: 2 giây"
         ]
       },
       {
@@ -5731,15 +5753,15 @@
           "pierce": 0,
           "radius": 26,
           "cooldown": 1.9,
-          "fan_angle": 10,
+          "fan_angle": 5,
           "speed_pct": 250,
           "vfx_scale": 0.0735,
-          "aoe_radius": 50,
-          "damage_pct": 49.9425,
+          "aoe_radius": 65,
+          "damage_pct": 62.5,
           "projectile_count": 1,
           "knockback_distance": 35,
           "explosion_vfx_scale": 0.14,
-          "explosion_damage_pct": 19.977
+          "explosion_damage_pct": 22.5
         },
         "effects": [
           {
@@ -5749,15 +5771,15 @@
           }
         ],
         "description_rows": [
-          "Bolts: 1 (pierce 0, 10 deg fan, r=26px, range 780px)",
-          "Direct 49.9425% skill power | On-hit AoE burst 19.977% skill power (r=50px)",
+          "Bolts: 1 (pierce 0, 5 deg fan, r=26px, range 780px)",
+          "Direct 62.5% skill power | On-hit explosion 22.5% skill power (r=65px)",
           "Knockback 35px | SPD 250% Move",
           "CD 1.9s"
         ],
         "ui_description_rows": [
-          "Bắn 1 tia Hoàng Kim Chỉ gây 49.9425% sức mạnh kỹ năng mỗi tia",
-          "Chạm đích phát nổ 19.977% sức mạnh kỹ năng (bán kính 50 đơn vị)",
-          "Đẩy lùi mục tiêu 35 đơn vị · Hồi chiêu: 1.9 giây"
+          "1 tia cách nhau 5°, mỗi tia gây 62.5% sức mạnh kỹ năng.",
+          "Nổ thêm 22.5% sức mạnh kỹ năng trong bán kính 65, đẩy lùi 35 đơn vị.",
+          "Hồi chiêu: 1.9 giây"
         ]
       },
       {
@@ -5767,15 +5789,15 @@
           "pierce": 0,
           "radius": 28,
           "cooldown": 1.8,
-          "fan_angle": 10,
+          "fan_angle": 5,
           "speed_pct": 260,
           "vfx_scale": 0.0784,
-          "aoe_radius": 60,
-          "damage_pct": 56.6015,
+          "aoe_radius": 70,
+          "damage_pct": 70,
           "projectile_count": 2,
           "knockback_distance": 40,
           "explosion_vfx_scale": 0.1575,
-          "explosion_damage_pct": 23.3065
+          "explosion_damage_pct": 25
         },
         "effects": [
           {
@@ -5785,15 +5807,15 @@
           }
         ],
         "description_rows": [
-          "Bolts: 2 (pierce 0, 10 deg fan, r=28px, range 805px)",
-          "Direct 56.6015% skill power | On-hit AoE burst 23.3065% skill power (r=60px)",
+          "Bolts: 2 (pierce 0, 5 deg fan, r=28px, range 805px)",
+          "Direct 70% skill power | On-hit explosion 25% skill power (r=70px)",
           "Knockback 40px | SPD 260% Move",
           "CD 1.8s"
         ],
         "ui_description_rows": [
-          "Bắn 2 tia Hoàng Kim Chỉ gây 56.6015% sức mạnh kỹ năng mỗi tia",
-          "Chạm đích phát nổ 23.3065% sức mạnh kỹ năng (bán kính 60 đơn vị)",
-          "Đẩy lùi mục tiêu 40 đơn vị · Hồi chiêu: 1.8 giây"
+          "2 tia cách nhau 5°, mỗi tia gây 70% sức mạnh kỹ năng.",
+          "Nổ thêm 25% sức mạnh kỹ năng trong bán kính 70, đẩy lùi 40 đơn vị.",
+          "Hồi chiêu: 1.8 giây"
         ]
       },
       {
@@ -5803,15 +5825,15 @@
           "pierce": 0,
           "radius": 30,
           "cooldown": 1.7,
-          "fan_angle": 10,
+          "fan_angle": 5,
           "speed_pct": 270,
           "vfx_scale": 0.0833,
-          "aoe_radius": 70,
-          "damage_pct": 66.59,
+          "aoe_radius": 75,
+          "damage_pct": 75,
           "projectile_count": 2,
           "knockback_distance": 45,
           "explosion_vfx_scale": 0.175,
-          "explosion_damage_pct": 26.636
+          "explosion_damage_pct": 27.5
         },
         "effects": [
           {
@@ -5821,15 +5843,15 @@
           }
         ],
         "description_rows": [
-          "Bolts: 2 (pierce 0, 10 deg fan, r=30px, range 830px)",
-          "Direct 66.59% skill power | On-hit AoE burst 26.636% skill power (r=70px)",
+          "Bolts: 2 (pierce 0, 5 deg fan, r=30px, range 830px)",
+          "Direct 75% skill power | On-hit explosion 27.5% skill power (r=75px)",
           "Knockback 45px | SPD 270% Move",
           "CD 1.7s"
         ],
         "ui_description_rows": [
-          "Bắn 2 tia Hoàng Kim Chỉ gây 66.59% sức mạnh kỹ năng mỗi tia",
-          "Chạm đích phát nổ 26.636% sức mạnh kỹ năng (bán kính 70 đơn vị)",
-          "Đẩy lùi mục tiêu 45 đơn vị · Hồi chiêu: 1.7 giây"
+          "2 tia cách nhau 5°, mỗi tia gây 75% sức mạnh kỹ năng.",
+          "Nổ thêm 27.5% sức mạnh kỹ năng trong bán kính 75, đẩy lùi 45 đơn vị.",
+          "Hồi chiêu: 1.7 giây"
         ]
       },
       {
@@ -5839,15 +5861,15 @@
           "pierce": 0,
           "radius": 32,
           "cooldown": 1.6,
-          "fan_angle": 10,
+          "fan_angle": 5,
           "speed_pct": 280,
           "vfx_scale": 0.0882,
           "aoe_radius": 80,
-          "damage_pct": 79.908,
+          "damage_pct": 80,
           "projectile_count": 3,
           "knockback_distance": 50,
           "explosion_vfx_scale": 0.1925,
-          "explosion_damage_pct": 29.9655
+          "explosion_damage_pct": 30
         },
         "effects": [
           {
@@ -5857,15 +5879,15 @@
           }
         ],
         "description_rows": [
-          "Bolts: 3 (pierce 0, 10 deg fan, r=32px, range 850px)",
-          "Direct 79.908% skill power | On-hit AoE burst 29.9655% skill power (r=80px)",
+          "Bolts: 3 (pierce 0, 5 deg fan, r=32px, range 850px)",
+          "Direct 80% skill power | On-hit explosion 30% skill power (r=80px)",
           "Knockback 50px | SPD 280% Move",
           "CD 1.6s"
         ],
         "ui_description_rows": [
-          "Bắn 3 tia Hoàng Kim Chỉ gây 79.908% sức mạnh kỹ năng mỗi tia",
-          "Chạm đích phát nổ 29.9655% sức mạnh kỹ năng (bán kính 80 đơn vị)",
-          "Đẩy lùi mục tiêu 50 đơn vị · Hồi chiêu: 1.6 giây"
+          "3 tia cách nhau 5°, mỗi tia gây 80% sức mạnh kỹ năng.",
+          "Nổ thêm 30% sức mạnh kỹ năng trong bán kính 80, đẩy lùi 50 đơn vị.",
+          "Hồi chiêu: 1.6 giây"
         ]
       }
     ],
@@ -5876,8 +5898,8 @@
       }
     ],
     "element": "metal",
-    "description": "Điểm xuất Hoàng Kim Chỉ mang theo Phật quang sắc bén, chạm mục tiêu sẽ bạo phá diện rộng và đánh bật kẻ địch lui bước. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
-    "ui_description": "Điểm xuất Hoàng Kim Chỉ mang theo Phật quang sắc bén, chạm mục tiêu sẽ bạo phá diện rộng và đánh bật kẻ địch lui bước. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
+    "description": "Hoàng Kim Chỉ bắn các tia cách nhau 5°, gây sát thương, phát nổ diện rộng và đẩy lùi mục tiêu. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
+    "ui_description": "Hoàng Kim Chỉ bắn các tia cách nhau 5°, gây sát thương, phát nổ diện rộng và đẩy lùi mục tiêu. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -5942,8 +5964,8 @@
       }
     ],
     "element": "metal",
-    "description": "Triệu hồi đóa Cửu Phẩm Kim Liên chín tầng khổng lồ bừng nở hút gom và trấn áp định thân cụm địch, liên tiếp phóng 3 đợt Sóng Hoa Sen gây sát thương theo Công Kích lẫn % Sinh Lực tối đa, suy yếu địch và kết tụ Lá Chắn Kim Liên khi trúng từ 3 mục tiêu trở lên. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
-    "ui_description": "Triệu hồi đóa Cửu Phẩm Kim Liên chín tầng khổng lồ bừng nở hút gom và trấn áp định thân cụm địch, liên tiếp phóng 3 đợt Sóng Hoa Sen gây sát thương theo Công Kích lẫn % Sinh Lực tối đa, suy yếu địch và kết tụ Lá Chắn Kim Liên khi trúng từ 3 mục tiêu trở lên. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
+    "description": "Kim Liên hút địch vào tâm, gây choáng và phát 3 sóng làm suy yếu. Mỗi sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
+    "ui_description": "Kim Liên hút địch vào tâm, gây choáng và phát 3 sóng làm suy yếu. Mỗi sóng có 35% cơ hội choáng 0,3 giây. Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
     "levels": [
       {
         "level": 1,
@@ -5962,19 +5984,17 @@
           "finale_delay": 1.5,
           "pull_distance": 70,
           "rune_duration": 1.2,
-          "stun_duration": 0.15,
+          "stun_duration": 0.3,
           "rune_damage_pct": 19.977,
           "rune_hp_percent": 0.004,
-          "shield_duration": 4,
           "weaken_duration": 3,
-          "shield_max_hp_pct": 0.04,
           "formation_duration": 1.65,
-          "knockback_distance": 40,
-          "knockback_duration": 0.16,
           "rune_tick_interval": 0.4,
-          "shield_min_targets": 3,
           "impact_stun_duration": 0.4,
-          "formation_animation_duration": 0.45
+          "formation_animation_duration": 0.45,
+          "kill_heal_pct": 0.0025,
+          "kill_heal_cap": 0.1,
+          "boss_wave_cap_pct": 150
         },
         "effects": [
           {
@@ -5990,14 +6010,16 @@
         ],
         "description_rows": [
           "Golden Lotus bloom (r=150px, pull r=220px): 56.6015% skill power + 100% holy_stun 0.4s",
-          "3 Lotus Waves at 0.55/0.95/1.35s (r=190px): 19.977% skill power + 0.4% Max HP + Weaken -15% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 40px | Grants +4% Max HP Shield (4s) if hitting >=3 targets",
+          "3 Lotus Waves at 0.55/0.95/1.35s (r=190px): 19.977% skill power + 0.4% Max HP + Weaken -15% ATK (3s) + 35% stun 0.3s | Boss HP component capped at 150% skill power per wave",
+          "Heal 0.25% max HP per creep killed, up to 10% per cast",
           "CD 7s"
         ],
         "ui_description_rows": [
-          "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 220 đơn vị), nổ 56.6015% sức mạnh kỹ năng (r=150) và định thân 0.4 giây",
-          "Phóng 3 đợt Sóng Hoa Sen (bán kính 190 đơn vị): mỗi đợt gây 19.977% sức mạnh kỹ năng + 0.4% Sinh Lực tối đa, giảm 15% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 40 đơn vị; trúng từ 3 mục tiêu trở lên nhận +4% HP Lá Chắn (4 giây) · Hồi chiêu: 7 giây"
+          "Hút địch trong bán kính 220, nổ 56.6015% sức mạnh kỹ năng trong bán kính 150, choáng 0.4 giây.",
+          "3 sóng bán kính 190, mỗi sóng gây 19.977% sức mạnh kỹ năng và 0.4% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng.",
+          "Giảm 15% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây.",
+          "Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng.",
+          "Hồi chiêu: 7 giây"
         ]
       },
       {
@@ -6017,19 +6039,17 @@
           "finale_delay": 1.5,
           "pull_distance": 78,
           "rune_duration": 1.2,
-          "stun_duration": 0.15,
+          "stun_duration": 0.3,
           "rune_damage_pct": 23.9724,
           "rune_hp_percent": 0.006,
-          "shield_duration": 4,
           "weaken_duration": 3,
-          "shield_max_hp_pct": 0.05,
           "formation_duration": 1.65,
-          "knockback_distance": 45,
-          "knockback_duration": 0.16,
           "rune_tick_interval": 0.4,
-          "shield_min_targets": 3,
           "impact_stun_duration": 0.45,
-          "formation_animation_duration": 0.45
+          "formation_animation_duration": 0.45,
+          "kill_heal_pct": 0.0025,
+          "kill_heal_cap": 0.1,
+          "boss_wave_cap_pct": 150
         },
         "effects": [
           {
@@ -6045,14 +6065,16 @@
         ],
         "description_rows": [
           "Golden Lotus bloom (r=165px, pull r=240px): 66.59% skill power + 100% holy_stun 0.45s",
-          "3 Lotus Waves at 0.55/0.95/1.35s (r=210px): 23.9724% skill power + 0.6% Max HP + Weaken -17.5% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 45px | Grants +5% Max HP Shield (4s) if hitting >=3 targets",
+          "3 Lotus Waves at 0.55/0.95/1.35s (r=210px): 23.9724% skill power + 0.6% Max HP + Weaken -17.5% ATK (3s) + 35% stun 0.3s | Boss HP component capped at 150% skill power per wave",
+          "Heal 0.25% max HP per creep killed, up to 10% per cast",
           "CD 6.5s"
         ],
         "ui_description_rows": [
-          "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 240 đơn vị), nổ 66.59% sức mạnh kỹ năng (r=165) và định thân 0.45 giây",
-          "Phóng 3 đợt Sóng Hoa Sen (bán kính 210 đơn vị): mỗi đợt gây 23.9724% sức mạnh kỹ năng + 0.6% Sinh Lực tối đa, giảm 17.5% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 45 đơn vị; trúng từ 3 mục tiêu trở lên nhận +5% HP Lá Chắn (4 giây) · Hồi chiêu: 6.5 giây"
+          "Hút địch trong bán kính 240, nổ 66.59% sức mạnh kỹ năng trong bán kính 165, choáng 0.45 giây.",
+          "3 sóng bán kính 210, mỗi sóng gây 23.9724% sức mạnh kỹ năng và 0.6% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng.",
+          "Giảm 17.5% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây.",
+          "Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng.",
+          "Hồi chiêu: 6.5 giây"
         ]
       },
       {
@@ -6072,19 +6094,17 @@
           "finale_delay": 1.5,
           "pull_distance": 85,
           "rune_duration": 1.2,
-          "stun_duration": 0.15,
+          "stun_duration": 0.3,
           "rune_damage_pct": 27.9678,
           "rune_hp_percent": 0.008,
-          "shield_duration": 4,
           "weaken_duration": 3,
-          "shield_max_hp_pct": 0.06,
           "formation_duration": 1.65,
-          "knockback_distance": 50,
-          "knockback_duration": 0.16,
           "rune_tick_interval": 0.4,
-          "shield_min_targets": 3,
           "impact_stun_duration": 0.5,
-          "formation_animation_duration": 0.45
+          "formation_animation_duration": 0.45,
+          "kill_heal_pct": 0.0025,
+          "kill_heal_cap": 0.1,
+          "boss_wave_cap_pct": 150
         },
         "effects": [
           {
@@ -6100,14 +6120,16 @@
         ],
         "description_rows": [
           "Golden Lotus bloom (r=180px, pull r=260px): 76.5785% skill power + 100% holy_stun 0.5s",
-          "3 Lotus Waves at 0.55/0.95/1.35s (r=230px): 27.9678% skill power + 0.8% Max HP + Weaken -20% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 50px | Grants +6% Max HP Shield (4s) if hitting >=3 targets",
+          "3 Lotus Waves at 0.55/0.95/1.35s (r=230px): 27.9678% skill power + 0.8% Max HP + Weaken -20% ATK (3s) + 35% stun 0.3s | Boss HP component capped at 150% skill power per wave",
+          "Heal 0.25% max HP per creep killed, up to 10% per cast",
           "CD 6s"
         ],
         "ui_description_rows": [
-          "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 260 đơn vị), nổ 76.5785% sức mạnh kỹ năng (r=180) và định thân 0.5 giây",
-          "Phóng 3 đợt Sóng Hoa Sen (bán kính 230 đơn vị): mỗi đợt gây 27.9678% sức mạnh kỹ năng + 0.8% Sinh Lực tối đa, giảm 20% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 50 đơn vị; trúng từ 3 mục tiêu trở lên nhận +6% HP Lá Chắn (4 giây) · Hồi chiêu: 6 giây"
+          "Hút địch trong bán kính 260, nổ 76.5785% sức mạnh kỹ năng trong bán kính 180, choáng 0.5 giây.",
+          "3 sóng bán kính 230, mỗi sóng gây 27.9678% sức mạnh kỹ năng và 0.8% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng.",
+          "Giảm 20% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây.",
+          "Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng.",
+          "Hồi chiêu: 6 giây"
         ]
       },
       {
@@ -6127,19 +6149,17 @@
           "finale_delay": 1.5,
           "pull_distance": 92,
           "rune_duration": 1.2,
-          "stun_duration": 0.15,
+          "stun_duration": 0.3,
           "rune_damage_pct": 31.9632,
           "rune_hp_percent": 0.01,
-          "shield_duration": 4,
           "weaken_duration": 3,
-          "shield_max_hp_pct": 0.07,
           "formation_duration": 1.65,
-          "knockback_distance": 55,
-          "knockback_duration": 0.16,
           "rune_tick_interval": 0.4,
-          "shield_min_targets": 3,
           "impact_stun_duration": 0.55,
-          "formation_animation_duration": 0.45
+          "formation_animation_duration": 0.45,
+          "kill_heal_pct": 0.0025,
+          "kill_heal_cap": 0.1,
+          "boss_wave_cap_pct": 150
         },
         "effects": [
           {
@@ -6155,14 +6175,16 @@
         ],
         "description_rows": [
           "Golden Lotus bloom (r=200px, pull r=280px): 86.567% skill power + 100% holy_stun 0.55s",
-          "3 Lotus Waves at 0.55/0.95/1.35s (r=255px): 31.9632% skill power + 1% Max HP + Weaken -22.5% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 55px | Grants +7% Max HP Shield (4s) if hitting >=3 targets",
+          "3 Lotus Waves at 0.55/0.95/1.35s (r=255px): 31.9632% skill power + 1% Max HP + Weaken -22.5% ATK (3s) + 35% stun 0.3s | Boss HP component capped at 150% skill power per wave",
+          "Heal 0.25% max HP per creep killed, up to 10% per cast",
           "CD 5.5s"
         ],
         "ui_description_rows": [
-          "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 280 đơn vị), nổ 86.567% sức mạnh kỹ năng (r=200) và định thân 0.55 giây",
-          "Phóng 3 đợt Sóng Hoa Sen (bán kính 255 đơn vị): mỗi đợt gây 31.9632% sức mạnh kỹ năng + 1% Sinh Lực tối đa, giảm 22.5% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 55 đơn vị; trúng từ 3 mục tiêu trở lên nhận +7% HP Lá Chắn (4 giây) · Hồi chiêu: 5.5 giây"
+          "Hút địch trong bán kính 280, nổ 86.567% sức mạnh kỹ năng trong bán kính 200, choáng 0.55 giây.",
+          "3 sóng bán kính 255, mỗi sóng gây 31.9632% sức mạnh kỹ năng và 1% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng.",
+          "Giảm 22.5% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây.",
+          "Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng.",
+          "Hồi chiêu: 5.5 giây"
         ]
       },
       {
@@ -6182,19 +6204,17 @@
           "finale_delay": 1.5,
           "pull_distance": 100,
           "rune_duration": 1.2,
-          "stun_duration": 0.15,
+          "stun_duration": 0.3,
           "rune_damage_pct": 36.6245,
           "rune_hp_percent": 0.012,
-          "shield_duration": 4,
           "weaken_duration": 3,
-          "shield_max_hp_pct": 0.08,
           "formation_duration": 1.65,
-          "knockback_distance": 60,
-          "knockback_duration": 0.16,
           "rune_tick_interval": 0.4,
-          "shield_min_targets": 3,
           "impact_stun_duration": 0.6,
-          "formation_animation_duration": 0.45
+          "formation_animation_duration": 0.45,
+          "kill_heal_pct": 0.0025,
+          "kill_heal_cap": 0.1,
+          "boss_wave_cap_pct": 150
         },
         "effects": [
           {
@@ -6210,14 +6230,16 @@
         ],
         "description_rows": [
           "Golden Lotus bloom (r=220px, pull r=300px): 99.885% skill power + 100% holy_stun 0.6s",
-          "3 Lotus Waves at 0.55/0.95/1.35s (r=280px): 36.6245% skill power + 1.2% Max HP + Weaken -25% ATK (3s) + 35% stun 0.15s",
-          "Finale knockback 60px | Grants +8% Max HP Shield (4s) if hitting >=3 targets",
+          "3 Lotus Waves at 0.55/0.95/1.35s (r=280px): 36.6245% skill power + 1.2% Max HP + Weaken -25% ATK (3s) + 35% stun 0.3s | Boss HP component capped at 150% skill power per wave",
+          "Heal 0.25% max HP per creep killed, up to 10% per cast",
           "CD 5s"
         ],
         "ui_description_rows": [
-          "Cửu Phẩm Kim Liên bừng nở hút gom (bán kính 300 đơn vị), nổ 99.885% sức mạnh kỹ năng (r=220) và định thân 0.6 giây",
-          "Phóng 3 đợt Sóng Hoa Sen (bán kính 280 đơn vị): mỗi đợt gây 36.6245% sức mạnh kỹ năng + 1.2% Sinh Lực tối đa, giảm 25% Công Kích địch (3 giây)",
-          "Kết chiêu đẩy lùi nhẹ 60 đơn vị; trúng từ 3 mục tiêu trở lên nhận +8% HP Lá Chắn (4 giây) · Hồi chiêu: 5 giây"
+          "Hút địch trong bán kính 300, nổ 99.885% sức mạnh kỹ năng trong bán kính 220, choáng 0.6 giây.",
+          "3 sóng bán kính 280, mỗi sóng gây 36.6245% sức mạnh kỹ năng và 1.2% HP tối đa của địch. Phần sát thương theo HP lên boss tối đa 150% sức mạnh kỹ năng mỗi sóng.",
+          "Giảm 25% Công trong 3 giây. Mỗi sóng có 35% cơ hội choáng 0,3 giây.",
+          "Mỗi quái thường bị chiêu hạ hồi 0,25% HP tối đa, tối đa 10% mỗi lần dùng.",
+          "Hồi chiêu: 5 giây"
         ]
       }
     ],
@@ -6297,7 +6319,7 @@
           "radius": 145,
           "cooldown": 11,
           "vfx_scale": 0.4312,
-          "damage_pct": 66.59,
+          "damage_pct": 49.9425,
           "wave_count": 1,
           "wave_radius": 240,
           "above_height": 400,
@@ -6307,7 +6329,7 @@
           "crack_duration": 1,
           "wave_vfx_scale": 1.0752,
           "crack_vfx_scale": 0.728,
-          "wave_damage_pct": 19.977,
+          "wave_damage_pct": 14.9828,
           "wave_ring_width": 48,
           "wave_tick_count": 12,
           "wave_stun_chance": 0.2,
@@ -6315,21 +6337,26 @@
           "knockback_duration": 0.16,
           "crack_tick_interval": 0.5,
           "wave_expand_duration": 0.55,
-          "crack_burn_hp_percent": 0.005,
-          "wave_collision_padding": 32
+          "crack_burn_hp_percent": 0.00375,
+          "wave_collision_padding": 32,
+          "first_slow": 0.5,
+          "second_delay": 0.5,
+          "second_size": 1.25,
+          "second_multiplier": 0.4
         },
         "effects": [],
         "description_rows": [
-          "Palm slam 66.59% skill power (r=145px, range 1920px, delay 0.35s) + knockback 45px",
-          "Crack burns 0.5% Max HP over 1s (0.5s tick)",
-          "1 shockwave(s) x 19.977% skill power (r=240px, 0.2s apart)",
+          "First palm 49.9425% skill power (r=145px), slow 50% for 0.5s",
+          "Crack 0.375% enemy max HP over 1s, 1 waves per palm at 14.9828% skill power each on first palm",
+          "Second palm after 0.5s: 1.25x size and radius, 40% of first damage including crack and waves, knockback 45px",
           "Wave 20% stun 0.1s",
           "CD 11s"
         ],
         "ui_description_rows": [
-          "Như Lai Thần Chưởng giáng đập gây 66.59% sức mạnh kỹ năng (bán kính 145 đơn vị), đẩy lùi nhẹ 45 đơn vị",
-          "Địa liệt thiêu đốt 0.5% Sinh Lực tối đa trong 1 giây",
-          "Phát 1 lớp Phật Ba rộng 240 đơn vị (19.977% sức mạnh kỹ năng/lớp), 20% choáng 0.1 giây",
+          "Chưởng đầu gây 49.9425% sức mạnh kỹ năng trong bán kính 145, làm chậm 50% trong 0,5 giây.",
+          "Địa liệt gây 0.375% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 1 sóng, mỗi sóng nhịp đầu gây 14.9828% sức mạnh kỹ năng trong bán kính 240.",
+          "Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 45 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu.",
+          "Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.1 giây.",
           "Hồi chiêu: 11 giây"
         ]
       },
@@ -6340,7 +6367,7 @@
           "radius": 155,
           "cooldown": 10,
           "vfx_scale": 0.462,
-          "damage_pct": 73.249,
+          "damage_pct": 54.9368,
           "wave_count": 2,
           "wave_radius": 265,
           "above_height": 400,
@@ -6350,7 +6377,7 @@
           "crack_duration": 1,
           "wave_vfx_scale": 1.1872,
           "crack_vfx_scale": 0.8064,
-          "wave_damage_pct": 26.636,
+          "wave_damage_pct": 19.977,
           "wave_ring_width": 48,
           "wave_tick_count": 12,
           "wave_stun_chance": 0.2,
@@ -6358,21 +6385,26 @@
           "knockback_duration": 0.16,
           "crack_tick_interval": 0.5,
           "wave_expand_duration": 0.55,
-          "crack_burn_hp_percent": 0.006,
-          "wave_collision_padding": 32
+          "crack_burn_hp_percent": 0.0045,
+          "wave_collision_padding": 32,
+          "first_slow": 0.5,
+          "second_delay": 0.5,
+          "second_size": 1.25,
+          "second_multiplier": 0.4
         },
         "effects": [],
         "description_rows": [
-          "Palm slam 73.249% skill power (r=155px, range 1920px, delay 0.35s) + knockback 50px",
-          "Crack burns 0.6% Max HP over 1s (0.5s tick)",
-          "2 shockwave(s) x 26.636% skill power (r=265px, 0.2s apart)",
+          "First palm 54.9368% skill power (r=155px), slow 50% for 0.5s",
+          "Crack 0.45% enemy max HP over 1s, 2 waves per palm at 19.977% skill power each on first palm",
+          "Second palm after 0.5s: 1.25x size and radius, 40% of first damage including crack and waves, knockback 50px",
           "Wave 20% stun 0.15s",
           "CD 10s"
         ],
         "ui_description_rows": [
-          "Như Lai Thần Chưởng giáng đập gây 73.249% sức mạnh kỹ năng (bán kính 155 đơn vị), đẩy lùi nhẹ 50 đơn vị",
-          "Địa liệt thiêu đốt 0.6% Sinh Lực tối đa trong 1 giây",
-          "Phát 2 lớp Phật Ba rộng 265 đơn vị (26.636% sức mạnh kỹ năng/lớp), 20% choáng 0.15 giây",
+          "Chưởng đầu gây 54.9368% sức mạnh kỹ năng trong bán kính 155, làm chậm 50% trong 0,5 giây.",
+          "Địa liệt gây 0.45% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 2 sóng, mỗi sóng nhịp đầu gây 19.977% sức mạnh kỹ năng trong bán kính 265.",
+          "Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 50 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu.",
+          "Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.15 giây.",
           "Hồi chiêu: 10 giây"
         ]
       },
@@ -6383,7 +6415,7 @@
           "radius": 165,
           "cooldown": 9,
           "vfx_scale": 0.4928,
-          "damage_pct": 79.908,
+          "damage_pct": 59.931,
           "wave_count": 2,
           "wave_radius": 290,
           "above_height": 400,
@@ -6393,7 +6425,7 @@
           "crack_duration": 1,
           "wave_vfx_scale": 1.2992,
           "crack_vfx_scale": 0.896,
-          "wave_damage_pct": 33.295,
+          "wave_damage_pct": 24.9713,
           "wave_ring_width": 48,
           "wave_tick_count": 12,
           "wave_stun_chance": 0.2,
@@ -6401,21 +6433,26 @@
           "knockback_duration": 0.16,
           "crack_tick_interval": 0.5,
           "wave_expand_duration": 0.55,
-          "crack_burn_hp_percent": 0.007,
-          "wave_collision_padding": 32
+          "crack_burn_hp_percent": 0.00525,
+          "wave_collision_padding": 32,
+          "first_slow": 0.5,
+          "second_delay": 0.5,
+          "second_size": 1.25,
+          "second_multiplier": 0.4
         },
         "effects": [],
         "description_rows": [
-          "Palm slam 79.908% skill power (r=165px, range 1920px, delay 0.35s) + knockback 55px",
-          "Crack burns 0.7% Max HP over 1s (0.5s tick)",
-          "2 shockwave(s) x 33.295% skill power (r=290px, 0.2s apart)",
+          "First palm 59.931% skill power (r=165px), slow 50% for 0.5s",
+          "Crack 0.525% enemy max HP over 1s, 2 waves per palm at 24.9713% skill power each on first palm",
+          "Second palm after 0.5s: 1.25x size and radius, 40% of first damage including crack and waves, knockback 55px",
           "Wave 20% stun 0.2s",
           "CD 9s"
         ],
         "ui_description_rows": [
-          "Như Lai Thần Chưởng giáng đập gây 79.908% sức mạnh kỹ năng (bán kính 165 đơn vị), đẩy lùi nhẹ 55 đơn vị",
-          "Địa liệt thiêu đốt 0.7% Sinh Lực tối đa trong 1 giây",
-          "Phát 2 lớp Phật Ba rộng 290 đơn vị (33.295% sức mạnh kỹ năng/lớp), 20% choáng 0.2 giây",
+          "Chưởng đầu gây 59.931% sức mạnh kỹ năng trong bán kính 165, làm chậm 50% trong 0,5 giây.",
+          "Địa liệt gây 0.525% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 2 sóng, mỗi sóng nhịp đầu gây 24.9713% sức mạnh kỹ năng trong bán kính 290.",
+          "Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 55 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu.",
+          "Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.2 giây.",
           "Hồi chiêu: 9 giây"
         ]
       },
@@ -6426,7 +6463,7 @@
           "radius": 175,
           "cooldown": 8,
           "vfx_scale": 0.5236,
-          "damage_pct": 86.567,
+          "damage_pct": 64.9253,
           "wave_count": 3,
           "wave_radius": 315,
           "above_height": 400,
@@ -6436,7 +6473,7 @@
           "crack_duration": 1,
           "wave_vfx_scale": 1.4112,
           "crack_vfx_scale": 0.9856,
-          "wave_damage_pct": 39.954,
+          "wave_damage_pct": 29.9655,
           "wave_ring_width": 48,
           "wave_tick_count": 12,
           "wave_stun_chance": 0.2,
@@ -6444,21 +6481,26 @@
           "knockback_duration": 0.16,
           "crack_tick_interval": 0.5,
           "wave_expand_duration": 0.55,
-          "crack_burn_hp_percent": 0.008,
-          "wave_collision_padding": 32
+          "crack_burn_hp_percent": 0.006,
+          "wave_collision_padding": 32,
+          "first_slow": 0.5,
+          "second_delay": 0.5,
+          "second_size": 1.25,
+          "second_multiplier": 0.4
         },
         "effects": [],
         "description_rows": [
-          "Palm slam 86.567% skill power (r=175px, range 1920px, delay 0.35s) + knockback 60px",
-          "Crack burns 0.8% Max HP over 1s (0.5s tick)",
-          "3 shockwave(s) x 39.954% skill power (r=315px, 0.2s apart)",
+          "First palm 64.9253% skill power (r=175px), slow 50% for 0.5s",
+          "Crack 0.6% enemy max HP over 1s, 3 waves per palm at 29.9655% skill power each on first palm",
+          "Second palm after 0.5s: 1.25x size and radius, 40% of first damage including crack and waves, knockback 60px",
           "Wave 20% stun 0.25s",
           "CD 8s"
         ],
         "ui_description_rows": [
-          "Như Lai Thần Chưởng giáng đập gây 86.567% sức mạnh kỹ năng (bán kính 175 đơn vị), đẩy lùi nhẹ 60 đơn vị",
-          "Địa liệt thiêu đốt 0.8% Sinh Lực tối đa trong 1 giây",
-          "Phát 3 lớp Phật Ba rộng 315 đơn vị (39.954% sức mạnh kỹ năng/lớp), 20% choáng 0.25 giây",
+          "Chưởng đầu gây 64.9253% sức mạnh kỹ năng trong bán kính 175, làm chậm 50% trong 0,5 giây.",
+          "Địa liệt gây 0.6% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 3 sóng, mỗi sóng nhịp đầu gây 29.9655% sức mạnh kỹ năng trong bán kính 315.",
+          "Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 60 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu.",
+          "Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.25 giây.",
           "Hồi chiêu: 8 giây"
         ]
       },
@@ -6469,7 +6511,7 @@
           "radius": 185,
           "cooldown": 7,
           "vfx_scale": 0.5544,
-          "damage_pct": 93.226,
+          "damage_pct": 69.9195,
           "wave_count": 3,
           "wave_radius": 340,
           "above_height": 400,
@@ -6479,7 +6521,7 @@
           "crack_duration": 1,
           "wave_vfx_scale": 1.5232,
           "crack_vfx_scale": 1.0976,
-          "wave_damage_pct": 46.613,
+          "wave_damage_pct": 34.9598,
           "wave_ring_width": 48,
           "wave_tick_count": 12,
           "wave_stun_chance": 0.2,
@@ -6487,21 +6529,26 @@
           "knockback_duration": 0.16,
           "crack_tick_interval": 0.5,
           "wave_expand_duration": 0.55,
-          "crack_burn_hp_percent": 0.01,
-          "wave_collision_padding": 32
+          "crack_burn_hp_percent": 0.0075,
+          "wave_collision_padding": 32,
+          "first_slow": 0.5,
+          "second_delay": 0.5,
+          "second_size": 1.25,
+          "second_multiplier": 0.4
         },
         "effects": [],
         "description_rows": [
-          "Palm slam 93.226% skill power (r=185px, range 1920px, delay 0.35s) + knockback 65px",
-          "Crack burns 1% Max HP over 1s (0.5s tick)",
-          "3 shockwave(s) x 46.613% skill power (r=340px, 0.2s apart)",
+          "First palm 69.9195% skill power (r=185px), slow 50% for 0.5s",
+          "Crack 0.75% enemy max HP over 1s, 3 waves per palm at 34.9598% skill power each on first palm",
+          "Second palm after 0.5s: 1.25x size and radius, 40% of first damage including crack and waves, knockback 65px",
           "Wave 20% stun 0.3s",
           "CD 7s"
         ],
         "ui_description_rows": [
-          "Như Lai Thần Chưởng giáng đập gây 93.226% sức mạnh kỹ năng (bán kính 185 đơn vị), đẩy lùi nhẹ 65 đơn vị",
-          "Địa liệt thiêu đốt 1% Sinh Lực tối đa trong 1 giây",
-          "Phát 3 lớp Phật Ba rộng 340 đơn vị (46.613% sức mạnh kỹ năng/lớp), 20% choáng 0.3 giây",
+          "Chưởng đầu gây 69.9195% sức mạnh kỹ năng trong bán kính 185, làm chậm 50% trong 0,5 giây.",
+          "Địa liệt gây 0.75% HP tối đa của địch trong 1 giây. Mỗi chưởng phát 3 sóng, mỗi sóng nhịp đầu gây 34.9598% sức mạnh kỹ năng trong bán kính 340.",
+          "Sau 0,5 giây, chưởng thứ hai tăng 25% kích thước và bán kính, đẩy lùi 65 đơn vị. Chưởng, sóng và địa liệt gây 40% sát thương nhịp đầu.",
+          "Mỗi sóng của cả hai nhịp có 20% cơ hội choáng 0.3 giây.",
           "Hồi chiêu: 7 giây"
         ]
       }
@@ -6517,8 +6564,8 @@
       }
     ],
     "element": "metal",
-    "description": "Vận Như Lai Thần Chưởng từ tầng mây ép xuống nghiền nát và chấn lùi trận địa, địa liệt thiêu đốt sinh lực và phát ra nhiều tầng Phật Ba rộng lớn làm choáng. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
-    "ui_description": "Vận Như Lai Thần Chưởng từ tầng mây ép xuống nghiền nát và chấn lùi trận địa, địa liệt thiêu đốt sinh lực và phát ra nhiều tầng Phật Ba rộng lớn làm choáng. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
+    "description": "Hai chưởng cách nhau 0,5 giây. Chưởng đầu làm chậm 50%. Chưởng sau lớn hơn 25%, đẩy địch khỏi tâm và gây 40% sát thương chưởng đầu. Cả hai tạo địa liệt và sóng có thể gây choáng. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
+    "ui_description": "Hai chưởng cách nhau 0,5 giây. Chưởng đầu làm chậm 50%. Chưởng sau lớn hơn 25%, đẩy địch khỏi tâm và gây 40% sát thương chưởng đầu. Cả hai tạo địa liệt và sóng có thể gây choáng. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",
@@ -6592,35 +6639,38 @@
           "damage_pct": 26.636,
           "nova_radius": 220,
           "punch_count": 12,
-          "stun_duration": 0.5,
           "target_radius": 800,
-          "mark_reset_gap": 1,
-          "mark_stun_hits": 3,
+          "mark_window": 4,
           "punch_interval": 0.2,
-          "golden_duration": 2,
+          "golden_duration": 2.4,
           "punch_vfx_scale": 0.175,
-          "mark_pair_window": 0.5,
-          "mark_stun_window": 1,
           "stack_size_bonus": 0.05,
           "knockback_distance": 65,
           "knockback_duration": 0.18,
           "explosion_vfx_scale": 0.4,
           "protection_duration": 0.5,
-          "same_target_damage_multiplier": 0.5
+          "same_target_damage_multiplier": 0.5,
+          "mark_effect_duration": 4,
+          "mark_first_stun": 0.25,
+          "mark_last_stun": 0.5,
+          "mark_slow": 0.15,
+          "mark_weaken": 0.1,
+          "mark_armor_break": 0.15
         },
         "effects": [],
         "description_rows": [
-          "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 65px (r=220px)",
+          "Fixed golden avatar 2.4s: cleanse harmful debuffs; 0.5s immunity + nova knockback 65px (r=220px)",
           "12x arc punches (26.636% skill power each, every 0.2s, target r=800px)",
           "First hit 100% dmg; repeat target 50% dmg",
-          "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
+          "Metal punches per target within 4s from first hit. Hits 4/20 stun for 0.25/0.5s. Hits 8/12/16 reduce movement by 15%, ATK by 10%, DEF by 15% respectively for 4s.",
           "CD 14s"
         ],
         "ui_description_rows": [
-          "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (65 đơn vị)",
-          "Liên hoàn vung 12 quyền (26.636% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%)",
-          "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 800 đơn vị · Hồi chiêu: 14 giây"
+          "Kim Thân 2.4 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 65 đơn vị.",
+          "Tung 12 quyền hệ Kim trong tầm 800, mỗi quyền gây 26.636% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương.",
+          "Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây.",
+          "Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây.",
+          "Hồi chiêu: 14 giây"
         ]
       },
       {
@@ -6631,35 +6681,38 @@
           "damage_pct": 26.636,
           "nova_radius": 220,
           "punch_count": 14,
-          "stun_duration": 0.5,
           "target_radius": 840,
-          "mark_reset_gap": 1,
-          "mark_stun_hits": 3,
+          "mark_window": 4,
           "punch_interval": 0.2,
-          "golden_duration": 2,
+          "golden_duration": 2.8,
           "punch_vfx_scale": 0.18,
-          "mark_pair_window": 0.5,
-          "mark_stun_window": 1,
           "stack_size_bonus": 0.05,
           "knockback_distance": 70,
           "knockback_duration": 0.18,
           "explosion_vfx_scale": 0.42,
           "protection_duration": 0.5,
-          "same_target_damage_multiplier": 0.5
+          "same_target_damage_multiplier": 0.5,
+          "mark_effect_duration": 4,
+          "mark_first_stun": 0.25,
+          "mark_last_stun": 0.5,
+          "mark_slow": 0.15,
+          "mark_weaken": 0.1,
+          "mark_armor_break": 0.15
         },
         "effects": [],
         "description_rows": [
-          "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 70px (r=220px)",
+          "Fixed golden avatar 2.8s: cleanse harmful debuffs; 0.5s immunity + nova knockback 70px (r=220px)",
           "14x arc punches (26.636% skill power each, every 0.2s, target r=840px)",
           "First hit 100% dmg; repeat target 50% dmg",
-          "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
+          "Metal punches per target within 4s from first hit. Hits 4/20 stun for 0.25/0.5s. Hits 8/12/16 reduce movement by 15%, ATK by 10%, DEF by 15% respectively for 4s.",
           "CD 13.1s"
         ],
         "ui_description_rows": [
-          "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (70 đơn vị)",
-          "Liên hoàn vung 14 quyền (26.636% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%)",
-          "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 840 đơn vị · Hồi chiêu: 13.1 giây"
+          "Kim Thân 2.8 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 70 đơn vị.",
+          "Tung 14 quyền hệ Kim trong tầm 840, mỗi quyền gây 26.636% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương.",
+          "Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây.",
+          "Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây.",
+          "Hồi chiêu: 13.1 giây"
         ]
       },
       {
@@ -6670,35 +6723,38 @@
           "damage_pct": 33.295,
           "nova_radius": 220,
           "punch_count": 16,
-          "stun_duration": 0.5,
           "target_radius": 875,
-          "mark_reset_gap": 1,
-          "mark_stun_hits": 3,
+          "mark_window": 4,
           "punch_interval": 0.2,
-          "golden_duration": 2,
+          "golden_duration": 3.2,
           "punch_vfx_scale": 0.19,
-          "mark_pair_window": 0.5,
-          "mark_stun_window": 1,
           "stack_size_bonus": 0.05,
           "knockback_distance": 75,
           "knockback_duration": 0.18,
           "explosion_vfx_scale": 0.44,
           "protection_duration": 0.5,
-          "same_target_damage_multiplier": 0.5
+          "same_target_damage_multiplier": 0.5,
+          "mark_effect_duration": 4,
+          "mark_first_stun": 0.25,
+          "mark_last_stun": 0.5,
+          "mark_slow": 0.15,
+          "mark_weaken": 0.1,
+          "mark_armor_break": 0.15
         },
         "effects": [],
         "description_rows": [
-          "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 75px (r=220px)",
+          "Fixed golden avatar 3.2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 75px (r=220px)",
           "16x arc punches (33.295% skill power each, every 0.2s, target r=875px)",
           "First hit 100% dmg; repeat target 50% dmg",
-          "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
+          "Metal punches per target within 4s from first hit. Hits 4/20 stun for 0.25/0.5s. Hits 8/12/16 reduce movement by 15%, ATK by 10%, DEF by 15% respectively for 4s.",
           "CD 12.2s"
         ],
         "ui_description_rows": [
-          "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (75 đơn vị)",
-          "Liên hoàn vung 16 quyền (33.295% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%)",
-          "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 875 đơn vị · Hồi chiêu: 12.2 giây"
+          "Kim Thân 3.2 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 75 đơn vị.",
+          "Tung 16 quyền hệ Kim trong tầm 875, mỗi quyền gây 33.295% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương.",
+          "Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây.",
+          "Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây.",
+          "Hồi chiêu: 12.2 giây"
         ]
       },
       {
@@ -6709,35 +6765,38 @@
           "damage_pct": 36.6245,
           "nova_radius": 220,
           "punch_count": 18,
-          "stun_duration": 0.5,
           "target_radius": 915,
-          "mark_reset_gap": 1,
-          "mark_stun_hits": 3,
+          "mark_window": 4,
           "punch_interval": 0.2,
-          "golden_duration": 2,
+          "golden_duration": 3.6,
           "punch_vfx_scale": 0.2,
-          "mark_pair_window": 0.5,
-          "mark_stun_window": 1,
           "stack_size_bonus": 0.05,
           "knockback_distance": 80,
           "knockback_duration": 0.18,
           "explosion_vfx_scale": 0.46,
           "protection_duration": 0.5,
-          "same_target_damage_multiplier": 0.5
+          "same_target_damage_multiplier": 0.5,
+          "mark_effect_duration": 4,
+          "mark_first_stun": 0.25,
+          "mark_last_stun": 0.5,
+          "mark_slow": 0.15,
+          "mark_weaken": 0.1,
+          "mark_armor_break": 0.15
         },
         "effects": [],
         "description_rows": [
-          "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 80px (r=220px)",
+          "Fixed golden avatar 3.6s: cleanse harmful debuffs; 0.5s immunity + nova knockback 80px (r=220px)",
           "18x arc punches (36.6245% skill power each, every 0.2s, target r=915px)",
           "First hit 100% dmg; repeat target 50% dmg",
-          "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
+          "Metal punches per target within 4s from first hit. Hits 4/20 stun for 0.25/0.5s. Hits 8/12/16 reduce movement by 15%, ATK by 10%, DEF by 15% respectively for 4s.",
           "CD 11.3s"
         ],
         "ui_description_rows": [
-          "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (80 đơn vị)",
-          "Liên hoàn vung 18 quyền (36.6245% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%)",
-          "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 915 đơn vị · Hồi chiêu: 11.3 giây"
+          "Kim Thân 3.6 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 80 đơn vị.",
+          "Tung 18 quyền hệ Kim trong tầm 915, mỗi quyền gây 36.6245% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương.",
+          "Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây.",
+          "Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây.",
+          "Hồi chiêu: 11.3 giây"
         ]
       },
       {
@@ -6748,35 +6807,38 @@
           "damage_pct": 39.954,
           "nova_radius": 220,
           "punch_count": 20,
-          "stun_duration": 0.5,
           "target_radius": 950,
-          "mark_reset_gap": 1,
-          "mark_stun_hits": 3,
+          "mark_window": 4,
           "punch_interval": 0.2,
-          "golden_duration": 2,
+          "golden_duration": 4.0,
           "punch_vfx_scale": 0.21,
-          "mark_pair_window": 0.5,
-          "mark_stun_window": 1,
           "stack_size_bonus": 0.05,
           "knockback_distance": 85,
           "knockback_duration": 0.18,
           "explosion_vfx_scale": 0.5,
           "protection_duration": 0.5,
-          "same_target_damage_multiplier": 0.5
+          "same_target_damage_multiplier": 0.5,
+          "mark_effect_duration": 4,
+          "mark_first_stun": 0.25,
+          "mark_last_stun": 0.5,
+          "mark_slow": 0.15,
+          "mark_weaken": 0.1,
+          "mark_armor_break": 0.15
         },
         "effects": [],
         "description_rows": [
-          "Fixed golden avatar 2s: cleanse harmful debuffs; 0.5s immunity + nova knockback 85px (r=220px)",
+          "Fixed golden avatar 4s: cleanse harmful debuffs; 0.5s immunity + nova knockback 85px (r=220px)",
           "20x arc punches (39.954% skill power each, every 0.2s, target r=950px)",
           "First hit 100% dmg; repeat target 50% dmg",
-          "3 consecutive hits within 1s stun 0.5s; follow-up marks +5% size",
+          "Metal punches per target within 4s from first hit. Hits 4/20 stun for 0.25/0.5s. Hits 8/12/16 reduce movement by 15%, ATK by 10%, DEF by 15% respectively for 4s.",
           "CD 10s"
         ],
         "ui_description_rows": [
-          "Hóa thân Kim Thân 2 giây: giải trừ bất lợi, miễn nhiễm 0.5s đầu và chấn lùi địch gần (85 đơn vị)",
-          "Liên hoàn vung 20 quyền (39.954% sức mạnh kỹ năng/quyền; đánh trúng lại giảm còn 50%)",
-          "Mỗi 3 quyền liên tiếp trong 1 giây làm choáng địch 0.5 giây",
-          "Tầm đánh 950 đơn vị · Hồi chiêu: 10 giây"
+          "Kim Thân 4 giây, giải trừ bất lợi, miễn nhiễm 0,5 giây và đẩy lùi 85 đơn vị.",
+          "Tung 20 quyền hệ Kim trong tầm 950, mỗi quyền gây 39.954% sức mạnh kỹ năng. Trúng lại cùng mục tiêu trong lần dùng này còn 50% sát thương.",
+          "Đếm riêng trên từng địch trong 4 giây từ lần trúng đầu. Quyền thứ 4 và 20 gây choáng lần lượt 0,25 và 0,5 giây.",
+          "Quyền thứ 8 giảm 15% tốc chạy, thứ 12 giảm 10% Công, thứ 16 giảm 15% Phòng thủ. Mỗi hiệu ứng kéo dài 4 giây.",
+          "Hồi chiêu: 10 giây"
         ]
       }
     ],
@@ -6787,8 +6849,8 @@
       }
     ],
     "element": "metal",
-    "description": "Hóa thân Vạn Trượng Kim Thân thanh tẩy mọi bất lợi, bất tử ngắn và tỏa sóng Phật Quang đẩy lùi địch áp sát, liên hoàn vung hàng chục kim quyền chấn ngất cường địch. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
-    "ui_description": "Hóa thân Vạn Trượng Kim Thân thanh tẩy mọi bất lợi, bất tử ngắn và tỏa sóng Phật Quang đẩy lùi địch áp sát, liên hoàn vung hàng chục kim quyền chấn ngất cường địch. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
+    "description": "Kim Thân giải trừ bất lợi, miễn nhiễm 0,5 giây và tung quyền hệ Kim. Đếm quyền trúng từng địch trong 4 giây. Mốc 4 và 20 gây choáng, mốc 8, 12 và 16 lần lượt giảm tốc chạy, Công và Phòng thủ trong 4 giây. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
+    "ui_description": "Kim Thân giải trừ bất lợi, miễn nhiễm 0,5 giây và tung quyền hệ Kim. Đếm quyền trúng từng địch trong 4 giây. Mốc 4 và 20 gây choáng, mốc 8, 12 và 16 lần lượt giảm tốc chạy, Công và Phòng thủ trong 4 giây. Trọng số theo chỉ số chuẩn của Pháp Thể Song Tu: ⅓ Công, ⅓ HP, ⅓ Phòng thủ.",
     "cast_config": {},
     "scaling_config": {
       "mode": "weighted",

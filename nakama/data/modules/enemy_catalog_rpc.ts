@@ -477,7 +477,7 @@ function ecValidData(kind:string,id:string,data:any,checkSize=true):string[] {
             if(!ecObject(data.difficulty_overrides))errors.push('Invalid difficulty overrides');
             else for(const difficulty of Object.keys(data.difficulty_overrides)){
                 const override=data.difficulty_overrides[difficulty];
-                if(!['normal','epic','legend'].includes(difficulty)||!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id'].includes(k)))errors.push('Difficulty overrides accept level/loadout fields only: '+difficulty);
+                if(!['normal','epic','legend'].includes(difficulty)||!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id','passive_ids'].includes(k)))errors.push('Difficulty overrides accept level/loadout fields only: '+difficulty);
                 else if(['skills','skills_by_element','loadout_template_id'].filter(key=>Object.prototype.hasOwnProperty.call(override,key)).length>1)errors.push('Choose one difficulty loadout source: '+difficulty);
             }
         }
@@ -567,6 +567,17 @@ function ecValidateEntry(entry:any,framework:any,stage:any,skillLevelMap?:Record
     if(!framework.species[entry.species_id]||!Number.isInteger(entry.level)||entry.level<1||entry.level>framework.max_level)return 'Unknown enemy/invalid level';
     if(!Number.isInteger(entry.count)||entry.count<1||entry.count>1000||typeof entry.interval!=='number'||!Number.isFinite(entry.interval)||entry.interval<=0||typeof entry.start_delay!=='number'||!Number.isFinite(entry.start_delay)||entry.start_delay<0)return 'Invalid effective spawn schedule';
     if(entry.exp!==undefined&&(!Number.isSafeInteger(entry.exp)||entry.exp<0))return 'Invalid EXP';
+    if(entry.passive_ids !== undefined){
+        const ids=entry.passive_ids;
+        if(!Array.isArray(ids)||ids.length>1)return 'Invalid passive_ids';
+        if(ids.length){
+            const id=ids[0], config=framework.creep_passives?.[id];
+            const keys:Record<string,string[]>={hp_threshold_dash:['high','low','distance','warning','duration'],anti_pierce_shield:['duration','rest'],directional_blink:['cooldown','minimum','distance','angle','warning'],post_attack_move:['distance','duration']};
+            if(entry.boss||framework.species[entry.species_id].kind==='boss'||typeof id!=='string'||!Array.isArray(keys[id])||!ecObject(config)
+                ||keys[id].some(k=>!Number.isFinite(config[k])||config[k]<=0||config[k]>1000)
+                ||config.high>=1||config.low>=config.high||config.minimum>config.distance||config.angle>=90)return 'Invalid creep passive';
+        }
+    }
     if(entry.formation_lead_seconds!==undefined&&(typeof entry.formation_lead_seconds!=='number'||!Number.isFinite(entry.formation_lead_seconds)||entry.formation_lead_seconds<0))return 'Invalid formation delay';
     if(entry.presentation_id&&entry.presentation_id!==framework.species[entry.species_id].visual_definition_id&&!(framework.species[entry.species_id].presentation_variants||[]).includes(entry.presentation_id))return 'Invalid presentation';
     let pool:any=entry.elements;
@@ -992,7 +1003,7 @@ function campaignValidate(doc:any,framework:any):string[] {
             const elements=fixed?entry.elements:EC_ELEMENTS.filter(e=>rates[e]>0);
             for(const difficulty of ['normal','epic','legend']){
                 const override=(entry.difficulty_overrides||{})[difficulty]||{};
-                if(!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id'].includes(k))){fail(ep+'.difficulty_overrides','Only level/loadout fields supported');continue;}
+                if(!ecObject(override)||Object.keys(override).some(k=>!['level','skills','skills_by_element','loadout_template_id','passive_ids'].includes(k))){fail(ep+'.difficulty_overrides','Only level/loadout fields supported');continue;}
                 if(['skills','skills_by_element','loadout_template_id'].filter(key=>Object.prototype.hasOwnProperty.call(override,key)).length>1){fail(ep+'.difficulty_overrides','Choose one difficulty loadout source');continue;}
                 const effective=ecEffectiveEntry(entry,override);effective.level+=campaignBonus(r,wi+1);
                 const template=effective.loadout_template_id?(framework.loadout_templates||{})[effective.loadout_template_id]:effective.skills_by_element;

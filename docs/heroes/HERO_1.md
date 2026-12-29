@@ -192,20 +192,20 @@ Thay thế hoàn toàn *Cực Địa Băng Giới* từ **C316** (loại bỏ v�
 
 Mục tiêu chính được miễn đẩy lùi từ sóng mở màn, vẫn chịu hiệu ứng liên kết và có thể bị choáng.
 
-Trong thời gian liên kết (`3,5→5,5s`), mục tiêu bị xích chịu phá giáp, giảm tốc đánh, làm chậm và **chia sẻ sát thương `12→20%`** qua dây xích (không đệ quy). Lăng Kính giữ đủ thời gian cấu hình kể cả khi mục tiêu chính chết hoặc bị đóng băng, rồi vỡ tan gây sát thương AoE `65→125% ATK` (`×1,5` khi chỉ còn một mục tiêu bị xích) + **đóng băng `0,35→0,55s`**.
+Trong 6–8 giây, toàn nhóm giảm 20% DEF cộng 3 điểm phần trăm mỗi mục tiêu phụ còn sống, tối đa 38%. Mục tiêu chính nhận đủ sát thương. Mỗi mục tiêu phụ nhận thêm 30% sát thương từ mục tiêu chính qua hệ Thủy, không truyền ngược. Vỡ kính nhân 1,5 khi chỉ còn một mục tiêu.
 
 ### Chỉ số gameplay
 
 | Thông số | Lv1 | Lv2 | Lv3 | Lv4 | Lv5 |
 |---|---:|---:|---:|---:|---:|
 | Hồi chiêu (s) (`cooldown`) | 14 | 13.5 | 13 | 12.5 | 12 |
-| Thời gian khóa xích (s) (`tether_duration`) | 3.5 | 4 | 4.5 | 5 | 5.5 |
+| Thời gian khóa xích (s) (`tether_duration`) | 6 | 6.5 | 7 | 7.5 | 8 |
 | Số mục tiêu liên kết tối đa (`max_links`) | 3 | 4 | 5 | 6 | 7 |
 | Bán kính nối xích (px) (`chain_radius`) | 260 | 280 | 300 | 320 | 340 |
-| Giảm giáp quái (%) (`def_reduction`) | 15 | 17.5 | 20 | 22.5 | 25 |
+| Giảm giáp quái (%) (`def_reduction`) | 20 | 20 | 20 | 20 | 20 |
 | Giảm tốc độ đánh quái (%) (`attack_speed_slow`) | 20 | 22.5 | 25 | 27.5 | 30 |
 | Làm chậm di chuyển (%) (`move_slow`) | 20 | 24 | 28 | 32 | 36 |
-| Chia sẻ sát thương qua xích (%) (`damage_share_pct`) | 12 | 14 | 16 | 18 | 20 |
+| Chia sẻ sát thương qua xích (%) (`damage_share_pct`) | 30 | 30 | 30 | 30 | 30 |
 | Sát thương vỡ kính (% ATK) (`shatter_damage_pct`) | 65 | 78 | 92 | 108 | 125 |
 | Thời gian đóng băng khi vỡ kính (s) (`shatter_freeze_duration`) | 0.35 | 0.4 | 0.45 | 0.5 | 0.55 |
 | Đẩy lùi địch xung quanh (px) (`knockback_distance`) | 45 | 50 | 55 | 60 | 65 |
@@ -232,7 +232,7 @@ Thông số cố định cho cả 5 cấp:
 
 ## Skill 4 — Hàn Băng Thấu Thể
 
-cooldown=1 của nội tại là metadata, không phải một đợt gây damage mỗi giây. Nội tại cường hóa Skill 1: `damage_pct` là **bonus sát thương**, `speed_pct` là **bonus tốc độ bay**, không phải tốc độ bay độc lập. Tăng sát thương 12,5/15/17,5/20/22,5%; tốc độ bay +15/20/25/30/35%. Mỗi mục tiêu trúng có 30% cơ hội đóng băng 0,2s. Nổ phụ bán kính 48px gây 25% sát thương tia chính; nổ không phụ thuộc việc proc đóng băng. Giữ xuyên 999, tia cộng thêm và suy giảm theo khoảng bay như config.
+S4 là nội tại của S1. Cấp 1 mở xuyên quái. Cấp 2 mở Cánh Sen Băng Sát, nổ bán kính 48px gây 25% sát thương tia, có 30% cơ hội đóng băng 0,2 giây. Cấp 3 thêm 1 tia, tối đa 4 tia khi S1 cấp 5.
 
 Yêu cầu thêm: đã học `hero_1_skill_1`.
 
@@ -243,7 +243,7 @@ Yêu cầu thêm: đã học `hero_1_skill_1`.
 | Tăng sát thương Skill 1 (%) (`damage_pct`) | 12.5 | 15 | 17.5 | 20 | 22.5 |
 | Tăng tốc độ bay Skill 1 (%) (`speed_pct`) | 15 | 20 | 25 | 30 | 35 |
 | Mức giảm mỗi chặng 20% tầm bay (%) (`damage_falloff_per_20_pct`) | 20 | 17.5 | 15 | 12.5 | 10 |
-| Tia cộng thêm cho Skill 1 (`extra_beams`) | — | — | 1 | 1 | 2 |
+| Tia cộng thêm cho Skill 1 (`extra_beams`) | 0 | 0 | 1 | 1 | 1 |
 
 Thông số cố định cho cả 5 cấp:
 
@@ -251,10 +251,10 @@ Thông số cố định cho cả 5 cấp:
 |---|---:|
 | Hồi chiêu (s) (`cooldown`) | 1 |
 | Số mục tiêu xuyên (`pierce`) | 999 |
-| Thời gian đóng băng (s) (`freeze_duration`) | 0.2 |
+| Thời gian đóng băng (s) từ cấp 2 (`freeze_duration`) | 0.2 |
 | Sàn sát thương trực tiếp (`minimum_damage`) | 100 |
-| Tỷ lệ đóng băng (%) (`freeze_chance`) | 30 |
-| Nổ phụ / sát thương tia chính (%) (`freeze_damage_multiplier`) | 25 |
+| Tỷ lệ đóng băng (%) từ cấp 2 (`freeze_chance`) | 30 |
+| Nổ phụ / sát thương tia chính (%) từ cấp 2 (`freeze_damage_multiplier`) | 25 |
 
 
 ### Frame/asset qua AtlasRegistry
@@ -311,18 +311,18 @@ Thông số cố định cho cả 5 cấp:
 
 | Cấp | Nội dung thẻ |
 | --- | --- |
-| 1 | Liên kết tối đa 3 địch trong 3,5 giây, giảm 15% phòng thủ. Khi vỡ, gương gây 69,745% sát thương. Hồi chiêu 14 giây. |
-| 2 | Liên kết tối đa 4 địch trong 4 giây, giảm 17,5% phòng thủ. Khi vỡ, gương gây 83,694% sát thương. Hồi chiêu 13,5 giây. |
-| 3 | Liên kết tối đa 5 địch trong 4,5 giây, giảm 20% phòng thủ. Khi vỡ, gương gây 98,716% sát thương. Hồi chiêu 13 giây. |
-| 4 | Liên kết tối đa 6 địch trong 5 giây, giảm 22,5% phòng thủ. Khi vỡ, gương gây 115,884% sát thương. Hồi chiêu 12,5 giây. |
-| 5 | Liên kết tối đa 7 địch trong 5,5 giây, giảm 25% phòng thủ. Khi vỡ, gương gây 134,125% sát thương. Hồi chiêu 12 giây. |
+| 1 | Liên kết tối đa 3 địch trong 6 giây, giảm 20–26% DEF. Mỗi mục tiêu phụ nhận 30% sát thương từ mục tiêu chính. Khi vỡ, gương gây 69,745% sát thương. Hồi chiêu 14 giây. |
+| 2 | Liên kết tối đa 4 địch trong 6,5 giây, giảm 20–29% DEF. Mỗi mục tiêu phụ nhận 30% sát thương từ mục tiêu chính. Khi vỡ, gương gây 83,694% sát thương. Hồi chiêu 13,5 giây. |
+| 3 | Liên kết tối đa 5 địch trong 7 giây, giảm 20–32% DEF. Mỗi mục tiêu phụ nhận 30% sát thương từ mục tiêu chính. Khi vỡ, gương gây 98,716% sát thương. Hồi chiêu 13 giây. |
+| 4 | Liên kết tối đa 6 địch trong 7,5 giây, giảm 20–35% DEF. Mỗi mục tiêu phụ nhận 30% sát thương từ mục tiêu chính. Khi vỡ, gương gây 115,884% sát thương. Hồi chiêu 12,5 giây. |
+| 5 | Liên kết tối đa 7 địch trong 8 giây, giảm 20–38% DEF. Mỗi mục tiêu phụ nhận 30% sát thương từ mục tiêu chính. Khi vỡ, gương gây 134,125% sát thương. Hồi chiêu 12 giây. |
 
 ### S4 · Hàn Băng Thấu Thể · Piercing Frost Body · 寒冰透体
 
 | Cấp | Nội dung thẻ |
 | --- | --- |
-| 1 | Băng luân xuyên địch, tăng 13,4125% sát thương và 15% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |
-| 2 | Băng luân xuyên địch, tăng 16,095% sát thương và 20% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |
-| 3 | Băng luân xuyên địch, tăng 18,7775% sát thương và 25% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |
-| 4 | Băng luân xuyên địch, tăng 21,46% sát thương và 30% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |
-| 5 | Băng luân xuyên địch, tăng 24,1425% sát thương và 35% tốc độ bay. Có 30% cơ hội đóng băng trong 0,2 giây. Hồi chiêu 1 giây. |
+| 1 | Băng luân xuyên địch, tăng 13,4125% sát thương và 15% tốc độ bay. |
+| 2 | Băng luân xuyên địch, tăng 16,095% sát thương và 20% tốc độ bay. Cánh Sen Băng Sát nổ khi trúng. |
+| 3 | Băng luân xuyên địch, tăng 18,7775% sát thương và 25% tốc độ bay. Cánh Sen Băng Sát nổ khi trúng. Thêm 1 tia. |
+| 4 | Băng luân xuyên địch, tăng 21,46% sát thương và 30% tốc độ bay. Cánh Sen Băng Sát nổ khi trúng. Thêm 1 tia. |
+| 5 | Băng luân xuyên địch, tăng 24,1425% sát thương và 35% tốc độ bay. Cánh Sen Băng Sát nổ khi trúng. Thêm 1 tia. |

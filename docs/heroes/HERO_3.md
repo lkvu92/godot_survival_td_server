@@ -38,7 +38,8 @@ Trọng số chuẩn gồm 70% Phòng thủ, 20% Công, 10% HP.
 
 | Chiêu | Mở | Hệ số % | Bậc 1 | Bậc 2 | Bậc 3 | Bậc 4 | Bậc 5 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Kiếm Phiến | 1 | damage_pct | 77.3058 | 82.5528 | 88.8492 | 96.195 | 104.5902 |
+| Kiếm Phiến | 1 | damage_pct | 120 | 110 | 100 | 100 | 105 |
+| Tiểu Kiếm Ấn | 1 | seal_def_pct | 10 | 20 | 30 | 40 | 50 |
 | Kiếm Ấn Giáng Lâm | 10 | damage_pct | 100.0428 | 107.3886 | 115.7838 | 126.2778 | 139.92 |
 | Kiếm Ấn Giáng Lâm | 10 | wave_damage_pct | 18.1896 | 19.239 | 20.6382 | 22.3872 | 24.486 |
 | Kiếm Ấn Giáng Lâm | 10 | second_damage_pct | 54.5688 | 57.717 | 61.9146 | 67.1616 | 73.458 |
@@ -50,11 +51,11 @@ Trọng số chuẩn gồm 70% Phòng thủ, 20% Công, 10% HP.
 
 Phất tay vung Kiếm Phiến tán kiếm khí thành hình quạt đẩy lùi kẻ địch, mỗi tầng tăng thêm số lượng đạo kiếm sắc bén. Trọng số theo chỉ số chuẩn của Cường Thủ: 70% Phòng thủ, 20% Công, 10% HP.
 
-- **Bậc 1** Phất kiếm phóng 1 đạo kiếm khí hình quạt, gây 77.3058% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 2.4 giây
-- **Bậc 2** Phất kiếm phóng 2 đạo kiếm khí hình quạt, gây 82.5528% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 2.25 giây
-- **Bậc 3** Phất kiếm phóng 3 đạo kiếm khí hình quạt, gây 88.8492% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 2.05 giây
-- **Bậc 4** Phất kiếm phóng 4 đạo kiếm khí hình quạt, gây 96.195% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 1.85 giây
-- **Bậc 5** Phất kiếm phóng 5 đạo kiếm khí hình quạt, gây 104.5902% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 1.6 giây
+- **Bậc 1** Phất kiếm phóng 1 đạo kiếm khí hình quạt, gây 120% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 2.4 giây · Tiểu Kiếm Ấn gây thêm 10% DEF lên từng mục tiêu, một lần mỗi loạt kiếm
+- **Bậc 2** Phất kiếm phóng 2 đạo kiếm khí hình quạt, gây 110% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 2.25 giây · Tiểu Kiếm Ấn gây thêm 20% DEF lên từng mục tiêu, một lần mỗi loạt kiếm
+- **Bậc 3** Phất kiếm phóng 3 đạo kiếm khí hình quạt, gây 100% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 2.05 giây · Tiểu Kiếm Ấn gây thêm 30% DEF lên từng mục tiêu, một lần mỗi loạt kiếm
+- **Bậc 4** Phất kiếm phóng 4 đạo kiếm khí hình quạt, gây 100% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 1.85 giây · Tiểu Kiếm Ấn gây thêm 40% DEF lên từng mục tiêu, một lần mỗi loạt kiếm
+- **Bậc 5** Phất kiếm phóng 5 đạo kiếm khí hình quạt, gây 105% sức mạnh kỹ năng mỗi đạo · Đẩy lùi kẻ địch trúng chiêu đi 35 đơn vị · Hồi chiêu: 1.6 giây · Tiểu Kiếm Ấn gây thêm 50% DEF lên từng mục tiêu, một lần mỗi loạt kiếm
 
 ### Kiếm Ấn Giáng Lâm
 
@@ -80,11 +81,11 @@ Thi triển Vạn Kiếm Liên Hoàn phóng chuỗi phi kiếm uốn lượn xuy
 
 Kiếm ý S1/S2/S3 găm Tàn Ảnh Kiếm khắp chiến trường; khi đủ ngưỡng hoặc theo chu kỳ sẽ giật ngược toàn bộ kiếm xuyên ngang chiến trường thu về hộ thể tạo Giáp Kiếm Khí, tăng mạnh Né Tránh, Tốc Chạy và cường hóa S2/S3. Trọng số theo chỉ số chuẩn của Cường Thủ: 70% Phòng thủ, 20% Công, 10% HP.
 
-- **Bậc 1** Tăng +8% Né Tránh nền, giảm 15% hồi chiêu Kiếm Ấn và +10% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 6 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 19.5888% sức mạnh kỹ năng mỗi thanh (chu kỳ 9 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +8% Tốc Chạy trong 4 giây
-- **Bậc 2** Tăng +12% Né Tránh nền, giảm 20% hồi chiêu Kiếm Ấn và +15% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 8 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 22.3872% sức mạnh kỹ năng mỗi thanh (chu kỳ 8.5 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +11% Tốc Chạy trong 4 giây
-- **Bậc 3** Tăng +16% Né Tránh nền, giảm 25% hồi chiêu Kiếm Ấn và +20% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 9 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 25.1856% sức mạnh kỹ năng mỗi thanh (chu kỳ 8 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +14% Tốc Chạy trong 4 giây
-- **Bậc 4** Tăng +20% Né Tránh nền, giảm 30% hồi chiêu Kiếm Ấn và +25% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 10 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 29.3832% sức mạnh kỹ năng mỗi thanh (chu kỳ 7.5 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +17% Tốc Chạy trong 4 giây
-- **Bậc 5** Tăng +24% Né Tránh nền, giảm 35% hồi chiêu Kiếm Ấn và +30% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 12 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 33.5808% sức mạnh kỹ năng mỗi thanh (chu kỳ 7 giây) · Mỗi kiếm thu về chuyển hóa +1.2% HP Lá Chắn (tối đa 12%), +6% Né Tránh và +20% Tốc Chạy trong 4 giây
+- **Bậc 1** Tăng +8% Né Tránh nền, giảm 15% hồi chiêu Kiếm Ấn và +10% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 6 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 19.5888% sức mạnh kỹ năng mỗi thanh (chu kỳ 9 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 2% HP, tăng 6% né và 8% tốc chạy trong 4 giây
+- **Bậc 2** Tăng +12% Né Tránh nền, giảm 20% hồi chiêu Kiếm Ấn và +15% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 8 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 22.3872% sức mạnh kỹ năng mỗi thanh (chu kỳ 8.5 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 3.5% HP, tăng 6% né và 11% tốc chạy trong 4 giây
+- **Bậc 3** Tăng +16% Né Tránh nền, giảm 25% hồi chiêu Kiếm Ấn và +20% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 9 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 25.1856% sức mạnh kỹ năng mỗi thanh (chu kỳ 8 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 5% HP, tăng 6% né và 14% tốc chạy trong 4 giây
+- **Bậc 4** Tăng +20% Né Tránh nền, giảm 30% hồi chiêu Kiếm Ấn và +25% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 10 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 29.3832% sức mạnh kỹ năng mỗi thanh (chu kỳ 7.5 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 6.5% HP, tăng 6% né và 17% tốc chạy trong 4 giây
+- **Bậc 5** Tăng +24% Né Tránh nền, giảm 35% hồi chiêu Kiếm Ấn và +30% sát thương chí mạng Vạn Kiếm · Chiêu S1/S2/S3 găm tối đa 12 Tàn Ảnh Kiếm; giật ngược toàn bộ kiếm về gây 33.5808% sức mạnh kỹ năng mỗi thanh (chu kỳ 7 giây) · Kiếm tồn tại 10 giây. Thu kiếm tạo lá chắn theo số kiếm, tối đa 8% HP, tăng 6% né và 20% tốc chạy trong 4 giây
 
 ## Số liệu và cơ chế trước migration 379
 

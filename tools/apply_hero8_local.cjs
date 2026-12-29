@@ -306,4 +306,5 @@ function main() {
   console.log('=== DB READBACK ===\n' + verify);
 }
 
-main();
+if (require.main === module) main();
+module.exports = { buildVmRuntime };

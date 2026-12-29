@@ -20,6 +20,7 @@ const scope = {
   ruinsAdClaimsUsed: () => 1,
 };
 const script = fs.readFileSync(path.join(server, "nakama/data/modules/build/progression_rpc.js"), "utf8");
+vm.runInNewContext(fs.readFileSync(path.join(server, "nakama/data/modules/build/seed.js"), "utf8"), scope);
 vm.runInNewContext(script, scope);
 vm.runInNewContext(fs.readFileSync(path.join(server, "nakama/data/modules/build/event_service_rpc.js"), "utf8"), scope);
 vm.runInNewContext(fs.readFileSync(path.join(server, "nakama/data/modules/build/sweep_rpc.js"), "utf8"), scope);
@@ -237,6 +238,12 @@ const battleState = {
   elapsed:1, hero_hp:0.9, boss_hp:0.8, hero_position:[200,300], boss_position:[600,300],
   next_cast_at:3, cast_index:1, cast:null, skill_manager:{cooldowns:{sample:1}}
 };
+for (const early of [108,83,73,1]) {
+  now -= early;
+  assert.deepEqual(checkpoint(0,battleState),{success:false,code:"NOT_STARTED",retry_after_ms:early});
+  assert(!view().checkpoint);
+  now += early;
+}
 assert.equal(checkpoint(0,battleState).checkpoint.revision,1);
 assert.equal(checkpoint(0,battleState).checkpoint.revision,1);
 assert.equal(checkpoint(0,{...battleState,boss_hp:0.7}).code,"CHECKPOINT_CONFLICT");
