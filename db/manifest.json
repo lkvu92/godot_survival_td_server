@@ -269,6 +269,7 @@
     "public.payment_financial_attempts",
     "public.payment_financial_records",
     "public.payment_financial_snapshots",
+    "public.player_action_processes",
     "public.player_characters",
     "public.player_data_export_audit",
     "public.player_health_activity",

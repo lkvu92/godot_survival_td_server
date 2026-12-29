@@ -14,8 +14,8 @@
     "disabling_observation_preserves_flagged_run_reward_and_authoritative_decision"
   ],
   "source_sha256": {
-    "nakama/data/modules/resource_rpc.ts": "fad8f9112fc771d3a4aba62c38bccd1f350b58f34472ea427e22b5a98001540c",
-    "nakama/data/modules/build/resource_rpc.js": "88a8c3b36fdd2d0ce37d2513f5a8b6c043730772a1afeac907b98c79aa335b16",
+    "nakama/data/modules/resource_rpc.ts": "d663690e943455caf50a470cc1aef0bc4e28a5330eecd484ad2a3ac00f813f06",
+    "nakama/data/modules/build/resource_rpc.js": "707e0324c8808fc700df8bd645110df96197757585f72f9c49388ec29f55ddc1",
     "tests/test_logging_campaign_settlement_prepare.cjs": "79d3aed1632cd3c0b53ec73ef3f50175339316852f252275d804a161fda7d16e"
   }
 }

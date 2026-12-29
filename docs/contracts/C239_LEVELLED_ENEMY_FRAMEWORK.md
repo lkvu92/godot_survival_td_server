@@ -1,10 +1,11 @@
 # C239 Levelled enemies and shared skill atlas
 
-Version: 1.10.0 | Status: ACTIVE | Date: 2026-12-22
+Version: 1.10.1 | Status: ACTIVE | Date: 2026-12-29
 
 ## Changelog
 | Version | Change |
 | --- | --- |
+| 1.10.1 | Regenerate Arc 1–7 migration catalogs with current V2 species, visual set references and migration 390 stage levels (+3 epic, +5 legend). Preserve the 388 awakened roster, pools, V2 pilot stats and external mode skills. Publish canonical native skills and bindings from creep_boss_skill_atlas.json. |
 | 1.10.0 | Arc 1–6 creep levels, independent awakened variants and staged element pools. V2 stats use the existing published bands. See [migration 388](../reports/C239_ARC_BALANCE_388.md). No RPC, account gate, boss or reward change. |
 | 1.9.2 | Offline C239 build/load for Arcs 1-7 resolves species_id and authorized presentation_id, preserving explicit exp. Validate Arcs 8-10 against C287/C301. Unknown references fail locally. No runtime RPC, DB or C310 changes. |
 

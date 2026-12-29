@@ -703,12 +703,95 @@ function talismanEnsureLegacyAdmission(nk:nkruntime.Nakama,userId:string):boolea
 }
 
 /** Mutates owned talisman instances and related currency in one authoritative RPC. */
+function talentPreview(profile:any,process:any):any {
+    const preview=JSON.parse(JSON.stringify(profile));
+    cultivationApplyReroll(preview,process.new_value,process.metadata.growth);
+    return preview.element_affinities;
+}
+
+function playerPendingActions(nk:nkruntime.Nakama,userId:string,profile:any):any[] {
+    const context=characterContext(nk);
+    const rows=nk.sqlQuery(`SELECT id::text AS id,area_type,process_type,target_id,status,new_value::text AS new_value,metadata::text AS metadata
+        FROM public.player_action_processes WHERE user_id=$1::uuid AND target_server_id=$2
+        AND target_generation=$3 AND status='pending' ORDER BY created_at,id`,
+        [userId,context?context.serverId:'legacy',context?context.generation:0]);
+    return rows.map((row:any)=>{
+        row.new_value=parseJsonb(row.new_value);
+        row.metadata=parseJsonb(row.metadata);
+        if(row.process_type==='talent_reroll') row.preview=talentPreview(profile,row);
+        return row;
+    });
+}
+
+function talentProcessAction(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:string,req:any):string {
+    const fail=(message:string)=>JSON.stringify({success:false,message});
+    const creating=req.action==='reroll_talent_batch';
+    const action=req.action;
+    if(creating && ((req.max_attempts!==undefined && req.max_attempts!==1) || req.filters!==undefined))
+        return fail('INVALID_PROFILE_COMMAND');
+    const command=creating?{action,max_attempts:1,filters:{}}
+        :{action,process_id:req.process_id,decision:req.decision};
+    const op=economyProfileBegin(ctx,nk,'talisman_action',payload,command);
+    if(!op)return fail('ECONOMY_UNAVAILABLE');
+    if(op.prior!==null)return JSON.stringify({...JSON.parse(op.prior),duplicate:true});
+    const userId=ctx.userId;
+    const stored=nk.storageRead([{collection:'player_profiles',key:'main',userId},
+        {collection:'player_inventory',key:'items',userId},{collection:'player_stage_runs',key:'active',userId}]);
+    const record=stored.find(r=>r.collection==='player_profiles');
+    const inventory=stored.find(r=>r.collection==='player_inventory');
+    const run=stored.find(r=>r.collection==='player_stage_runs');
+    if(!record||!inventory)return fail('Hồ sơ người chơi chưa đầy đủ');
+    const profile=talismanJsonObject(record.value);
+    const items=inventory.value.items;
+    let process=playerPendingActions(nk,userId,profile).find(p=>p.process_type==='talent_reroll');
+    if(creating && process)return JSON.stringify({success:true,process,inventory:items});
+    if(!creating && (!process||process.id!==req.process_id))return JSON.stringify({success:false,code:'PROCESS_STALE'});
+    if(!creating && ['confirmed','cancelled'].indexOf(req.decision)<0)return fail('INVALID_PROFILE_COMMAND');
+    if((creating||req.decision==='confirmed') && ((run&&run.value.status==='active'&&Number(run.value.expires_at_ms)>Date.now())
+        ||(profile.breakthrough&&profile.breakthrough.in_tribulation)))return fail('Không thể tẩy thiên phú khi đang trong trận hoặc Thiên Kiếp');
+    const response:any={success:true};
+    const writes:any[]=[];
+    if(creating){
+        const catalog=nk.sqlQuery("SELECT attributes FROM game_items WHERE id=$1",["spirit_root_reset"]);
+        if(!catalog.length||talismanJsonObject(catalog[0].attributes).use_action!=='reroll_talent')return fail('Tẩy Linh Quả chưa được cấu hình');
+        const rows=nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'",[]);
+        const config=rows.length?talismanJsonObject(talismanJsonObject(rows[0].value).consumables).reroll:null;
+        if(!config||!Number.isFinite(config.main_growth)||!Number.isFinite(config.secondary_growth))return fail('Thiếu cấu hình tăng trưởng thiên phú');
+        if(!talismanRemoveItems(items,'spirit_root_reset',1))return fail('Không đủ Tẩy Linh Quả');
+        process={id:nk.uuidv4(),area_type:'inventory',target_id:'player',process_type:'talent_reroll',status:'pending',
+            new_value:cultivationRollProfile(),metadata:{attempts:1,
+            growth:{main_growth:config.main_growth,secondary_growth:config.secondary_growth}}};
+        process.preview=talentPreview(profile,process);
+        writes.push({collection:'player_inventory',expected_version:inventory.version,value:inventory.value});
+        response.inventory=items;
+    }else{
+        process.status=req.decision;
+        if(req.decision==='confirmed'){
+            cultivationApplyReroll(profile,process.new_value,process.metadata.growth);
+            if(profile.breakthrough)Object.assign(profile.breakthrough,{count_rolled:false,tribulation_count:0,encounter_id:'',encounter_seed:0,skill_set:[]});
+            response.profile={};
+            for(const key of ['talent_tier','talent_score','main_element','element_affinities','element_sources','breakthrough'])
+                response.profile[key]=profile[key];
+        }
+    }
+    response.process=process;
+    op.playerAction=process;
+    const result=economyProfileCommit(ctx,nk,op,record.version,profile,response,writes);
+    if(response.profile && !JSON.parse(result).duplicate){
+        try{writePlayerLeaderboardRecords(nk,userId,profile,profile.display_name);}catch(_){}
+    }
+    return result;
+}
+
 const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string => {
     let req: any = {};
     try { req = JSON.parse(payload || "{}"); }
     catch (_e) { return JSON.stringify({ success: false, message: "Dữ liệu yêu cầu không hợp lệ" }); }
     const action = String(req.action || "");
-    if (["equip", "upgrade", "repair", "quote_upgrade", "quote_craft", "craft", "buy_fragment", "buy_material", "reroll_talent"].indexOf(action) < 0) {
+    if(action==='reroll_talent_batch'||action==='resolve_talent'){
+        try{return talentProcessAction(ctx,nk,payload,req);}catch(error){return economyProfileError(error);}
+    }
+    if (["equip", "upgrade", "repair", "quote_upgrade", "quote_craft", "craft", "buy_fragment", "buy_material"].indexOf(action) < 0) {
         return JSON.stringify({ success: false, message: "Thao tác Pháp Bảo không hỗ trợ" });
     }
 
@@ -738,7 +821,6 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
     const profile = talismanJsonObject(profileObject.value);
     const items: any[] = Array.isArray(inventoryValue.items) ? inventoryValue.items : [];
     const resources = talismanJsonObject(profile.resources);
-	let rerolledTalent:any=null;
 	const purchaseChanges:any[]=[];
 	let upgradeAttempted = false;
 	let upgradeSucceeded = true;
@@ -767,10 +849,10 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
     }
     let target = targetIndex >= 0 ? items[targetIndex] : undefined;
 	const requestId = String(req.request_id || "");
-	const isItemRequest = action === "buy_material" || action === "reroll_talent";
+	const isItemRequest = action === "buy_material";
 	const requestedQuantity = req.quantity === undefined ? 1 : Number(req.quantity);
-	const legacyFingerprint = JSON.stringify([action,action === "reroll_talent" ? "spirit_root_reset" : String(req.item_id||""),req.currency===undefined?"gold":String(req.currency)]);
-	const fingerprint = JSON.stringify([action,action === "reroll_talent" ? "spirit_root_reset" : String(req.item_id||""),req.currency===undefined?"gold":String(req.currency),action === "buy_material" ? requestedQuantity : 1]);
+	const legacyFingerprint = JSON.stringify([action,String(req.item_id||""),req.currency===undefined?"gold":String(req.currency)]);
+	const fingerprint = JSON.stringify([action,String(req.item_id||""),req.currency===undefined?"gold":String(req.currency),action === "buy_material" ? requestedQuantity : 1]);
 	if (isItemRequest) {
 		if (!/^[A-Za-z0-9_-]{1,128}$/.test(requestId)) return JSON.stringify({success:false,message:"Mã yêu cầu không hợp lệ"});
 		const previous=nk.storageRead([{collection:"player_item_requests",key:requestId,userId:ctx.userId}]);
@@ -785,27 +867,7 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 		return JSON.stringify({ success: true, duplicate: true, inventory: items, resources });
 	}
 
-    if (action === "reroll_talent") {
-		if (!requestId || requestId.length>128) return JSON.stringify({success:false,message:"Mã yêu cầu không hợp lệ"});
-		const receipts:any[]=Array.isArray(inventoryValue._talent_reroll_receipts)?inventoryValue._talent_reroll_receipts:[];
-		const receipt=receipts.find((entry:any)=>entry.request_id===requestId);
-		if (receipt) return JSON.stringify({success:true,duplicate:true,rolled:receipt.rolled,inventory:items,profile,resources});
-		const active=nk.storageRead([{collection:"player_stage_runs",key:"active",userId:ctx.userId}]);
-		if ((active.length && active[0].value.status==="active" && Number(active[0].value.expires_at_ms)>Date.now()) || (profile.breakthrough && profile.breakthrough.in_tribulation)) {
-			return JSON.stringify({success:false,message:"Không thể tẩy thiên phú khi đang trong trận hoặc Thiên Kiếp"});
-		}
-		const catalog=nk.sqlQuery("SELECT attributes FROM game_items WHERE id=$1",["spirit_root_reset"]);
-		if (!catalog.length || talismanJsonObject(catalog[0].attributes).use_action!=="reroll_talent") return JSON.stringify({success:false,message:"Tẩy Linh Quả chưa được cấu hình"});
-		if (!talismanRemoveItems(items,"spirit_root_reset",1)) return JSON.stringify({success:false,message:"Cần 1 Tẩy Linh Quả"});
-		rerolledTalent=cultivationRollProfile();
-		const progressionRows = nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'", []);
-		const rerollConfig = progressionRows.length ? talismanJsonObject(talismanJsonObject(progressionRows[0].value).consumables).reroll : null;
-		if (!rerollConfig || !Number.isFinite(rerollConfig.main_growth) || !Number.isFinite(rerollConfig.secondary_growth)) return JSON.stringify({success:false,message:"Thiếu cấu hình tăng trưởng thiên phú"});
-		cultivationApplyReroll(profile, rerolledTalent, rerollConfig);
-		if (profile.breakthrough) Object.assign(profile.breakthrough,{count_rolled:false,tribulation_count:0,encounter_id:"",encounter_seed:0,skill_set:[]});
-		receipts.push({request_id:requestId,rolled:rerolledTalent});
-		inventoryValue._talent_reroll_receipts=receipts.slice(-100);
-    } else if (action === "buy_material") {
+    if (action === "buy_material") {
 		const requestedItemId = String(req.item_id || "");
 		const currency = req.currency === undefined ? "gold" : String(req.currency);
 		const purchaseQuantity = req.quantity === undefined ? 1 : Number(req.quantity);
@@ -1050,13 +1112,13 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
             permissionRead: 1, permissionWrite: 0, version: profileObject.version }
     ];
 	if (isItemRequest && !operation) actionWrites.push({collection:"player_item_requests",key:requestId,userId:ctx.userId,
-		value:{fingerprint,rolled:rerolledTalent,created_at:Date.now(),asset_changes:action==='reroll_talent'?[{type:'item',id:'spirit_root_reset',delta:-1,balance_after:talismanItemQuantity(items,'spirit_root_reset')}]:purchaseChanges},permissionRead:0,permissionWrite:0,version:"*"});
+		value:{fingerprint,created_at:Date.now(),asset_changes:purchaseChanges},permissionRead:0,permissionWrite:0,version:"*"});
     const durabilityFactor = target ? talismanDurabilityFactor(talismanConfig(nk), Number(target.durability || 0)) : 0;
     const effectiveStats = target ? talismanEffectiveStats(target.current_stats, durabilityFactor) : {};
     const response = { success: action === "upgrade" ? upgradeSucceeded : true,
         attempted: upgradeAttempted, consumed: upgradeAttempted, charm_consumed: charmConsumed, success_rate: upgradeSuccessRate,
         message: action === "upgrade" && !upgradeSucceeded ? "Cường hóa Pháp Bảo thất bại!" : "",
-        inventory: items, resources, profile: rerolledTalent ? profile : undefined, rolled: rerolledTalent || undefined,
+        inventory: items, resources,
         level: target ? Number(target.level || 1) : 0,
         exp: target ? Number(target.exp || 0) : 0,
         max_exp: target ? Number(target.max_exp || 20) : 0,
@@ -1078,9 +1140,6 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
         if(operation||atomicEventProgress)return economyProfileError(error);
         return JSON.stringify({success:false,message:"Dữ liệu đã thay đổi. Vui lòng đồng bộ rồi thử lại."});
     }
-	if (rerolledTalent && typeof writePlayerLeaderboardRecords === "function") {
-		try { writePlayerLeaderboardRecords(nk, ctx.userId, profile, profile.display_name); } catch (_) { }
-	}
 	if (action === "upgrade" && upgradeSucceeded && !atomicEventProgress) {
 		eventRecord(nk, ctx.userId, "talisman_enhance", 1, { talisman_id: talismanId },
 			requestId || `${talismanId}:${Number(target ? target.level : 0)}`);

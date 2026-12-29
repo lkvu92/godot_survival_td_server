@@ -9,8 +9,9 @@ function sourceId(entry, species, stageId) {
     const id = entry.species_id;
     assert(Object.hasOwn(species, id), stageId + ': unknown species_id ' + id);
     const definition = species[id];
-    const visual = entry.presentation_id ?? definition.visual_definition_id;
-    assert(visual && (visual === definition.visual_definition_id ||
+    const primary = definition.visual_definition_id ?? definition.visual_set_id;
+    const visual = entry.presentation_id ?? primary;
+    assert(visual && (visual === primary ||
         definition.presentation_variants?.includes(visual)),
         stageId + ': invalid presentation_id ' + visual + ' for ' + id);
     return visual;

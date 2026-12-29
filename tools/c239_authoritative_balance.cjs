@@ -11,13 +11,14 @@ function applyCatalog(catalog) {
     assert(canonical, `Missing canonical species ${id}`);
     catalog.species[id] = structuredClone(canonical);
   }
-  const {level,setLevel,pools} = require('./c239_awakened.cjs');
+  const {setLevel,pools} = require('./c239_awakened.cjs');
   for (const stage of catalog.stages) {
     const arc = stage.stage_rules.campaign_arc_order;
     if (arc>6) continue;
     for (const wave of stage.waves) for (const entry of wave.entries) {
       if (entry.boss) continue;
-      setLevel(entry,level(arc,stage.order));
+      // Migration 390 supersedes the original 388 creep ramp.
+      setLevel(entry,stage.level);
       if (arc===6) entry.random_elements.pool = pools[stage.order-1].split(' ');
     }
   }

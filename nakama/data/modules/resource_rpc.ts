@@ -257,6 +257,7 @@ interface EconomyEventTrigger {
     type:string; amount:number; context:Record<string,unknown>;
 }
 interface EconomyProfileCommand {
+    playerAction?: Record<string,unknown>;
     scope: string;
     requestId: string;
     source: string;
@@ -1691,7 +1692,11 @@ function economyProfileCommit(ctx:nkruntime.Context,nk:nkruntime.Nakama,request:
         throw error;
     }
     let rows:Record<string,unknown>[];
-    if(request.eventProgress!==undefined){
+    if(request.playerAction){
+        rows=nk.sqlQuery('SELECT log_economy.commit_player_action($1::uuid,$2,$3,$4,$5::jsonb,$6,$7::jsonb,$8::jsonb,$9::jsonb,$10::jsonb) AS result',
+            [ctx.userId,request.scope,request.source,request.requestId,JSON.stringify(request.command),version,
+             JSON.stringify(plannedProfile),JSON.stringify(response),JSON.stringify(plannedExtras),JSON.stringify(request.playerAction)]);
+    }else if(request.eventProgress!==undefined){
         if(!ctx.env||ctx.env.LOG_EVENT_PROGRESS_ENABLED!=='true'||typeof eventPrepareProgressPlans!=='function')
             throw Error('EVENT_PROGRESS_INVALID');
         const plans=eventPrepareProgressPlans(ctx,nk,plannedProfile,request.eventProgress);

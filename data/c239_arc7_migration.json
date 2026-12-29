@@ -110,6 +110,7 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 7 ? balanced. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -625,25 +626,25 @@
       },
       "profession_id": "balanced",
       "base_attributes": {
-        "hp": 55.9874,
-        "atk": 2.6829,
-        "def": 1.1666,
+        "hp": 680,
+        "atk": 38,
+        "def": 22,
         "crit_rate": 0,
-        "move_speed": 167.2153,
+        "move_speed": 278.6922,
         "crit_damage": 1.5,
         "attack_range": 70,
-        "attack_speed": 61.2362,
+        "attack_speed": 102.0603,
         "projectile_speed": 320,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 100.4413,
-        "atk": 3.9498,
-        "def": 1.6322,
-        "move_speed": 0.0002,
+        "hp": 344.8263,
+        "atk": 7.9418,
+        "def": 4.1114,
+        "move_speed": 0.0003,
         "attack_range": 0,
-        "attack_speed": 0.0002
+        "attack_speed": 0.0003
       },
       "visual_definition_id": "arc7_pha_son_cu_vien_fire"
     },
@@ -755,6 +756,7 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 7 ? warrior. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -1270,25 +1272,25 @@
       },
       "profession_id": "warrior",
       "base_attributes": {
-        "hp": 26.4484,
-        "atk": 5.8779,
-        "def": 0.3678,
+        "hp": 550,
+        "atk": 50,
+        "def": 15,
         "crit_rate": 0,
-        "move_speed": 138.7053,
+        "move_speed": 231.1755,
         "crit_damage": 1.5,
         "attack_range": 195,
-        "attack_speed": 74.569,
+        "attack_speed": 124.2817,
         "projectile_speed": 320,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 47.4481,
-        "atk": 8.6532,
-        "def": 0.5146,
-        "move_speed": 0.0005,
+        "hp": 156.3583,
+        "atk": 18.0714,
+        "def": 1.1502,
+        "move_speed": 0.0008,
         "attack_range": 0,
-        "attack_speed": 0.0005
+        "attack_speed": 0.0008
       },
       "visual_definition_id": "arc7_huyen_lan_long_bao_fire"
     },
@@ -1400,6 +1402,7 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 7 ? balanced. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -1915,25 +1918,25 @@
       },
       "profession_id": "balanced",
       "base_attributes": {
-        "hp": 51.8401,
-        "atk": 2.4841,
-        "def": 1.0801,
+        "hp": 680,
+        "atk": 38,
+        "def": 22,
         "crit_rate": 0,
-        "move_speed": 154.8289,
+        "move_speed": 258.0482,
         "crit_damage": 1.5,
         "attack_range": 80,
-        "attack_speed": 56.7001,
+        "attack_speed": 94.5002,
         "projectile_speed": 320,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 93.0011,
-        "atk": 3.6571,
-        "def": 1.5112,
-        "move_speed": 0.0001,
+        "hp": 317.844,
+        "atk": 7.2961,
+        "def": 3.7771,
+        "move_speed": 0.0002,
         "attack_range": 0,
-        "attack_speed": 0.0001
+        "attack_speed": 0.0002
       },
       "visual_definition_id": "arc7_loi_trao_hung_bi_fire"
     },
@@ -2045,6 +2048,7 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 7 ? ranger. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -2560,25 +2564,25 @@
       },
       "profession_id": "ranger",
       "base_attributes": {
-        "hp": 29.6035,
-        "atk": 3.0237,
-        "def": 1.512,
+        "hp": 500,
+        "atk": 56,
+        "def": 13,
         "crit_rate": 0,
-        "move_speed": 114.8861,
+        "move_speed": 191.4768,
         "crit_damage": 1.5,
         "attack_range": 350,
-        "attack_speed": 132.2701,
+        "attack_speed": 220.4502,
         "projectile_speed": 320,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 53.1085,
-        "atk": 4.4513,
-        "def": 2.1154,
-        "move_speed": 0.0003,
+        "hp": 178.3147,
+        "atk": 8.6833,
+        "def": 5.6092,
+        "move_speed": 0.0005,
         "attack_range": 0,
-        "attack_speed": 0.0003
+        "attack_speed": 0.0005
       },
       "visual_definition_id": "arc7_man_cot_toan_nghe_fire"
     },
@@ -2690,6 +2694,7 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 7 ? warrior. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -3205,25 +3210,25 @@
       },
       "profession_id": "warrior",
       "base_attributes": {
-        "hp": 28.5644,
-        "atk": 6.3482,
-        "def": 0.3973,
+        "hp": 550,
+        "atk": 50,
+        "def": 15,
         "crit_rate": 0,
-        "move_speed": 149.8018,
+        "move_speed": 249.6697,
         "crit_damage": 1.5,
         "attack_range": 65,
-        "attack_speed": 80.5346,
+        "attack_speed": 134.2243,
         "projectile_speed": 320,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 51.244,
-        "atk": 9.3456,
-        "def": 0.5559,
-        "move_speed": 0.0006,
+        "hp": 170.1244,
+        "atk": 19.5986,
+        "def": 1.2644,
+        "move_speed": 0.001,
         "attack_range": 0,
-        "attack_speed": 0.0006
+        "attack_speed": 0.001
       },
       "visual_definition_id": "arc7_huyet_man_cuong_su_fire"
     },
@@ -3335,6 +3340,7 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 7 ? ranger. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -3850,25 +3856,25 @@
       },
       "profession_id": "ranger",
       "base_attributes": {
-        "hp": 27.4106,
-        "atk": 2.7996,
-        "def": 1.3999,
+        "hp": 500,
+        "atk": 56,
+        "def": 13,
         "crit_rate": 0,
-        "move_speed": 106.3759,
+        "move_speed": 177.2932,
         "crit_damage": 1.5,
         "attack_range": 330,
-        "attack_speed": 122.4722,
+        "attack_speed": 204.1203,
         "projectile_speed": 320,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 49.1744,
-        "atk": 4.1215,
-        "def": 1.9586,
-        "move_speed": 0.0002,
+        "hp": 164.0472,
+        "atk": 7.9562,
+        "def": 5.1761,
+        "move_speed": 0.0003,
         "attack_range": 0,
-        "attack_speed": 0.0002
+        "attack_speed": 0.0003
       },
       "visual_definition_id": "arc7_doc_tich_man_ngac_fire"
     },
@@ -3980,6 +3986,7 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 7 ? tanker. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -4495,25 +4502,25 @@
       },
       "profession_id": "tanker",
       "base_attributes": {
-        "hp": 129.3015,
-        "atk": 3.8207,
-        "def": 4.4087,
+        "hp": 820,
+        "atk": 28,
+        "def": 32,
         "crit_rate": 0,
-        "move_speed": 136.3542,
+        "move_speed": 227.257,
         "crit_damage": 1.5,
         "attack_range": 170,
-        "attack_speed": 79.7117,
+        "attack_speed": 132.8528,
         "projectile_speed": 320,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 231.9665,
-        "atk": 5.6248,
-        "def": 6.1682,
-        "move_speed": 0.0005,
+        "hp": 817.808,
+        "atk": 11.838,
+        "def": 16.4628,
+        "move_speed": 0.0008,
         "attack_range": 0,
-        "attack_speed": 0.0005
+        "attack_speed": 0.0008
       },
       "visual_definition_id": "arc7_co_giap_long_te_fire"
     },
@@ -5142,28 +5149,29 @@
       "profession_id": "cuong_cong",
       "balance_profile": "element_boss",
       "base_attributes": {
-        "hp": 3154.6438,
-        "atk": 22.8114,
-        "def": 19.8891,
+        "hp": 920,
+        "atk": 55,
+        "def": 28,
         "crit_rate": 0,
-        "move_speed": 36.8,
+        "move_speed": 40.8889,
         "crit_damage": 1.5,
         "attack_range": 110,
-        "attack_speed": 33.95,
+        "attack_speed": 45.2667,
         "projectile_speed": 320,
         "element_resist_pct": 0,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 4146.4431,
-        "atk": 8.3159,
-        "def": 17.2283,
+        "hp": 878.0571,
+        "atk": 20.7572,
+        "def": 4.2188,
         "crit_rate": 0,
         "move_speed": 0,
         "crit_damage": 0,
         "attack_range": 0,
         "attack_speed": 0,
+        "projectile_speed": 0,
         "element_resist_pct": 0,
         "regen_percent_per_10s": 0
       },
@@ -5831,28 +5839,29 @@
       "profession_id": "phap_tu",
       "balance_profile": "element_boss",
       "base_attributes": {
-        "hp": 2662.6971,
-        "atk": 20.9315,
-        "def": 17.5861,
+        "hp": 920,
+        "atk": 55,
+        "def": 28,
         "crit_rate": 0,
-        "move_speed": 27.6,
+        "move_speed": 30.6667,
         "crit_damage": 1.5,
         "attack_range": 210,
-        "attack_speed": 33.6,
+        "attack_speed": 44.8,
         "projectile_speed": 320,
         "element_resist_pct": 0,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 4216.3054,
-        "atk": 8.5336,
-        "def": 17.1536,
+        "hp": 891.7171,
+        "atk": 22.2486,
+        "def": 4.1657,
         "crit_rate": 0,
         "move_speed": 0,
         "crit_damage": 0,
         "attack_range": 0,
         "attack_speed": 0,
+        "projectile_speed": 0,
         "element_resist_pct": 0,
         "regen_percent_per_10s": 0
       },

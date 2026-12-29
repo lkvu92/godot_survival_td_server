@@ -38,7 +38,8 @@ for(let arc=1;arc<=7;arc++) {
     if(arc===7) continue;
     for(const t of rows) {
         const authored=m.stages.find(s=>s.id===t.id);
-        const expected=arc===1?t.order:(arc-1)*10+t.order-1+Number(arc!==6&&t.order===10);
+        const expected=t.level; // Migration 390 follows stage level.
+        assert.equal(authored.level,expected);
         const ids=new Set();
         for(const [wi,w] of t.waves.entries()) for(const [ei,e] of w.entries.entries()) {
             if(e.boss) continue;

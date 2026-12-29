@@ -2,22 +2,23 @@
 const fs=require('node:fs'),path=require('node:path');
 const ELEMENTS=['metal','water','wood','fire','earth'];
 const SPECIES=[
- ['stone_ape','pha_son_cu_vien','normal',60,5,1.6,46.4,220],
- ['blood_lion','huyet_man_cuong_su','normal',55,5.5,1.5,51.2,220],
- ['armored_rhino','co_giap_long_te','tank',95,4.5,5,39.2,220],
- ['venom_croc','doc_tich_man_ngac','ranger',32,7,0.6,39.2,360],
- ['thunder_bear','loi_trao_hung_bi','normal',65,5.5,1.8,46.4,220],
- ['shadow_leopard','huyen_lan_long_bao','normal',48,6,1.2,56,220],
- ['bone_beast','man_cot_toan_nghe','ranger',35,7.5,0.7,39.2,360],
- ['tiger_king','bach_ho_yeu_vuong','boss',1800,11,8,24,260],
+ ['stone_ape','pha_son_cu_vien','normal'],
+ ['blood_lion','huyet_man_cuong_su','normal'],
+ ['armored_rhino','co_giap_long_te','tank'],
+ ['venom_croc','doc_tich_man_ngac','ranger'],
+ ['thunder_bear','loi_trao_hung_bi','normal'],
+ ['shadow_leopard','huyen_lan_long_bao','normal'],
+ ['bone_beast','man_cot_toan_nghe','ranger'],
+ ['tiger_king','bach_ho_yeu_vuong','boss'],
 ];
 function buildFramework(){
- const species={},skill_atlas={};
- const round4=v=>Math.round((v+1e-9)*10000)/10000;
- for(const [id,visual,role,hp,atk,def,speed,range] of SPECIES){
-  const atk180=Number((atk*1.15).toFixed(6));
-  const atkFinal=round4(round4(atk180*1.10)*(role==='boss'?1.25:1.15));
-  species[id]={visual_definition_id:`arc7_${visual}_fire`,role,base_attributes:{hp:hp*2,atk:atk*2,def,move_speed:role==='boss'?Number((speed*1.15).toFixed(6)):speed,attack_range:range,attack_speed:role==='boss'?.175:.35,crit_rate:0,crit_damage:1.5},growth_per_level:{hp:Number((hp*1.30).toFixed(6)),atk:atkFinal,def:Number((def*1.15).toFixed(6)),move_speed:0,attack_range:0,attack_speed:0},reward:{exp:1,gold:role==='boss'?1000:100}};
+ // Progression owns V2 stats for pilot and later arcs, cadence, and mode-specific skills.
+ // Only replace the fields authored by the C239 generators.
+ const current=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../data/progression.json'),'utf8')).enemy_framework;
+ const {species,skill_atlas}=current;
+ for(const [id] of SPECIES){
+  if(species[id]?.formula_version!==2 || !(species[id].base_attributes.attack_speed>=10))
+   throw Error('Missing V2 pilot species '+id);
  }
  for(const element of ELEMENTS){
   for(const [suffix,kind] of [['strike','direct'],['burst','area'],['vitality','max_hp']]){
@@ -25,22 +26,22 @@ function buildFramework(){
    skill_atlas[id]={id,display_name:id,element,kind,vfx_key:{metal:'metal_slash',water:'ice_claw',wood:'wood_vine',fire:'claw',earth:'earth_punch'}[element],levels:Array.from({length:5},(_,i)=>kind==='max_hp'?{level:i+1,hp_multiplier:1.05+i*.025}:{level:i+1,damage_multiplier:kind==='area'?.8+i*.15:.65+i*.1,cooldown:kind==='area'?7-i*.25:2-i*.1,range:kind==='area'?300:380,radius:kind==='area'?110+i*10:0,slow_percent:kind==='area'?.1+i*.025:0,slow_duration:kind==='area'?1+i*.25:0})};
   }
  }
- const templates={}; for(let n=1;n<=7;n++){const m=n<=5?require(`./arc${n}_levelled_catalog.cjs`).load():require("./arc67_levelled_catalog.cjs").load(n);Object.assign(templates,m.loadout_templates);}
- const native=require("./creep_boss_skill_atlas.cjs").load();
- Object.assign(skill_atlas,native.skills);
- Object.assign(species,require("./arc1_levelled_catalog.cjs").load().species);
- Object.assign(species,require("./arc67_levelled_catalog.cjs").load(6).species);
- Object.assign(species,require("./arc67_levelled_catalog.cjs").load(7).species);
- Object.assign(species,require("./arc2_levelled_catalog.cjs").load().species);
- Object.assign(species,require("./arc5_levelled_catalog.cjs").load().species);
- Object.assign(species,require("./arc4_levelled_catalog.cjs").load().species);
- Object.assign(species,require("./arc3_levelled_catalog.cjs").load().species);
- for(const [id,variants] of Object.entries(require("./arc67_levelled_catalog.cjs").load(6).presentation_variants)){if(!species[id])throw Error("Missing presentation species "+id);species[id].presentation_variants=[...new Set(variants)];}
- const canonicalSpecies = require('../data/progression.json').enemy_framework.species;
- for (const [id, row] of Object.entries(species)) {
-  if (canonicalSpecies[id]?.balance_x) row.balance_x = structuredClone(canonicalSpecies[id].balance_x);
+ const templates={};
+ for(let n=1;n<=7;n++){
+  const migration=n<=5?require(`./arc${n}_levelled_catalog.cjs`).load():require('./arc67_levelled_catalog.cjs').load(n);
+  Object.assign(templates,migration.loadout_templates);
+  Object.assign(species,migration.species);
  }
- return {version:2,max_level:200,skill_knockback:require("../data/enemy_skill_knockback.json"),boss_interactive_passives:require("../data/c315_boss_interactive_passives.json"),creep_early_level_scale:{factor:0.85,full_through_level:30,restore_at_level:40},boss_element_baselines:require("./c239_role_balance.cjs").baseline.boss_elements,species,skill_atlas,enemy_skill_bindings:native.bindings,native_defaults:native.defaults,loadout_templates:templates};
+ const native=require('./creep_boss_skill_atlas.cjs').load();
+ Object.assign(skill_atlas,native.skills);
+ for(const [id,variants] of Object.entries(require("./arc67_levelled_catalog.cjs").load(6).presentation_variants)){if(!species[id])throw Error("Missing presentation species "+id);species[id].presentation_variants=[...new Set(variants)];}
+ if(!current.boss_element_baselines || ELEMENTS.some(id=>!(current.boss_element_baselines[id]?.attack_speed>=10)))
+  throw Error('Missing SPD point boss baselines');
+ return {...current,version:2,max_level:200,skill_knockback:require('../data/enemy_skill_knockback.json'),
+  boss_interactive_passives:require('../data/c315_boss_interactive_passives.json'),
+  creep_early_level_scale:{factor:0.85,full_through_level:30,restore_at_level:40},
+  species,skill_atlas,enemy_skill_bindings:native.bindings,native_defaults:native.defaults,loadout_templates:templates};
+
 }
 function buildPilot(source,{levelOffset=0}={}){
  const {sourceId}=require('./c239_source_id.cjs');

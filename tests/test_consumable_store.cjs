@@ -102,7 +102,6 @@ const inventory=()=>db['player_inventory:items'].value.items;
 const quantity=id=>inventory().filter(i=>i.item_id===id).reduce((n,i)=>n+i.quantity,0);
 const buy=(id,currency,request,quantity=1)=>JSON.parse(action({userId:'u'}, {}, nk,JSON.stringify({action:'buy_material',item_id:id,currency,quantity,request_id:request})));
 const renameTo=name=>JSON.parse(rename({userId:'u'}, {}, nk,JSON.stringify({display_name:name})));
-const reroll=id=>JSON.parse(action({userId:'u'}, {}, nk,JSON.stringify({action:'reroll_talent',request_id:id})));
 const ruinsFeature=read('data/feature_unlocks.json').features.ruins;
 c.featureConfig=()=>({features:{ruins:ruinsFeature}});
 reset();
@@ -154,12 +153,7 @@ assert(!buy('rename_talisman','gold','bad-currency').success);assert(!buy('wind_
 assert(!buy('loot_magnet_talisman','gems','excluded').success);assert(!buy('attack_talisman','gems','').success);
 profile().resources.gems='invalid';assert(!buy('attack_talisman','gems','bad-balance').success);profile().resources.gems=19800;
 const beforeConflict=clone(db);conflict=true;assert(!buy('shield_elixir','gems','conflict').success);assert.deepEqual(db,beforeConflict);
-reset();const roll=reroll('roll-a');assert(roll.success);assert.equal(quantity('spirit_root_reset'),1);assert.equal(profile().level,15);assert.equal(profile().elements.fire,12);
-assert.equal(Object.keys(profile().element_affinities).length,5);assert(reroll('roll-a').duplicate);assert.equal(quantity('spirit_root_reset'),1);
-db['player_inventory:items'].value._talent_reroll_receipts=[];
-assert(reroll('roll-a').duplicate);assert.equal(quantity('spirit_root_reset'),1,'durable request record survives rolling inventory receipt window');
-row('player_stage_runs','active',{status:'active',expires_at_ms:Date.now()+60000});assert(!reroll('roll-b').success);assert.equal(quantity('spirit_root_reset'),1);
-reset();conflict=true;assert(!reroll('failed-roll').success);assert.equal(quantity('spirit_root_reset'),2);assert(!profile().talent_score);
+require('./test_pending_talent.cjs');
 reset();profile().name_changes_used='invalid';assert(!renameTo('Invalid Quota').success);assert.equal(quantity('rename_talisman'),2);
 console.log('PASS consumables: original catalog plus C257 5-stamina mail bottle, 1-hour boost-card shop at 1 Gem = 500 Gold, event-pack-only high cards, atomic purchases and use guards');
 

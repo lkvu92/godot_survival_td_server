@@ -15,7 +15,7 @@
 - [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.1
 
 - [C239 v1.10.0 · Arc 1–6 creep balance, seed and migration 388](reports/C239_ARC_BALANCE_388.md)
-- [C239 species migration](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.9.2
+- [C239 species migration](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.10.1
 
 [C105 v2.3.0](contracts/C105_PROGRESSION.md) covers daily stamina purchases.
 
@@ -572,3 +572,5 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - [C374_KIM_ARRAYS](contracts/C374_KIM_ARRAYS.md)
 
 - [C376 Creep passives](contracts/C376_CREEP_PASSIVES.md)
+
+- [C377_PLAYER_ACTION_PROCESSES 1.1.0](contracts/C377_PLAYER_ACTION_PROCESSES.md)

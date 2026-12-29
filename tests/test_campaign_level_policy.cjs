@@ -21,7 +21,6 @@ for (let order = 1; order <= 8; order++) {
     assert.equal(arc.level_max, range[1][1], arcId);
     let bosses = 0;
     for (const stage of migration.stages) {
-        const creepLevel = order <= 6 ? require("../tools/c239_awakened.cjs").level(order,stage.order) : null;
         const required = order === 8 ? (stage.order === 10 ? 70 : 65 + Math.floor((stage.order - 1) / 2)) : gateLevel(range[1], Number(stage.order));
         assert.equal(stage.level, required, stage.id);
         assert.equal(stage.stage_rules.required_user_level, required, stage.id);
@@ -31,10 +30,9 @@ for (let order = 1; order <= 8; order++) {
         }
         for (const wave of stage.waves) {
             for (const entry of wave.entries) {
-                const expected = entry.boss ? required : (creepLevel ?? required);
-                assert.equal(entry.level, expected, stage.id);
-                assert.equal(entry.difficulty_overrides.epic.level, expected + 3, stage.id);
-                assert.equal(entry.difficulty_overrides.legend.level, expected + 5, stage.id);
+                assert.equal(entry.level, required, stage.id);
+                assert.equal(entry.difficulty_overrides.epic.level, required + 3, stage.id);
+                assert.equal(entry.difficulty_overrides.legend.level, required + 5, stage.id);
                 if (order === 8) assert(entry.difficulty_overrides.legend.skills.length > entry.difficulty_overrides.epic.skills.length,
                     `${stage.id}: Legend retains its additional skill`);
                 if (entry.boss) bosses++;

@@ -366,7 +366,7 @@ function featureForRpc(id:string,req:any):string[] {
         talisman_action:'talisman',get_trial_tower_status:'trial_tower',start_trial_tower:'trial_tower',
         get_weekly_leaderboard_rewards:'leaderboard',claim_weekly_leaderboard_reward:'leaderboard',get_leaderboard_records:'leaderboard'};
     if(id==='prepare_rewarded_ad'&&req.placement_id==='daily_mission_talisman_fragment_ad')return ['daily_quests'];
-    if(id==='talisman_action')return ['buy_material','buy_fragment'].indexOf(req.action)>=0?['shop']:req.action==='reroll_talent'?[]:['talisman'];
+    if(id==='talisman_action')return ['buy_material','buy_fragment'].indexOf(req.action)>=0?['shop']:['reroll_talent_batch','resolve_talent'].indexOf(req.action)>=0?[]:['talisman'];
     if(['get_sweep_options','preview_sweep','start_sweep'].indexOf(id)>=0){
         if(req.sweep_type==='tower')return ['sweep','trial_tower'];
         const needed=['sweep'],mode=req.level_id||req.difficulty_id;

@@ -3,7 +3,6 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const data=path.resolve(__dirname,'../data'),read=n=>JSON.parse(fs.readFileSync(path.join(data,n+'.json'),'utf8'));
 const original=read('stages'),catalog=read('progression').enemy_framework;
 const ranges={2:[[10,20],[10,20]],3:[[20,30],[15,30]],4:[[30,40],[25,40]],5:[[40,50],[35,50]],6:[[50,60],[45,60]],7:[[55,65],[55,65]]};
-const {level}=require('../tools/c239_awakened.cjs');
 let stages=0,waves=0,entries=0;
 for(let order=2;order<=7;order++){
  const module=order<=5?require('../tools/arc'+order+'_levelled_catalog.cjs'):require('../tools/arc67_levelled_catalog.cjs'),migration=order<=5?module.load():module.load(order);
@@ -13,7 +12,9 @@ for(let order=2;order<=7;order++){
   for(const [i,w]of stage.waves.entries()){waves++;assert.equal(w.entries.length,old.waves[i].entries.length);for(const [j,e]of w.entries.entries()){entries++;const prior=old.waves[i].entries[j];assert.equal(e.count,prior.count);assert.equal(e.interval,prior.interval);assert.equal(e.start_delay,prior.start_delay||0);assert.equal(e.species_id,prior.species_id,stage.id);
    assert.equal(e.presentation_id,prior.presentation_id,stage.id);
    assert.equal(e.exp,prior.exp,stage.id);assert(!e.modifiers);assert(catalog.species[e.species_id]);
-   const expectedLevel=e.boss||order===7?stage.level:level(order,stage.order);assert.equal(e.level,expectedLevel);assert.equal(e.difficulty_overrides.epic.level,expectedLevel+3);assert.equal(e.difficulty_overrides.legend.level,expectedLevel+5);const role=catalog.species[e.species_id].role;if(!e.boss){
+   const expectedLevel=stage.level;
+   for(const row of [e,prior]){assert.equal(row.level,expectedLevel,stage.id);assert.equal(row.difficulty_overrides.epic.level,expectedLevel+3,stage.id);assert.equal(row.difficulty_overrides.legend.level,expectedLevel+5,stage.id);}
+   const role=catalog.species[e.species_id].role;if(!e.boss){
     const species=catalog.species[e.species_id];
     assert.equal(species.formula_version,2);
     assert(species.base_attributes.attack_speed>=10,e.species_id);
@@ -48,6 +49,13 @@ for (const order of [8, 9, 10]) {
         const source = authored.stages.find(row => row.id === stage.id);
         assert(source && source.arc_id === stage.arc_id, stage.id);
         assert.equal(stage.waves.length, source.waves.length);
+        // Ma Uyen's unlock gates remain 65–70 while combat levels span 65–74.
+        if (order === 8) {
+            assert.equal(stage.stage_rules.required_user_level, source.level, stage.id);
+            assert.equal(stage.level, 64 + stage.order, stage.id);
+        } else {
+            assert.equal(stage.level, source.level, stage.id);
+        }
         for (const [i, wave] of stage.waves.entries()) {
             const expected = source.waves[i].entries;
             assert.equal(wave.entries.length, expected.length);
@@ -62,7 +70,11 @@ for (const order of [8, 9, 10]) {
                             (entry.boss && ref.skill_id === resistance.id), at + ': ' + ref.skill_id);
                     }
                 }
-                for (const key of ['species_id', 'boss', 'level', 'count', 'interval', 'start_delay', 'exp']) {
+                assert.equal(expected[j].level, source.level, at + ': authored level');
+                assert.equal(entry.level, stage.level, at + ': normal');
+                assert.equal(entry.difficulty_overrides.epic.level, stage.level + 3, at + ': epic');
+                assert.equal(entry.difficulty_overrides.legend.level, stage.level + 5, at + ': legend');
+                for (const key of ['species_id', 'boss', 'count', 'interval', 'start_delay', 'exp']) {
                     assert.equal(entry[key], expected[j][key], at + ': ' + key);
                 }
                 entries++;
@@ -74,6 +86,7 @@ for (const order of [8, 9, 10]) {
 }
 const {sourceId} = require('../tools/c239_source_id.cjs');
 assert.equal(sourceId({enemy_id:'legacy'}, {}, 'fixture'), 'legacy');
+assert.equal(sourceId({species_id:'imp'}, {imp:{visual_set_id:'flame_imp'}}, 'fixture'), 'flame_imp');
 assert.throws(() => sourceId({species_id:'missing',enemy_id:'legacy'}, {}, 'fixture'), /unknown species_id/);
 assert.throws(() => sourceId({species_id:'a2_snow_mage',presentation_id:'unknown'}, catalog.species, 'fixture'), /invalid presentation_id/);
 console.log('PASS Arc 2-10: ' + stages + ' stages, ' + waves + ' waves, ' + entries + ' entries');

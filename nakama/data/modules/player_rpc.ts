@@ -793,6 +793,7 @@ const loadPlayerProfile: nkruntime.RpcFunction = (
         delete wireProfile.stage_grades;
         result.profile = wireProfile;
     }
+    result.pending_processes = playerPendingActions(nk,ctx.userId,result.profile);
     if (request.compact_inventory === true && result.inventory && Array.isArray(result.inventory.items) && typeof compactInventoryV2 === "function") {
         result.inventory_v2 = compactInventoryV2(result.inventory.items);
         result.inventory = { version: 2 };

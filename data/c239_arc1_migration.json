@@ -3,6 +3,7 @@
   "arc_id": "arc_flame_frontier",
   "species": {
     "a1_flame_imp": {
+      "kind": "creep",
       "role": "damage",
       "reward": {
         "exp": 1,
@@ -110,6 +111,8 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 1 ? warrior. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
+      "display_name": "Quỷ Lửa Tro Tàn",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -624,38 +627,40 @@
         ]
       },
       "profession_id": "warrior",
+      "visual_set_id": "flame_imp",
+      "visual_definition_id": "flame_imp",
       "base_attributes": {
-        "hp": 18,
-        "atk": 4,
-        "def": 0.25,
+        "hp": 288,
+        "atk": 25.6,
+        "def": 4.1934,
         "crit_rate": 0,
-        "move_speed": 94.4,
+        "move_speed": 192.7333,
         "crit_damage": 1.5,
         "attack_range": 36,
-        "attack_speed": 50.75,
+        "attack_speed": 84.5833,
         "projectile_speed": 340,
-        "regen_percent_per_10s": 0,
-        "element_resist_pct": 0
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 32.292,
-        "atk": 5.8888,
-        "def": 0.3498,
+        "hp": 14.1256,
+        "atk": 4.9112,
+        "def": 0.0863,
+        "crit_rate": 0,
         "move_speed": 0,
+        "crit_damage": 0,
         "attack_range": 0,
         "attack_speed": 0,
-        "crit_rate": 0,
-        "crit_damage": 0,
-        "regen_percent_per_10s": 0,
-        "element_resist_pct": 0
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
       },
-      "visual_definition_id": "flame_imp",
       "presentation_variants": [
         "arc6_flame_imp"
       ]
     },
     "a1_magma_hound": {
+      "kind": "creep",
       "role": "runner",
       "reward": {
         "exp": 1,
@@ -763,6 +768,8 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 1 ? assassin. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
+      "display_name": "Chó Săn Nham Thạch",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -1277,35 +1284,37 @@
         ]
       },
       "profession_id": "assassin",
+      "visual_set_id": "magma_hound",
+      "visual_definition_id": "magma_hound",
       "base_attributes": {
-        "hp": 37,
-        "atk": 1.25,
-        "def": 0.3,
+        "hp": 288,
+        "atk": 15.6942,
+        "def": 5.0325,
         "crit_rate": 0,
-        "move_speed": 171.52,
+        "move_speed": 310.88,
         "crit_damage": 1.5,
         "attack_range": 32,
-        "attack_speed": 109.2,
+        "attack_speed": 182,
         "projectile_speed": 340,
-        "regen_percent_per_10s": 0,
-        "element_resist_pct": 0
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 66.378,
-        "atk": 1.8402,
-        "def": 0.4198,
+        "hp": 79.7026,
+        "atk": 0.4062,
+        "def": 0.1037,
+        "crit_rate": 0,
         "move_speed": 0,
+        "crit_damage": 0,
         "attack_range": 0,
         "attack_speed": 0,
-        "crit_rate": 0,
-        "crit_damage": 0,
-        "regen_percent_per_10s": 0,
-        "element_resist_pct": 0
-      },
-      "visual_definition_id": "magma_hound"
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
+      }
     },
     "a1_pyromancer": {
+      "kind": "creep",
       "role": "ranger",
       "reward": {
         "exp": 1,
@@ -1413,6 +1422,8 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 1 ? mage. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
+      "display_name": "Pháp Sư Hỏa Ngục",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -1927,38 +1938,40 @@
         ]
       },
       "profession_id": "mage",
+      "visual_set_id": "pyromancer",
+      "visual_definition_id": "pyromancer",
       "base_attributes": {
-        "hp": 23.5,
-        "atk": 2.4,
-        "def": 1.2,
+        "hp": 256,
+        "atk": 28.8,
+        "def": 5.6,
         "crit_rate": 0,
-        "move_speed": 91.2,
+        "move_speed": 152,
         "crit_damage": 1.5,
         "attack_range": 320,
-        "attack_speed": 105,
+        "attack_speed": 175,
         "projectile_speed": 340,
-        "regen_percent_per_10s": 0,
-        "element_resist_pct": 0
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 42.159,
-        "atk": 3.5333,
-        "def": 1.679,
+        "hp": 38.4418,
+        "atk": 0.9755,
+        "def": 2.1093,
+        "crit_rate": 0,
         "move_speed": 0,
+        "crit_damage": 0,
         "attack_range": 0,
         "attack_speed": 0,
-        "crit_rate": 0,
-        "crit_damage": 0,
-        "regen_percent_per_10s": 0,
-        "element_resist_pct": 0
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
       },
-      "visual_definition_id": "pyromancer",
       "presentation_variants": [
         "arc6_pyromancer"
       ]
     },
     "a1_lava_brute": {
+      "kind": "creep",
       "role": "tank",
       "reward": {
         "exp": 1,
@@ -2066,6 +2079,8 @@
           "from_level": 191
         }
       ],
+      "description": "Arc 1 ? tanker. Ch? s? g?c v? t?ng tr??ng cao h?n Creep c?ng ngh? ? arc tr??c.",
+      "display_name": "Đao Phủ Dung Nham",
       "scaling_mode": "atk_only",
       "balance_stats": {
         "hp": [
@@ -2580,38 +2595,40 @@
         ]
       },
       "profession_id": "tanker",
+      "visual_set_id": "lava_brute",
+      "visual_definition_id": "lava_brute",
       "base_attributes": {
-        "hp": 88,
-        "atk": 2.6,
-        "def": 3,
+        "hp": 440,
+        "atk": 14.4,
+        "def": 18.72,
         "crit_rate": 0,
-        "move_speed": 92.8,
+        "move_speed": 154.6667,
         "crit_damage": 1.5,
         "attack_range": 68,
-        "attack_speed": 54.25,
+        "attack_speed": 90.4167,
         "projectile_speed": 340,
-        "regen_percent_per_10s": 0,
-        "element_resist_pct": 0
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 157.872,
-        "atk": 3.8278,
-        "def": 4.1976,
+        "hp": 230.3918,
+        "atk": 3.5209,
+        "def": 6.7949,
+        "crit_rate": 0,
         "move_speed": 0,
+        "crit_damage": 0,
         "attack_range": 0,
         "attack_speed": 0,
-        "crit_rate": 0,
-        "crit_damage": 0,
-        "regen_percent_per_10s": 0,
-        "element_resist_pct": 0
+        "element_resist_pct": 0,
+        "regen_percent_per_10s": 0
       },
-      "visual_definition_id": "lava_brute",
       "presentation_variants": [
         "arc6_lava_brute"
       ]
     },
     "a1_magma_golem": {
+      "kind": "boss",
       "role": "boss",
       "reward": {
         "exp": 1,
@@ -2720,6 +2737,7 @@
         }
       ],
       "description": "Phòng thủ cao, HP thấp hơn. Phá giáp giúp giảm cả uy lực kỹ năng.",
+      "display_name": "Golem Nham Thạch",
       "scaling_mode": "weighted",
       "balance_stats": {
         "hp": [
@@ -3234,25 +3252,27 @@
         ]
       },
       "profession_id": "cuong_thu",
+      "visual_set_id": "magma_golem",
+      "visual_definition_id": "magma_golem",
       "balance_profile": "element_boss",
       "base_attributes": {
-        "hp": 1674,
-        "atk": 28.5,
-        "def": 9.76,
+        "hp": 440,
+        "atk": 25.6,
+        "def": 13.44,
         "crit_rate": 0,
-        "move_speed": 11.04,
+        "move_speed": 12.2667,
         "crit_damage": 1.5,
         "attack_range": 115,
-        "attack_speed": 28.5714,
+        "attack_speed": 38.0952,
         "projectile_speed": 340,
         "element_resist_pct": 0,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 2865.5616,
-        "atk": 5.2378,
-        "def": 15.7651,
+        "hp": 261.1523,
+        "atk": 4.589,
+        "def": 1.9636,
         "crit_rate": 0,
         "move_speed": 0,
         "crit_damage": 0,
@@ -3263,44 +3283,44 @@
       },
       "element_baselines": {
         "fire": {
-          "hp": 2142.72,
-          "atk": 4.56,
-          "def": 7.32,
+          "hp": 1714.176,
+          "atk": 3.648,
+          "def": 5.856,
           "move_speed": 118,
           "attack_speed": 42
         },
         "wood": {
-          "hp": 2202.24,
-          "atk": 3.8,
-          "def": 8.784,
+          "hp": 1761.792,
+          "atk": 3.04,
+          "def": 7.0272,
           "move_speed": 134,
           "attack_speed": 45
         },
         "earth": {
-          "hp": 2618.88,
-          "atk": 3.952,
-          "def": 21.96,
+          "hp": 2095.104,
+          "atk": 3.1616,
+          "def": 17.568,
           "move_speed": 116,
           "attack_speed": 42
         },
         "metal": {
-          "hp": 2797.44,
-          "atk": 3.648,
-          "def": 17.568,
+          "hp": 2237.952,
+          "atk": 2.9184,
+          "def": 14.0544,
           "move_speed": 114,
           "attack_speed": 40
         },
         "water": {
-          "hp": 2856.96,
-          "atk": 3.496,
-          "def": 14.64,
+          "hp": 2285.568,
+          "atk": 2.7968,
+          "def": 11.712,
           "move_speed": 112,
           "attack_speed": 40
         }
-      },
-      "visual_definition_id": "magma_golem"
+      }
     },
     "a1_infernal_dragon": {
+      "kind": "boss",
       "role": "boss",
       "reward": {
         "exp": 1,
@@ -3409,6 +3429,7 @@
         }
       ],
       "description": "Đòn mạnh, giáp mỏng. Tránh vùng báo đòn trước khi phản công.",
+      "display_name": "Hỏa Long Diệt Thế",
       "scaling_mode": "weighted",
       "balance_stats": {
         "hp": [
@@ -3923,25 +3944,27 @@
         ]
       },
       "profession_id": "cuong_cong",
+      "visual_set_id": "infernal_dragon",
+      "visual_definition_id": "infernal_dragon",
       "balance_profile": "element_boss",
       "base_attributes": {
-        "hp": 3072,
-        "atk": 44.94,
-        "def": 9.5,
+        "hp": 440,
+        "atk": 25.6,
+        "def": 11.2,
         "crit_rate": 0,
-        "move_speed": 16.56,
+        "move_speed": 18.4,
         "crit_damage": 1.5,
         "attack_range": 205,
-        "attack_speed": 32.3333,
+        "attack_speed": 43.1111,
         "projectile_speed": 340,
         "element_resist_pct": 0,
         "regen_percent_per_10s": 0
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 3219.9507,
-        "atk": 6.4578,
-        "def": 13.3788,
+        "hp": 317.0853,
+        "atk": 7.576,
+        "def": 1.3242,
         "crit_rate": 0,
         "move_speed": 0,
         "crit_damage": 0,
@@ -3952,42 +3975,41 @@
       },
       "element_baselines": {
         "fire": {
-          "hp": 2211.84,
-          "atk": 5.136,
-          "def": 5.7,
+          "hp": 1769.472,
+          "atk": 4.1088,
+          "def": 4.56,
           "move_speed": 118,
           "attack_speed": 40.74
         },
         "wood": {
-          "hp": 2273.28,
-          "atk": 4.28,
-          "def": 6.84,
+          "hp": 1818.624,
+          "atk": 3.424,
+          "def": 5.472,
           "move_speed": 134,
           "attack_speed": 43.65
         },
         "earth": {
-          "hp": 2703.36,
-          "atk": 4.4512,
-          "def": 17.1,
+          "hp": 2162.688,
+          "atk": 3.561,
+          "def": 13.68,
           "move_speed": 116,
           "attack_speed": 40.74
         },
         "metal": {
-          "hp": 2887.68,
-          "atk": 4.1088,
-          "def": 13.68,
+          "hp": 2310.144,
+          "atk": 3.287,
+          "def": 10.944,
           "move_speed": 114,
           "attack_speed": 38.8
         },
         "water": {
-          "hp": 2949.12,
-          "atk": 3.9376,
-          "def": 11.4,
+          "hp": 2359.296,
+          "atk": 3.1501,
+          "def": 9.12,
           "move_speed": 112,
           "attack_speed": 38.8
         }
-      },
-      "visual_definition_id": "infernal_dragon"
+      }
     }
   },
   "stages": [

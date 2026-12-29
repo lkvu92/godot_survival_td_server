@@ -22785,11 +22785,11 @@
     ],
     "sfx_events": [
       {
-        "sfx_id": "hero6-skill1-cast",
+        "sfx_id": "hero5-skill1-cast",
         "timing": "cast"
       },
       {
-        "sfx_id": "hero6-skill1-impact",
+        "sfx_id": "hero5-skill3-impact",
         "timing": "impact"
       }
     ],
@@ -22983,8 +22983,12 @@
     ],
     "sfx_events": [
       {
-        "sfx_id": "hero6-skill2-cast",
+        "sfx_id": "sfx-array-open-whoosh",
         "timing": "cast"
+      },
+      {
+        "sfx_id": "sfx-vortex-spin-whoosh",
+        "timing": "tick"
       }
     ],
     "element": "metal",
@@ -23222,11 +23226,11 @@
     ],
     "sfx_events": [
       {
-        "sfx_id": "hero6-skill3-cast",
+        "sfx_id": "sfx-array-open-whoosh",
         "timing": "cast"
       },
       {
-        "sfx_id": "hero6-skill3-impact",
+        "sfx_id": "hero6-ring-clang",
         "timing": "impact"
       }
     ],
@@ -23460,11 +23464,11 @@
     ],
     "sfx_events": [
       {
-        "sfx_id": "hero6-skill4-cast",
+        "sfx_id": "sfx-array-open-whoosh",
         "timing": "cast"
       },
       {
-        "sfx_id": "hero6-skill4-impact",
+        "sfx_id": "sfx-metal-sword-pierce",
         "timing": "impact"
       }
     ],
@@ -23523,7 +23527,7 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero7-skill1-cast",
+        "sfx_id": "hero2-skill1-cast",
         "timing": "cast"
       }
     ],
@@ -23725,11 +23729,11 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero7-skill2-cast",
+        "sfx_id": "sfx-array-open-whoosh",
         "timing": "cast"
       },
       {
-        "sfx_id": "hero7-skill2-impact",
+        "sfx_id": "hero7-silk-cut",
         "timing": "impact"
       }
     ],
@@ -23948,7 +23952,7 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero7-skill3-cast",
+        "sfx_id": "hero2-skill1-cast",
         "timing": "cast"
       }
     ],
@@ -24160,11 +24164,11 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero7-skill4-cast",
+        "sfx_id": "sfx-array-open-whoosh",
         "timing": "cast"
       },
       {
-        "sfx_id": "hero7-skill4-impact",
+        "sfx_id": "hero7-general-slam",
         "timing": "impact"
       }
     ],
@@ -24495,7 +24499,7 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero8-skill1-cast",
+        "sfx_id": "hero2-skill1-cast",
         "timing": "cast"
       }
     ],
@@ -24667,8 +24671,12 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero8-skill2-cast",
+        "sfx_id": "sfx-beast-spirit-cast",
         "timing": "cast"
+      },
+      {
+        "sfx_id": "sfx-beast-spirit-impact",
+        "timing": "impact"
       }
     ],
     "levels": [
@@ -24880,7 +24888,11 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero8-skill3-proc",
+        "sfx_id": "sfx-beast-spirit-cast",
+        "timing": "cast"
+      },
+      {
+        "sfx_id": "sfx-beast-spirit-impact",
         "timing": "impact"
       }
     ],
@@ -25099,8 +25111,12 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero8-skill4-cast",
+        "sfx_id": "sfx-beast-spirit-cast",
         "timing": "cast"
+      },
+      {
+        "sfx_id": "sfx-beast-spirit-impact",
+        "timing": "impact"
       }
     ],
     "levels": [
@@ -25326,8 +25342,12 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero9-skill1-cast",
+        "sfx_id": "hero10-wind-slash",
         "timing": "cast"
+      },
+      {
+        "sfx_id": "hero9-fist-impact",
+        "timing": "impact"
       }
     ],
     "levels": [
@@ -25489,8 +25509,12 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero9-skill2-cast",
+        "sfx_id": "sfx-vortex-spin-whoosh",
         "timing": "cast"
+      },
+      {
+        "sfx_id": "sfx-vortex-spin-whoosh",
+        "timing": "tick"
       }
     ],
     "levels": [
@@ -25666,7 +25690,11 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero9-skill3-proc",
+        "sfx_id": "sfx-dragon-roar",
+        "timing": "cast"
+      },
+      {
+        "sfx_id": "sfx-dragon-roar",
         "timing": "impact"
       }
     ],
@@ -25887,8 +25915,12 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero9-skill4-cast",
+        "sfx_id": "sfx-dragon-roar",
         "timing": "cast"
+      },
+      {
+        "sfx_id": "hero9-fist-impact",
+        "timing": "impact"
       }
     ],
     "levels": [
@@ -26073,8 +26105,12 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero1-skill1-cast",
+        "sfx_id": "hero10-wind-slash",
         "timing": "cast"
+      },
+      {
+        "sfx_id": "hero10-wind-slash",
+        "timing": "tick"
       }
     ],
     "levels": [
@@ -26220,8 +26256,12 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero1-skill2-cast",
+        "sfx_id": "sfx-vortex-spin-whoosh",
         "timing": "cast"
+      },
+      {
+        "sfx_id": "sfx-vortex-spin-whoosh",
+        "timing": "tick"
       }
     ],
     "levels": [
@@ -26400,8 +26440,12 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero1-skill3-cast",
+        "sfx_id": "sfx-array-open-whoosh",
         "timing": "cast"
+      },
+      {
+        "sfx_id": "sfx-metal-sword-pierce",
+        "timing": "impact"
       }
     ],
     "levels": [
@@ -26568,12 +26612,12 @@
     },
     "sfx_events": [
       {
-        "sfx_id": "hero1-skill4-cast",
+        "sfx_id": "hero10-zither-strike",
         "timing": "cast"
       },
       {
-        "sfx_id": "hero1-skill4-impact",
-        "timing": "impact"
+        "sfx_id": "hero10-zither-strike",
+        "timing": "tick"
       }
     ],
     "levels": [
