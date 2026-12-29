@@ -25,14 +25,21 @@ if(process.argv.includes('--postgres')){
  const match=source.match(/nk.sqlExec\(`(CREATE OR REPLACE FUNCTION compliance_budget[\s\S]*?)`, \[\]\);/);
  assert(match);
  const sql=`BEGIN; CREATE TEMP TABLE compliance_playtime(user_id UUID,game_id TEXT,day TEXT,seconds DOUBLE PRECISION DEFAULT 0,last_at DOUBLE PRECISION,lease_until DOUBLE PRECISION DEFAULT 0,PRIMARY KEY(user_id,game_id,day)); ${match[1].replace('FUNCTION compliance_budget','FUNCTION pg_temp.compliance_budget')}
- ; DO $test$ DECLARE r RECORD; uid UUID:='00000000-0000-0000-0000-000000000001'; BEGIN
+ ; DO $test$ DECLARE r RECORD; prev_sec DOUBLE PRECISION; hist_last DOUBLE PRECISION; uid UUID:='00000000-0000-0000-0000-000000000001'; uid2 UUID:='00000000-0000-0000-0000-000000000002'; uid3 UUID:='00000000-0000-0000-0000-000000000003'; BEGIN
  SELECT * INTO r FROM pg_temp.compliance_budget(uid,'one','test',100,0,45,60,100,true); IF r.until_at<>145 THEN RAISE EXCEPTION 'lease'; END IF;
  SELECT * INTO r FROM pg_temp.compliance_budget(uid,'one','test',130,0,45,60,100,true); IF r.used<>30 OR r.until_at<>160 THEN RAISE EXCEPTION 'credit'; END IF;
  SELECT * INTO r FROM pg_temp.compliance_budget(uid,'one','test',160,0,45,60,100,true); IF r.remaining<>0 THEN RAISE EXCEPTION 'limit'; END IF;
  SELECT * INTO r FROM pg_temp.compliance_budget(uid,'two','test',160,0,45,60,100,true); IF r.remaining<>40 OR r.until_at<>200 THEN RAISE EXCEPTION 'total'; END IF;
  SELECT * INTO r FROM pg_temp.compliance_budget(uid,'two','test',1000,0,45,60,100,true); IF r.total<>100 OR r.remaining<>0 THEN RAISE EXCEPTION 'gap cap'; END IF;
+ INSERT INTO compliance_playtime(user_id,game_id,day,seconds,last_at,lease_until) VALUES(uid2,'ttl','2026-12-01',120,500,0);
+ SELECT * INTO r FROM pg_temp.compliance_budget(uid2,'ttl','2026-12-29',86390,0,45,86400,86400,true); IF r.until_at<>86435 THEN RAISE EXCEPTION 'midnight lease truncated: %', r.until_at; END IF;
+ SELECT * INTO r FROM pg_temp.compliance_budget(uid2,'ttl','2026-12-30',86405,86400,45,86400,86400,true); IF r.used<>5 OR r.until_at<>86450 THEN RAISE EXCEPTION 'post-midnight split failed: used=% until=%', r.used, r.until_at; END IF;
+ SELECT seconds INTO prev_sec FROM compliance_playtime WHERE user_id=uid2 AND game_id='ttl' AND day='2026-12-29'; IF prev_sec<>10 THEN RAISE EXCEPTION 'pre-midnight credit mismatch: %', prev_sec; END IF;
+ SELECT last_at INTO hist_last FROM compliance_playtime WHERE user_id=uid2 AND game_id='ttl' AND day='2026-12-01'; IF hist_last<>500 THEN RAISE EXCEPTION 'historical closed row touched: %', hist_last; END IF;
+ INSERT INTO compliance_playtime(user_id,game_id,day,seconds,last_at,lease_until) VALUES(uid3,'ttl','2026-12-29',10795,86380,0);
+ SELECT * INTO r FROM pg_temp.compliance_budget(uid3,'ttl','2026-12-29',86390,0,45,10800,10800,true); IF r.until_at<>86395 THEN RAISE EXCEPTION 'minor pre-midnight quota cap failed: %', r.until_at; END IF;
  END $test$; ROLLBACK;`;
- cp.execFileSync('docker',['exec','-i','survival_td_local-postgres-1','psql','-U','postgres','-d','nakama','-v','ON_ERROR_STOP=1'],{input:sql,encoding:'utf8'});
- results.push({name:'PostgreSQL atomic lease, per-game, cross-game total and offline lease expiry',result:'PASS'});
+ cp.execFileSync('docker',['exec','-i',process.env.PG_CONTAINER||'survival_td_local-postgres-1','psql','-U',process.env.PG_USER||'postgres','-d',process.env.PG_DB||'nakama','-v','ON_ERROR_STOP=1'],{input:sql,encoding:'utf8'});
+ results.push({name:'PostgreSQL atomic lease, per-game, cross-game total, midnight continuity and offline lease expiry',result:'PASS'});
 }
 console.log(JSON.stringify({suite:'C243',generated_at:new Date().toISOString(),environment:'isolated fixtures; optional PostgreSQL temporary objects rollback',results},null,2));

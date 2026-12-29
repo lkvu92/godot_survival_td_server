@@ -387,7 +387,7 @@
     },
     {
       "id": "C243_SOFT_GATE",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "status": "IN_PROGRESS",
       "contract_file": "docs/contracts/C243_SOFT_GATE.md"
     },

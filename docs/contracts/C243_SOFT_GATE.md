@@ -1,9 +1,10 @@
 # C243 Soft Gate, mock OTP và giới hạn thời gian
-Version 1.2.0; Status IN_PROGRESS.
+Version 1.2.1; Status IN_PROGRESS.
 
 ### Changelog
 | Version | Changes |
 | --- | --- |
+| 1.2.1 | Seamless `00:00:00+07` midnight combat lease continuity in `compliance_budget` (splits pre/post-midnight seconds across `service_day` rows without truncating active leases to `0s` at midnight, and skips historical closed rows). Client `ComplianceService` covers all active combat/loading scenes (`Main`, `GameplayLoading`, `TrialTowerBattle`, `TowerBattleLoading`, `RuinsBattle`, `RuinsBattleLoading`, `ThienDaoBattle`, `ThienDaoBattleLoading`, `HeavenlyTribulation`) without billing lobby time on `ArcSelect`/`StageSelect`/`TrialTower`, defers local lease-expiry ticks across native AdMob/Billing/suspend/transport-recovery windows, reverifies before abandoning combat on local lease expiry, and supports `thien_dao` abandonment. |
 | 1.2.0 | After identity verification, Login._post_auth_flow opens PhoneActivationDialog when account_identity_status({}) returns profile_prompt_due=true. Closing without OTP sends compliance_access({action:"defer_profile"}) returning {success:true,remind_at:unix_seconds}. Account storage compliance_activation/reminder uses a 24h delay. Only compliance_activation/profile supplies verified state for sync and events. Missing hint skips the optional prompt. Network failure never grants combat access. |
 
 1.1.0: C247 adds protected profile lookup, verified CAS+audit updates and DOB review policy. B4 mock bounds now validate integer TTL/attempt/resend values, expire at the exact TTL boundary, and return structured busy reasons on challenge CAS conflicts. Fixed 123456 does not model real code randomness, SMS delivery or phone ownership. Real provider remains future scope.
