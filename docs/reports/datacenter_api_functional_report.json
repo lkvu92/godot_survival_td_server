@@ -1,0 +1,897 @@
+{
+  "started_at": "2026-12-30T10:08:00.557014+00:00",
+  "stack": {
+    "postgres": "postgres:16-alpine",
+    "pgbouncer": "edoburu/pgbouncer:v1.26.0-p0 (transaction mode)",
+    "redis": "redis:7.4.12-alpine3.22",
+    "nakama": "heroiclabs/nakama:3.24.2 (ttl_game_runtime, DB_SCHEMA_BOOTSTRAP_ENABLED=false)"
+  },
+  "ok": true,
+  "summary": {
+    "total_apis": 97,
+    "passed": 97,
+    "failed": 0,
+    "nakama_error_log_lines": 0,
+    "postgres_error_log_lines": 0,
+    "known_nakama_leaderboard_create_duplicates": 4
+  },
+  "results": [
+    {
+      "group": "1_Public",
+      "name": "get_lang_manifest",
+      "rpc": "get_lang_manifest",
+      "http": 200,
+      "ms": 210.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "1_Public",
+      "name": "get_lang_bundle(vi/skill)",
+      "rpc": "get_lang_bundle",
+      "http": 200,
+      "ms": 299.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "1_Public",
+      "name": "get_lore_catalog",
+      "rpc": "get_lore_catalog",
+      "http": 200,
+      "ms": 306.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "2_AdminServer",
+      "name": "admin_whoami",
+      "rpc": "admin_whoami",
+      "http": 200,
+      "ms": 3.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "2_AdminServer",
+      "name": "admin_server_list(empty)",
+      "rpc": "admin_server_list",
+      "http": 200,
+      "ms": 17.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "2_AdminServer",
+      "name": "admin_server_create(s0001)",
+      "rpc": "admin_server_create",
+      "http": 200,
+      "ms": 1104.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "2_AdminServer",
+      "name": "admin_server_inspect",
+      "rpc": "admin_server_inspect",
+      "http": 200,
+      "ms": 16.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "2_AdminServer",
+      "name": "admin_server_enable(s0001)",
+      "rpc": "admin_server_enable",
+      "http": 200,
+      "ms": 82.0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "2_AdminServer",
+      "name": "admin_config_get",
+      "rpc": "admin_config_get",
+      "http": 200,
+      "ms": 24.4,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "2_AdminServer",
+      "name": "admin_content_release_status",
+      "rpc": "admin_content_release_status",
+      "http": 200,
+      "ms": 26.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "2_AdminServer",
+      "name": "admin_log_health_summary",
+      "rpc": "admin_log_health_summary",
+      "http": 200,
+      "ms": 56.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_portal_catalog_get",
+      "rpc": "admin_portal_catalog_get",
+      "http": 200,
+      "ms": 604.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_portal_users_list",
+      "rpc": "admin_portal_users_list",
+      "http": 200,
+      "ms": 56.7,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_enemy_catalog_status",
+      "rpc": "admin_enemy_catalog_status",
+      "http": 200,
+      "ms": 309.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_enemy_catalog_list",
+      "rpc": "admin_enemy_catalog_list",
+      "http": 200,
+      "ms": 99.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_enemy_skill_list",
+      "rpc": "admin_enemy_skill_list",
+      "http": 200,
+      "ms": 39.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_enemy_visual_set_list",
+      "rpc": "admin_enemy_visual_set_list",
+      "http": 200,
+      "ms": 12.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_campaign_overview",
+      "rpc": "admin_campaign_overview",
+      "http": 200,
+      "ms": 125.0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_spirit_root_list",
+      "rpc": "admin_spirit_root_list",
+      "http": 200,
+      "ms": 39.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_talisman_list",
+      "rpc": "admin_talisman_list",
+      "http": 200,
+      "ms": 12.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_than_luan_get",
+      "rpc": "admin_than_luan_get",
+      "http": 200,
+      "ms": 10.0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_meridian_get",
+      "rpc": "admin_meridian_get",
+      "http": 200,
+      "ms": 18.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_hero_domain_get",
+      "rpc": "admin_hero_domain_get",
+      "http": 200,
+      "ms": 37.0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_item_list",
+      "rpc": "admin_item_list",
+      "http": 200,
+      "ms": 9.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_pack_list",
+      "rpc": "admin_pack_list",
+      "http": 200,
+      "ms": 46.4,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_event_campaign_list",
+      "rpc": "admin_event_campaign_list",
+      "http": 200,
+      "ms": 32.7,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_leaderboard_reward_list",
+      "rpc": "admin_leaderboard_reward_list",
+      "http": 200,
+      "ms": 34.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_lang_manifest",
+      "rpc": "admin_lang_manifest",
+      "http": 200,
+      "ms": 2470.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_lore_list",
+      "rpc": "admin_lore_list",
+      "http": 200,
+      "ms": 11.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_ruins_get",
+      "rpc": "admin_ruins_get",
+      "http": 200,
+      "ms": 10.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_tribulation_get",
+      "rpc": "admin_tribulation_get",
+      "http": 200,
+      "ms": 22.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_thien_dao_inspect",
+      "rpc": "admin_thien_dao_inspect",
+      "http": 200,
+      "ms": 14.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_thien_dao_character_get",
+      "rpc": "admin_thien_dao_character_get",
+      "http": 200,
+      "ms": 12.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_get_trial_tower",
+      "rpc": "admin_get_trial_tower",
+      "http": 200,
+      "ms": 384.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_trial_tower_history",
+      "rpc": "admin_trial_tower_history",
+      "http": 200,
+      "ms": 6.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_stat_engine_v2_get",
+      "rpc": "admin_stat_engine_v2_get",
+      "http": 200,
+      "ms": 100.7,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_gift_codes(list)",
+      "rpc": "admin_gift_codes",
+      "http": 200,
+      "ms": 15.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_order_list",
+      "rpc": "admin_order_list",
+      "http": 200,
+      "ms": 15.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_recovery_jobs_list",
+      "rpc": "admin_recovery_jobs_list",
+      "http": 200,
+      "ms": 11.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_regulatory_export_list",
+      "rpc": "admin_regulatory_export_list",
+      "http": 200,
+      "ms": 5.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "list_servers",
+      "rpc": "list_servers",
+      "http": 200,
+      "ms": 14.7,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "create_character(tester)",
+      "rpc": "create_character",
+      "http": 200,
+      "ms": 264.0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "list_my_characters(tester)",
+      "rpc": "list_my_characters",
+      "http": 200,
+      "ms": 13.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "enter_server(tester)",
+      "rpc": "enter_server",
+      "http": 200,
+      "ms": 21.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "enter_server(test.lv1)",
+      "rpc": "enter_server",
+      "http": 200,
+      "ms": 21.4,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "enter_server(test.lv50)",
+      "rpc": "enter_server",
+      "http": 200,
+      "ms": 34.7,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "enter_server(test.lv99)",
+      "rpc": "enter_server",
+      "http": 200,
+      "ms": 24.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "session_status(lv99)",
+      "rpc": "session_status",
+      "http": 200,
+      "ms": 13.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "get_config_bootstrap(lv99)",
+      "rpc": "get_config_bootstrap",
+      "http": 200,
+      "ms": 35.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "get_game_config(all,lv99)",
+      "rpc": "get_game_config",
+      "http": 200,
+      "ms": 8744.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "load_player_profile(full,lv99)",
+      "rpc": "load_player_profile",
+      "http": 200,
+      "ms": 428.4,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "load_player_profile(compact,lv99)",
+      "rpc": "load_player_profile",
+      "http": 200,
+      "ms": 355.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "get_player_avatars(lv99)",
+      "rpc": "get_player_avatars",
+      "http": 200,
+      "ms": 312.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "account_password_status(lv99)",
+      "rpc": "account_password_status",
+      "http": 200,
+      "ms": 12.4,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "google_link_status(lv99)",
+      "rpc": "google_link_status",
+      "http": 200,
+      "ms": 15.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "get_compliance_profile(lv99)",
+      "rpc": "get_compliance_profile",
+      "http": 200,
+      "ms": 12.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "compliance_access(status,lv99)",
+      "rpc": "compliance_access",
+      "http": 200,
+      "ms": 30.4,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "health_heartbeat(lv99)",
+      "rpc": "health_heartbeat",
+      "http": 200,
+      "ms": 32.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "account_history(lv99)",
+      "rpc": "account_history",
+      "http": 200,
+      "ms": 37.7,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "get_element_upgrade_state(fire)",
+      "rpc": "get_element_upgrade_state",
+      "http": 200,
+      "ms": 349.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "upgrade_element(fire)",
+      "rpc": "upgrade_element",
+      "http": 200,
+      "ms": 582.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "get_meridian_state",
+      "rpc": "get_meridian_state",
+      "http": 200,
+      "ms": 337.7,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "attempt_meridian_unlock(thien_cong_n1)",
+      "rpc": "attempt_meridian_unlock",
+      "http": 200,
+      "ms": 545.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "get_than_luan_state",
+      "rpc": "get_than_luan_state",
+      "http": 200,
+      "ms": 241.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "upgrade_than_luan",
+      "rpc": "upgrade_than_luan",
+      "http": 200,
+      "ms": 327.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "get_hero_domain_state",
+      "rpc": "get_hero_domain_state",
+      "http": 200,
+      "ms": 35.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "attempt_hero_domain_upgrade(hero_1)",
+      "rpc": "attempt_hero_domain_upgrade",
+      "http": 200,
+      "ms": 188.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "get_talisman_upgrade_state",
+      "rpc": "get_talisman_upgrade_state",
+      "http": 200,
+      "ms": 88.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "talisman_action(upgrade,id=1)",
+      "rpc": "talisman_action",
+      "http": 200,
+      "ms": 1761.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "5_Cultivation",
+      "name": "talisman_action(equip,id=1)",
+      "rpc": "talisman_action",
+      "http": 200,
+      "ms": 2083.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "get_stage_lowest_clears",
+      "rpc": "get_stage_lowest_clears",
+      "http": 200,
+      "ms": 24.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "start_stage(campaign,lv50)",
+      "rpc": "start_stage",
+      "http": 200,
+      "ms": 450.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "get_stage_plan(active run)",
+      "rpc": "get_stage_plan",
+      "http": 200,
+      "ms": 221.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "get_release_match_bundle",
+      "rpc": "get_release_match_bundle",
+      "http": 200,
+      "ms": 59.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "abandon_run(lv50)",
+      "rpc": "abandon_run",
+      "http": 200,
+      "ms": 254.0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "get_sweep_options(lv99)",
+      "rpc": "get_sweep_options",
+      "http": 200,
+      "ms": 196.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "get_sweep_status(lv99)",
+      "rpc": "get_sweep_status",
+      "http": 200,
+      "ms": 58.0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "preview_sweep(lv99)",
+      "rpc": "preview_sweep",
+      "http": 200,
+      "ms": 56.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "get_ruins_status(lv99)",
+      "rpc": "get_ruins_status",
+      "http": 200,
+      "ms": 38.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "get_trial_tower_status(lv99)",
+      "rpc": "get_trial_tower_status",
+      "http": 200,
+      "ms": 129.1,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "start_trial_tower(floor 1,lv99)",
+      "rpc": "start_trial_tower",
+      "http": 200,
+      "ms": 284.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "tribulation_action(status,lv99)",
+      "rpc": "tribulation_action",
+      "http": 200,
+      "ms": 28.0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "6_Combat",
+      "name": "thien_dao_status(lv99)",
+      "rpc": "thien_dao_status",
+      "http": 200,
+      "ms": 44.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "daily_checkin_status(lv1)",
+      "rpc": "daily_checkin_status",
+      "http": 200,
+      "ms": 57.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "daily_checkin_claim(day 1,lv1)",
+      "rpc": "daily_checkin_claim",
+      "http": 200,
+      "ms": 149.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "event_list(lv1)",
+      "rpc": "event_list",
+      "http": 200,
+      "ms": 63.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "gift_code_redeem(TANTHU,lv1)",
+      "rpc": "gift_code_redeem",
+      "http": 200,
+      "ms": 56.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "mail_summary(lv1)",
+      "rpc": "mail_summary",
+      "http": 200,
+      "ms": 33.7,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "mail_list(lv1)",
+      "rpc": "mail_list",
+      "http": 200,
+      "ms": 31.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "get_monetization_status(lv1)",
+      "rpc": "get_monetization_status",
+      "http": 200,
+      "ms": 153.4,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "get_daily_pack_status(lv1)",
+      "rpc": "get_daily_pack_status",
+      "http": 200,
+      "ms": 16.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "sync_player_leaderboards(lv99)",
+      "rpc": "sync_player_leaderboards",
+      "http": 200,
+      "ms": 182.2,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "get_leaderboard_records(combat_power_v2)",
+      "rpc": "get_leaderboard_records",
+      "http": 200,
+      "ms": 24.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "get_weekly_leaderboard_rewards(lv99)",
+      "rpc": "get_weekly_leaderboard_rewards",
+      "http": 200,
+      "ms": 37.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "support_create(lv1)",
+      "rpc": "support_create",
+      "http": 200,
+      "ms": 42.0,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "support_list(lv1)",
+      "rpc": "support_list",
+      "http": 200,
+      "ms": 8.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "admin_support_list",
+      "rpc": "admin_support_list",
+      "http": 200,
+      "ms": 7.0,
+      "ok": true,
+      "reason": ""
+    }
+  ],
+  "failures": [],
+  "nakama_error_samples": [],
+  "postgres_error_samples": [],
+  "finished_at": "2026-12-30T10:09:11.487761+00:00"
+}

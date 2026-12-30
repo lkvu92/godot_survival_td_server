@@ -25,17 +25,23 @@ DECLARE
   v_scope TEXT := p_server_id || ':g' || p_generation;
   v_now_sec BIGINT := FLOOR(EXTRACT(EPOCH FROM NOW()))::BIGINT;
   v_now_iso TEXT := to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
+  v_now_vn TEXT := to_char(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD HH24:MI:SS+07:00');
   v_tpl RECORD;
   v_profile JSONB;
   v_items JSONB;
   v_inventory JSONB;
   v_req_id TEXT;
   v_ver TEXT;
+  v_challenge_id TEXT;
   v_count INT := 0;
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.test_account_seed_templates LIMIT 1) THEN
     RETURN 0;
   END IF;
+
+  INSERT INTO log_economy.dict_scope (scope)
+  VALUES (v_scope)
+  ON CONFLICT (scope) DO NOTHING;
 
   FOR v_tpl IN
     SELECT * FROM public.test_account_seed_templates ORDER BY target_level, username
@@ -97,11 +103,40 @@ BEGIN
     )
     ON CONFLICT (collection, key, user_id) DO NOTHING;
 
+    PERFORM log_economy.onboard_profile_resources(v_tpl.user_id, v_scope, v_scope || ':main');
+
     IF v_tpl.compliance_profile IS NOT NULL THEN
       v_ver := md5(gen_random_uuid()::TEXT);
       INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
       VALUES ('compliance_activation', 'profile', v_tpl.user_id, v_tpl.compliance_profile, v_ver, 1, 1, NOW(), NOW())
       ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+      v_challenge_id := COALESCE(
+        NULLIF(v_tpl.compliance_profile->>'activation_challenge_id', ''),
+        'seed_compliance_' || v_tpl.user_id::TEXT
+      );
+      INSERT INTO public.compliance_consent_log (
+        id, user_id, challenge_id, actor_role, player_full_name, player_birth_date,
+        guardian_name, guardian_birth_date, verified_phone, verification_method,
+        verified_at, verified_at_vn, tos_version, policy_revision
+      )
+      VALUES (
+        gen_random_uuid(),
+        v_tpl.user_id,
+        v_challenge_id,
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'phone_owner', ''), 'self'),
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'full_name', ''), 'TEST ACCOUNT LV ' || v_tpl.target_level),
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'birth_date', ''), '1990-01-01'),
+        COALESCE(v_tpl.compliance_profile->>'guardian_name', ''),
+        COALESCE(v_tpl.compliance_profile->>'guardian_birth_date', ''),
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'phone_number', ''), '0900000111'),
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'verification_method', ''), 'sms_otp'),
+        NOW(),
+        v_now_vn,
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'tos_version', ''), 'v1.0'),
+        GREATEST(1, COALESCE((v_tpl.compliance_profile->>'policy_revision')::INT, 1))
+      )
+      ON CONFLICT (challenge_id) DO NOTHING;
     END IF;
 
     IF COALESCE(v_tpl.vip_credit_exp, 0) > 0 THEN

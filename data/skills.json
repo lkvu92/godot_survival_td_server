@@ -25038,11 +25038,11 @@
           "summon_count": 2,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "def_pct_of_hero": 0.1,
-          "damage_pct": 49.6,
+          "def_pct_of_hero": 0.08,
+          "damage_pct": 42.16,
           "attack_interval": 1,
           "attack_range": 260,
-          "move_speed": 190,
+          "move_speed": 152,
           "cooldown": 10.5,
           "repair_ratio": 0.4,
           "sync_ratio": 0.75,
@@ -25055,11 +25055,11 @@
         "effects": [],
         "description_rows": [
           "Summon 2 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 49.6% skill power (Earth)",
+          "Puppet needle attack: 42.16% skill power (Earth)",
           "Recast repairs 40% and replaces lost puppets | CD 10.5s"
         ],
         "ui_description_rows": [
-          "Gọi 2 khôi lỗi. Mỗi con đánh mỗi 1 giây, gây 49.6% sát thương.",
+          "Gọi 2 khôi lỗi. Mỗi con đánh mỗi 1 giây, gây 42.16% sát thương.",
           "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
@@ -25069,11 +25069,11 @@
           "summon_count": 2,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "def_pct_of_hero": 0.1,
-          "damage_pct": 60.8,
+          "def_pct_of_hero": 0.08,
+          "damage_pct": 51.68,
           "attack_interval": 0.95,
           "attack_range": 265,
-          "move_speed": 195,
+          "move_speed": 156,
           "cooldown": 9.8,
           "repair_ratio": 0.4,
           "sync_ratio": 0.75,
@@ -25086,11 +25086,11 @@
         "effects": [],
         "description_rows": [
           "Summon 2 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 60.8% skill power (Earth)",
+          "Puppet needle attack: 51.68% skill power (Earth)",
           "Recast repairs 40% and replaces lost puppets | CD 9.8s"
         ],
         "ui_description_rows": [
-          "Gọi 2 khôi lỗi. Mỗi con đánh mỗi 0.95 giây, gây 60.8% sát thương.",
+          "Gọi 2 khôi lỗi. Mỗi con đánh mỗi 0.95 giây, gây 51.68% sát thương.",
           "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
@@ -25100,11 +25100,11 @@
           "summon_count": 3,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "def_pct_of_hero": 0.1,
-          "damage_pct": 57.6,
+          "def_pct_of_hero": 0.08,
+          "damage_pct": 48.96,
           "attack_interval": 0.92,
           "attack_range": 270,
-          "move_speed": 200,
+          "move_speed": 160,
           "cooldown": 9.2,
           "repair_ratio": 0.4,
           "sync_ratio": 0.75,
@@ -25117,11 +25117,11 @@
         "effects": [],
         "description_rows": [
           "Summon 3 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 57.6% skill power (Earth)",
+          "Puppet needle attack: 48.96% skill power (Earth)",
           "Recast repairs 40% and replaces lost puppets | CD 9.2s"
         ],
         "ui_description_rows": [
-          "Gọi 3 khôi lỗi. Mỗi con đánh mỗi 0.92 giây, gây 57.6% sát thương.",
+          "Gọi 3 khôi lỗi. Mỗi con đánh mỗi 0.92 giây, gây 48.96% sát thương.",
           "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
@@ -25131,11 +25131,11 @@
           "summon_count": 3,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "def_pct_of_hero": 0.1,
-          "damage_pct": 67.2,
+          "def_pct_of_hero": 0.08,
+          "damage_pct": 57.12,
           "attack_interval": 0.88,
           "attack_range": 275,
-          "move_speed": 205,
+          "move_speed": 164,
           "cooldown": 8.6,
           "repair_ratio": 0.4,
           "sync_ratio": 0.75,
@@ -25148,11 +25148,11 @@
         "effects": [],
         "description_rows": [
           "Summon 3 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 67.2% skill power (Earth)",
+          "Puppet needle attack: 57.12% skill power (Earth)",
           "Recast repairs 40% and replaces lost puppets | CD 8.6s"
         ],
         "ui_description_rows": [
-          "Gọi 3 khôi lỗi. Mỗi con đánh mỗi 0.88 giây, gây 67.2% sát thương.",
+          "Gọi 3 khôi lỗi. Mỗi con đánh mỗi 0.88 giây, gây 57.12% sát thương.",
           "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
@@ -25162,11 +25162,11 @@
           "summon_count": 4,
           "duration": 10,
           "hp_pct_of_hero": 0.1,
-          "def_pct_of_hero": 0.1,
-          "damage_pct": 70.4,
+          "def_pct_of_hero": 0.08,
+          "damage_pct": 59.84,
           "attack_interval": 0.85,
           "attack_range": 280,
-          "move_speed": 210,
+          "move_speed": 168,
           "cooldown": 8,
           "repair_ratio": 0.4,
           "sync_ratio": 0.75,
@@ -25179,11 +25179,11 @@
         "effects": [],
         "description_rows": [
           "Summon 4 puppets (10% Hero HP, targetable, 10.0s)",
-          "Puppet needle attack: 70.4% skill power (Earth)",
+          "Puppet needle attack: 59.84% skill power (Earth)",
           "Recast repairs 40% and replaces lost puppets | CD 8.0s"
         ],
         "ui_description_rows": [
-          "Gọi 4 khôi lỗi. Mỗi con đánh mỗi 0.85 giây, gây 70.4% sát thương.",
+          "Gọi 4 khôi lỗi. Mỗi con đánh mỗi 0.85 giây, gây 59.84% sát thương.",
           "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       }
@@ -25258,12 +25258,12 @@
           "knockback_duration": 0.28,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "def_pct_of_hero": 0.15,
+          "def_pct_of_hero": 0.12,
           "punch_damage_pct": 69.7,
           "punch_radius": 85,
           "attack_interval": 0.92,
           "attack_range": 120,
-          "move_speed": 225,
+          "move_speed": 180,
           "triple_needle_pct": 44.2,
           "cooldown": 16.5,
           "repair_ratio": 0.5,
@@ -25326,12 +25326,12 @@
           "knockback_duration": 0.28,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "def_pct_of_hero": 0.15,
+          "def_pct_of_hero": 0.12,
           "punch_damage_pct": 79.9,
           "punch_radius": 88,
           "attack_interval": 0.9,
           "attack_range": 122,
-          "move_speed": 230,
+          "move_speed": 184,
           "triple_needle_pct": 51,
           "cooldown": 15.5,
           "repair_ratio": 0.5,
@@ -25394,12 +25394,12 @@
           "knockback_duration": 0.3,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "def_pct_of_hero": 0.15,
+          "def_pct_of_hero": 0.12,
           "punch_damage_pct": 90.1,
           "punch_radius": 90,
           "attack_interval": 0.88,
           "attack_range": 124,
-          "move_speed": 235,
+          "move_speed": 188,
           "triple_needle_pct": 57.8,
           "cooldown": 14.5,
           "repair_ratio": 0.5,
@@ -25462,12 +25462,12 @@
           "knockback_duration": 0.3,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "def_pct_of_hero": 0.15,
+          "def_pct_of_hero": 0.12,
           "punch_damage_pct": 100.3,
           "punch_radius": 92,
           "attack_interval": 0.86,
           "attack_range": 126,
-          "move_speed": 240,
+          "move_speed": 192,
           "triple_needle_pct": 64.6,
           "cooldown": 13.5,
           "repair_ratio": 0.5,
@@ -25530,12 +25530,12 @@
           "knockback_duration": 0.32,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
-          "def_pct_of_hero": 0.15,
+          "def_pct_of_hero": 0.12,
           "punch_damage_pct": 110.5,
           "punch_radius": 95,
           "attack_interval": 0.84,
           "attack_range": 130,
-          "move_speed": 245,
+          "move_speed": 196,
           "triple_needle_pct": 71.4,
           "cooldown": 12.5,
           "repair_ratio": 0.5,
@@ -27042,7 +27042,7 @@
     "deployment": {
       "type": "passive_proc"
     },
-    "description": "Mỗi đòn liên kích trúng địch tích 1 Hỏa Ấn, tối đa 50. Mỗi ấn giảm 1% DEF mục tiêu (tối đa 50%, riêng Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh (tối đa 100). Sau 4 giây không tích thêm, toàn bộ ấn biến mất. Đủ 25 ấn, kỹ năng kế tiếp hồi máu bằng 5/6/7/8/10% tổng sát thương thực tế theo cấp kỹ năng. Đủ 50 ấn, Xích Vũ tự động tung 5 chưởng Hỏa Long, cách nhau 0,3 giây. Mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1). Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái.",
+    "description": "Mỗi đòn liên kích trúng địch tích 1 Hỏa Ấn, tối đa 50. Mỗi ấn giảm 1% DEF mục tiêu (tối đa 50%, riêng Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh (tối đa 100). Sau 4 giây không tích thêm, toàn bộ ấn biến mất. Đủ 25 ấn, kỹ năng kế tiếp hồi máu bằng 5/6/7/8/10% tổng sát thương thực tế theo cấp kỹ năng. Đủ 50 ấn, Xích Vũ tự động tung 5 chưởng Hỏa Long, cách nhau 0,3 giây. Mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1). Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái.",
     "ui_description": "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm. Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái.",
     "vfx_frames": [
       "hero_9_vfx_k",
@@ -27091,7 +27091,7 @@
           "dragon_threshold": 50,
           "dragon_count": 5,
           "dragon_interval": 0.3,
-          "s4_damage_ratio": 0.75,
+          "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
           "dragon_width": 260
         },
@@ -27100,11 +27100,11 @@
           "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
           "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
           "25 Seals: next skill heals 5% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 5% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "25 ấn giúp kỹ năng kế tiếp hồi 5% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
           "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],
@@ -27132,7 +27132,7 @@
           "dragon_threshold": 50,
           "dragon_count": 5,
           "dragon_interval": 0.3,
-          "s4_damage_ratio": 0.75,
+          "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
           "dragon_width": 260
         },
@@ -27141,11 +27141,11 @@
           "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
           "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
           "25 Seals: next skill heals 6% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 6% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "25 ấn giúp kỹ năng kế tiếp hồi 6% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
           "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],
@@ -27173,7 +27173,7 @@
           "dragon_threshold": 50,
           "dragon_count": 5,
           "dragon_interval": 0.3,
-          "s4_damage_ratio": 0.75,
+          "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
           "dragon_width": 260
         },
@@ -27182,11 +27182,11 @@
           "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
           "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
           "25 Seals: next skill heals 7% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 7% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "25 ấn giúp kỹ năng kế tiếp hồi 7% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
           "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],
@@ -27214,7 +27214,7 @@
           "dragon_threshold": 50,
           "dragon_count": 5,
           "dragon_interval": 0.3,
-          "s4_damage_ratio": 0.75,
+          "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
           "dragon_width": 260
         },
@@ -27223,11 +27223,11 @@
           "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
           "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
           "25 Seals: next skill heals 8% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 8% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "25 ấn giúp kỹ năng kế tiếp hồi 8% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
           "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],
@@ -27255,7 +27255,7 @@
           "dragon_threshold": 50,
           "dragon_count": 5,
           "dragon_interval": 0.3,
-          "s4_damage_ratio": 0.75,
+          "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
           "dragon_width": 260
         },
@@ -27264,11 +27264,11 @@
           "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
           "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
           "25 Seals: next skill heals 10% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 75% of one S4 dragon hit (minimum S4 Lv.1)",
+          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 10% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 75% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "25 ấn giúp kỹ năng kế tiếp hồi 10% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
           "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],

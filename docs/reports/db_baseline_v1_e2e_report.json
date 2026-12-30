@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-30T08:32:06.067718+00:00",
+  "started_at": "2026-12-30T10:09:15.643270+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -84,11 +84,17 @@
       "version_checks": {
         "remote_config_releases_count": 1,
         "remote_config_version": 1,
+        "rc_system_enemy_catalog_version": "1",
         "enemy_catalog_releases_count": 1,
         "enemy_catalog_active": 1,
         "enemy_catalog_revision": 1,
+        "ec_snapshot_framework_version": "1",
+        "roadmap_catalog_count": 1,
+        "lang_module_max_version": 1,
+        "lang_bundle_max_version": 1,
         "content_release_count": 1,
         "content_release_active": "rel_1_1_214506e8",
+        "content_release_header_ready": true,
         "framework_version": "1",
         "runtime_version": "1",
         "release_content_version": "1",
@@ -100,7 +106,7 @@
         "gift_codes_count": 2,
         "test_gift_codes_count": 0
       },
-      "catalog_tables_checked": 49,
+      "catalog_tables_checked": 48,
       "excluded_tables_checked": 150
     },
     "nakama_start": "OK",
@@ -109,13 +115,13 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-30T08:34:12.047101+00:00",
+        "anchor_utc": "2026-12-30T10:11:11.64948+00:00",
         "generation": 1,
         "anchor_vn_date": "2026-12-30",
         "weekly_period_id": null,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2026-12-30T08:34:12.058956+00:00"
+          "anchor_utc": "2026-12-30T10:11:11.662575+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
@@ -126,13 +132,13 @@
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-30T08:34:12.154585+00:00",
+        "anchor_utc": "2026-12-30T10:11:12.637134+00:00",
         "generation": 1,
         "anchor_vn_date": "2026-12-30",
         "weekly_period_id": 1798416000,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2026-12-30T08:34:12.154585+00:00"
+          "anchor_utc": "2026-12-30T10:11:12.637134+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
@@ -151,7 +157,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-30T08:34:12.047101+00:00"
+        "opens_at": "2026-12-30T10:11:11.64948+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -295,5 +301,5 @@
     }
   },
   "ok": true,
-  "finished_at": "2026-12-30T08:34:16.845693+00:00"
+  "finished_at": "2026-12-30T10:11:16.455920+00:00"
 }

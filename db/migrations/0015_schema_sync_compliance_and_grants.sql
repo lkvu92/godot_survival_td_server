@@ -207,7 +207,162 @@ BEGIN
 END;
 $$;
 
--- 4. Update bootstrap_game_server to also ensure active runtime partitions before opening
+-- 4. Upgrade provision_test_accounts_for_server to also onboard economy scope & record compliance consent
+CREATE OR REPLACE FUNCTION public.provision_test_accounts_for_server(
+  p_server_id TEXT,
+  p_generation INT DEFAULT 1
+)
+RETURNS INT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, log_economy, pg_catalog
+AS $$
+DECLARE
+  v_scope TEXT := p_server_id || ':g' || p_generation;
+  v_now_sec BIGINT := FLOOR(EXTRACT(EPOCH FROM NOW()))::BIGINT;
+  v_now_iso TEXT := to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
+  v_now_vn TEXT := to_char(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD HH24:MI:SS+07:00');
+  v_tpl RECORD;
+  v_profile JSONB;
+  v_items JSONB;
+  v_inventory JSONB;
+  v_req_id TEXT;
+  v_ver TEXT;
+  v_challenge_id TEXT;
+  v_count INT := 0;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.test_account_seed_templates LIMIT 1) THEN
+    RETURN 0;
+  END IF;
+
+  INSERT INTO log_economy.dict_scope (scope)
+  VALUES (v_scope)
+  ON CONFLICT (scope) DO NOTHING;
+
+  FOR v_tpl IN
+    SELECT * FROM public.test_account_seed_templates ORDER BY target_level, username
+  LOOP
+    INSERT INTO public.player_characters (account_id, server_id, generation, status, created_at, last_entered_at)
+    VALUES (v_tpl.user_id, p_server_id, p_generation, 'ready', NOW(), NOW())
+    ON CONFLICT (account_id, server_id) DO UPDATE
+      SET generation = GREATEST(public.player_characters.generation, EXCLUDED.generation),
+          status = 'ready';
+
+    v_profile := jsonb_set(
+      jsonb_set(
+        jsonb_set(v_tpl.profile_template, '{server_id}', to_jsonb(p_server_id), true),
+        '{generation}', to_jsonb(p_generation), true
+      ),
+      '{last_stamina_update}', to_jsonb(v_now_sec), true
+    );
+    v_ver := md5(gen_random_uuid()::TEXT);
+    INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+    VALUES ('player_profiles', v_scope || ':main', v_tpl.user_id, v_profile, v_ver, 1, 1, NOW(), NOW())
+    ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+    SELECT COALESCE(
+      jsonb_agg(
+        CASE
+          WHEN elem->>'category' = 'talisman' THEN
+            jsonb_set(
+              jsonb_set(elem, '{instance_id}', to_jsonb('talisman_' || gen_random_uuid()::TEXT), true),
+              '{acquired_at}', to_jsonb(v_now_iso), true
+            )
+          ELSE
+            jsonb_set(elem, '{acquired_at}', to_jsonb(v_now_iso), true)
+        END
+      ),
+      '[]'::JSONB
+    )
+      INTO v_items
+      FROM jsonb_array_elements(COALESCE(v_tpl.inventory_template->'items', '[]'::JSONB)) AS elem;
+
+    v_inventory := jsonb_set(v_tpl.inventory_template, '{items}', v_items, true);
+    v_ver := md5(gen_random_uuid()::TEXT);
+    INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+    VALUES ('player_inventory', v_scope || ':items', v_tpl.user_id, v_inventory, v_ver, 1, 1, NOW(), NOW())
+    ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+    v_ver := md5(gen_random_uuid()::TEXT);
+    INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+    VALUES ('player_heroes', v_scope || ':states', v_tpl.user_id, v_tpl.heroes_template, v_ver, 1, 1, NOW(), NOW())
+    ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+    v_ver := md5(gen_random_uuid()::TEXT);
+    INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+    VALUES (
+      'player_identity',
+      v_scope || ':name',
+      v_tpl.user_id,
+      jsonb_build_object('display_name', COALESCE(v_tpl.profile_template->>'display_name', 'Test Lv' || v_tpl.target_level), 'name_changes_used', 0),
+      v_ver, 1, 1, NOW(), NOW()
+    )
+    ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+    -- Onboard test character into log_economy ledger immediately (prevents ECONOMY_SCOPE_NOT_IMPORTED)
+    PERFORM log_economy.onboard_profile_resources(v_tpl.user_id, v_scope, v_scope || ':main');
+
+    IF v_tpl.compliance_profile IS NOT NULL THEN
+      v_ver := md5(gen_random_uuid()::TEXT);
+      INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+      VALUES ('compliance_activation', 'profile', v_tpl.user_id, v_tpl.compliance_profile, v_ver, 1, 1, NOW(), NOW())
+      ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+      v_challenge_id := COALESCE(
+        NULLIF(v_tpl.compliance_profile->>'activation_challenge_id', ''),
+        'seed_compliance_' || v_tpl.user_id::TEXT
+      );
+      INSERT INTO public.compliance_consent_log (
+        id, user_id, challenge_id, actor_role, player_full_name, player_birth_date,
+        guardian_name, guardian_birth_date, verified_phone, verification_method,
+        verified_at, verified_at_vn, tos_version, policy_revision
+      )
+      VALUES (
+        gen_random_uuid(),
+        v_tpl.user_id,
+        v_challenge_id,
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'phone_owner', ''), 'self'),
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'full_name', ''), 'TEST ACCOUNT LV ' || v_tpl.target_level),
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'birth_date', ''), '1990-01-01'),
+        COALESCE(v_tpl.compliance_profile->>'guardian_name', ''),
+        COALESCE(v_tpl.compliance_profile->>'guardian_birth_date', ''),
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'phone_number', ''), '0900000111'),
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'verification_method', ''), 'sms_otp'),
+        NOW(),
+        v_now_vn,
+        COALESCE(NULLIF(v_tpl.compliance_profile->>'tos_version', ''), 'v1.0'),
+        GREATEST(1, COALESCE((v_tpl.compliance_profile->>'policy_revision')::INT, 1))
+      )
+      ON CONFLICT (challenge_id) DO NOTHING;
+    END IF;
+
+    IF COALESCE(v_tpl.vip_credit_exp, 0) > 0 THEN
+      v_req_id := 'init_test_vip9_' || p_server_id || '_g' || p_generation || '_' || v_tpl.user_id::TEXT;
+      INSERT INTO public.monetization_purchases (
+        request_id, user_id, platform, product_id, purchase_token_hash,
+        status, verified_at, target_server_id, target_generation
+      )
+      VALUES (
+        v_req_id, v_tpl.user_id::TEXT, 'dev_fixture', 'daily_deal', 'mock:' || v_req_id,
+        'verified', NOW(), p_server_id, p_generation
+      )
+      ON CONFLICT (request_id) DO NOTHING;
+
+      INSERT INTO public.player_vip_credits (purchase_id, user_id, environment, exp)
+      SELECT id, user_id, 'sandbox', v_tpl.vip_credit_exp
+        FROM public.monetization_purchases
+       WHERE request_id = v_req_id AND platform = 'dev_fixture'
+      ON CONFLICT (purchase_id) DO NOTHING;
+    END IF;
+
+    v_count := v_count + 1;
+  END LOOP;
+
+  RETURN v_count;
+END;
+$$;
+
+-- 5. Update bootstrap_game_server to also ensure active runtime partitions before opening
 CREATE OR REPLACE FUNCTION public.bootstrap_game_server(
   p_server_id TEXT,
   p_generation INT DEFAULT 1,

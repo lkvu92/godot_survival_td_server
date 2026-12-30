@@ -7,7 +7,7 @@
     {"id": "C374_KIM_ARRAYS", "version": "1.0.0", "status": "ACTIVE", "updated_at": "2026-12-28", "contract_file": "docs/contracts/C374_KIM_ARRAYS.md"},
     {
       "id": "C373_LINH_CO_COMMAND",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "ACTIVE",
       "updated_at": "2026-12-28",
       "contract_file": "docs/contracts/C373_LINH_CO_COMMAND.md"
@@ -21,7 +21,7 @@
     },
     {
       "id": "C371_XICH_VU_FIRE_SEALS",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "ACTIVE",
       "updated_at": "2026-12-28",
       "contract_file": "docs/contracts/C371_XICH_VU_FIRE_SEALS.md"

@@ -117,7 +117,6 @@
     "public.game_seed_initialization",
     "public.operator_catalog_initializations",
     "log_economy.checkpoint_card_catalog",
-    "log_economy.roadmap_catalog",
     "log_economy.runtime_admission_policy"
   ],
   "version_reset_tables": [
@@ -126,6 +125,7 @@
     "public.remote_config_releases",
     "public.admin_trial_tower_releases",
     "public.admin_trial_tower_draft",
+    "log_economy.roadmap_catalog",
     "log_economy.content_release",
     "log_economy.content_release_active",
     "log_economy.content_release_blob",

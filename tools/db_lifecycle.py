@@ -749,6 +749,8 @@ def cmd_snapshot_init(args: argparse.Namespace) -> None:
     # Dump game catalog tables in FK-safe order
     for tbl in manifest["game_catalog_tables"]:
         cnt, sql_body = dump_table_inserts(src_c, src_db, tbl)
+        if tbl == "public.game_config" and sql_body:
+            sql_body = re.sub(r'"catalog_version"\s*:\s*"[0-9]+"', '"catalog_version": "1"', sql_body)
         row_counts[tbl] = cnt
         catalog_chunks.append(f"-- Table: {tbl} ({cnt} rows)")
         if sql_body:
@@ -769,7 +771,9 @@ def cmd_snapshot_init(args: argparse.Namespace) -> None:
             snap_ec["version"] = 1
         if "release_version" in snap_ec:
             snap_ec["release_version"] = 1
-    ec_note = f"Baseline v1 (normalized from release {active_ec_ver})"
+        if isinstance(snap_ec.get("framework"), dict) and "catalog_version" in snap_ec["framework"]:
+            snap_ec["framework"]["catalog_version"] = "1"
+    ec_note = "Baseline v1"
     catalog_chunks.extend([
         "-- Table: public.enemy_catalog_releases (1 row, version = 1)",
         "INSERT INTO public.enemy_catalog_releases (version, snapshot, created_by, note, created_at) VALUES ("
@@ -785,10 +789,16 @@ def cmd_snapshot_init(args: argparse.Namespace) -> None:
         src_c, src_db,
         "SELECT json_build_object('metadata', metadata)::text FROM public.enemy_catalog_state WHERE id = 1;",
     )
+    ecs_meta = ecs_json["metadata"]
+    if isinstance(ecs_meta, dict):
+        if "runtime_version" in ecs_meta:
+            ecs_meta["runtime_version"] = "1"
+        if isinstance(ecs_meta.get("framework"), dict) and "catalog_version" in ecs_meta["framework"]:
+            ecs_meta["framework"]["catalog_version"] = "1"
     catalog_chunks.extend([
         "-- Table: public.enemy_catalog_state (1 row, revision = 1, active_release = 1)",
         "INSERT INTO public.enemy_catalog_state (id, revision, active_release, metadata) VALUES ("
-        f"1, 1, 1, {sql_literal(json.dumps(ecs_json['metadata'], ensure_ascii=False))}::jsonb);",
+        f"1, 1, 1, {sql_literal(json.dumps(ecs_meta, ensure_ascii=False))}::jsonb);",
         "",
     ])
     row_counts["public.enemy_catalog_state"] = 1
@@ -801,6 +811,9 @@ def cmd_snapshot_init(args: argparse.Namespace) -> None:
         f"'published_by', published_by)::text FROM public.remote_config_releases WHERE config_version = {active_rc_ver};",
     )
     rc_snap = rc_json["snapshot"]
+    if isinstance(rc_snap, dict) and isinstance(rc_snap.get("system"), dict):
+        if "enemy_catalog_version" in rc_snap["system"]:
+            rc_snap["system"]["enemy_catalog_version"] = "1"
     catalog_chunks.extend([
         "-- Table: public.remote_config_releases (1 row, config_version = 1)",
         "INSERT INTO public.remote_config_releases (config_version, snapshot, min_app_version, latest_app_version, store_url, published_at, published_by) VALUES ("
@@ -817,6 +830,14 @@ def cmd_snapshot_init(args: argparse.Namespace) -> None:
         src_c, src_db,
         f"SELECT row_to_json(t)::text FROM (SELECT * FROM log_economy.content_release WHERE release_id = {sql_literal(active_rel_id)}) t;",
     )
+    # d0) log_economy.roadmap_catalog (only the single active roadmap referenced by active content_release)
+    rm_cnt, rm_sql = dump_table_inserts(
+        src_c, src_db, "log_economy.roadmap_catalog",
+        where=f"roadmap_sha256 = {sql_literal(cr_json['roadmap_sha256'])}",
+    )
+    catalog_chunks.extend([f"-- Table: log_economy.roadmap_catalog ({rm_cnt} row, active only)", rm_sql, ""])
+    row_counts["log_economy.roadmap_catalog"] = rm_cnt
+    print(f"  Exported log_economy.roadmap_catalog (active only): {rm_cnt} rows")
     catalog_chunks.extend([
         f"-- Table: log_economy.content_release (1 row, release_id = {new_rel_id}, config_version = 1)",
         "INSERT INTO log_economy.content_release (release_id, content_version, config_version, roadmap_sha256, "
@@ -832,14 +853,22 @@ def cmd_snapshot_init(args: argparse.Namespace) -> None:
     ])
     row_counts["log_economy.content_release"] = 1
 
-    # e) log_economy.content_release_blob (only blobs referenced by active release entities)
+    # e) log_economy.content_release_blob (active release entities + 4 release header rule blobs)
     blob_cnt, blob_sql = dump_table_inserts(
         src_c, src_db, "log_economy.content_release_blob",
-        where=f"blob_sha256 IN (SELECT DISTINCT blob_sha256 FROM log_economy.content_release_entity WHERE release_id = {sql_literal(active_rel_id)})",
+        where=(
+            f"blob_sha256 IN ("
+            f"SELECT DISTINCT blob_sha256 FROM log_economy.content_release_entity WHERE release_id = {sql_literal(active_rel_id)} "
+            f"UNION SELECT combat_rules_sha256 FROM log_economy.content_release WHERE release_id = {sql_literal(active_rel_id)} "
+            f"UNION SELECT combat_leveling_sha256 FROM log_economy.content_release WHERE release_id = {sql_literal(active_rel_id)} "
+            f"UNION SELECT talisman_rules_sha256 FROM log_economy.content_release WHERE release_id = {sql_literal(active_rel_id)} "
+            f"UNION SELECT than_luan_sha256 FROM log_economy.content_release WHERE release_id = {sql_literal(active_rel_id)}"
+            f")"
+        ),
     )
     catalog_chunks.extend([f"-- Table: log_economy.content_release_blob ({blob_cnt} rows)", blob_sql, ""])
     row_counts["log_economy.content_release_blob"] = blob_cnt
-    print(f"  Exported log_economy.content_release_blob (active only): {blob_cnt} rows")
+    print(f"  Exported log_economy.content_release_blob (active entities + header rules): {blob_cnt} rows")
 
     # f) log_economy.content_release_entity (rewrite release_id -> new_rel_id)
     ent_cnt, ent_sql = dump_table_inserts(
@@ -957,8 +986,10 @@ ORDER BY 1;
 
     # k) MUST be last so c277_bump_static_catalog_version trigger ends at exactly 1!
     catalog_chunks.extend([
-        # The game client reads this embedded version when starting a stage.
+        # Normalize embedded catalog version & i18n module versions cleanly to v1
         "UPDATE public.game_config SET value = jsonb_set(value, '{enemy_framework,catalog_version}', to_jsonb('1'::text), false) WHERE key = 'progression';",
+        "UPDATE public.lang_module_versions SET version = 1 WHERE version <> 1;",
+        "UPDATE public.lang_published_bundles SET version = 1 WHERE version <> 1;",
         "-- Force static_catalog_version = 1 AFTER all catalog triggers fired",
         "INSERT INTO public.static_catalog_version (id, config_version, updated_at) VALUES (1, 1, NOW()) "
         "ON CONFLICT (id) DO UPDATE SET config_version = 1, updated_at = NOW();",
@@ -1153,6 +1184,8 @@ ORDER BY 1;
         user_exp_req: list[int] = prog_cfg.get("user_exp_required") or []
         hero_exp_req: list[int] = prog_cfg.get("hero_exp_required") or []
         max_hero_lvl = int(prog_cfg.get("max_hero_level") or 99)
+        tl_unlock_raw = psql_exec(src_c, src_db, "SELECT COALESCE(unlock_level, 30) FROM public.game_than_luan_config LIMIT 1;", tuples_only=True).strip()
+        than_luan_unlock_lvl = int(tl_unlock_raw) if tl_unlock_raw.isdigit() else 30
 
         stackable_rows = psql_json(
             src_c, src_db,
@@ -1280,7 +1313,7 @@ ORDER BY 1;
             prof["vip_exp"] = grant_vip_exp
             prof["stamina"] = 30
             prof["elements"] = {"fire": 0, "wood": 0, "earth": 0, "metal": 0, "water": 0}
-            prof["than_luan"] = {"level": 0, "revision": 0}
+            prof["than_luan"] = {"level": 1 if target_lvl >= than_luan_unlock_lvl else 0, "revision": 0}
             prof["display_name"] = disp_name
             prof["name_changes_used"] = 0
             prof["_progression_run_ids"] = []
@@ -1309,7 +1342,25 @@ ORDER BY 1;
             comp_prof = None
             if isinstance(base_compliance, dict):
                 comp_prof = dict(base_compliance)
-                comp_prof["full_name"] = f"TEST ACCOUNT LV {target_lvl}"
+            else:
+                comp_prof = {
+                    "revision": 1,
+                    "birth_date": "1990-01-01",
+                    "phone_owner": "self",
+                    "tos_version": "v1.0",
+                    "verified_at": int(time.time()),
+                    "phone_number": "0900000111",
+                    "guardian_name": "",
+                    "policy_revision": 1,
+                    "guardian_consent": False,
+                    "is_phone_verified": True,
+                    "guardian_birth_date": "",
+                    "guardian_consent_at": None,
+                }
+            comp_prof["full_name"] = f"TEST ACCOUNT LV {target_lvl}"
+            comp_prof["is_phone_verified"] = True
+            comp_prof["verification_method"] = "sms_otp"
+            comp_prof["activation_challenge_id"] = f"seed-test-lv{target_lvl}-compliance"
 
             comp_expr = f"{sql_literal(json.dumps(comp_prof, ensure_ascii=False))}::jsonb" if comp_prof is not None else "NULL"
             chunks.append(
@@ -1538,13 +1589,29 @@ def cmd_seed(args: argparse.Namespace) -> None:
     checks = psql_json(args.container, args.db, """
 SELECT json_build_object(
   'remote_config_max', (SELECT MAX(config_version) FROM public.remote_config_releases),
+  'rc_system_enemy_catalog_version', (SELECT snapshot->'system'->>'enemy_catalog_version' FROM public.remote_config_releases ORDER BY config_version DESC LIMIT 1),
   'enemy_catalog_active', (SELECT active_release FROM public.enemy_catalog_state WHERE id = 1),
   'enemy_catalog_rev', (SELECT revision FROM public.enemy_catalog_state WHERE id = 1),
+  'ec_snapshot_framework_version', (SELECT snapshot->'framework'->>'catalog_version' FROM public.enemy_catalog_releases ORDER BY version DESC LIMIT 1),
   'framework_version', (SELECT value#>>'{enemy_framework,catalog_version}' FROM public.game_config WHERE key='progression'),
   'runtime_version', (SELECT COALESCE(metadata->>'runtime_version',active_release::text) FROM public.enemy_catalog_state WHERE id=1),
   'release_content_version', (SELECT r.content_version FROM log_economy.content_release_active a JOIN log_economy.content_release r USING(release_id) WHERE a.id=1),
+  'roadmap_catalog_count', (SELECT COUNT(*) FROM log_economy.roadmap_catalog),
+  'lang_module_max_version', (SELECT COALESCE(MAX(version), 0) FROM public.lang_module_versions),
+  'lang_bundle_max_version', (SELECT COALESCE(MAX(version), 0) FROM public.lang_published_bundles),
   'static_catalog_version', (SELECT config_version FROM public.static_catalog_version WHERE id = 1),
   'content_release_active', (SELECT release_id FROM log_economy.content_release_active WHERE id = 1),
+  'content_release_header_ready', (
+    SELECT COUNT(*) = 1
+    FROM log_economy.content_release_active a
+    JOIN log_economy.content_release r ON r.release_id = a.release_id
+    JOIN log_economy.content_release_blob b_cr ON b_cr.blob_sha256 = r.combat_rules_sha256
+    JOIN log_economy.content_release_blob b_cl ON b_cl.blob_sha256 = r.combat_leveling_sha256
+    JOIN log_economy.content_release_blob b_tr ON b_tr.blob_sha256 = r.talisman_rules_sha256
+    JOIN log_economy.content_release_blob b_tl ON b_tl.blob_sha256 = r.than_luan_sha256
+    JOIN log_economy.roadmap_catalog rm ON rm.roadmap_sha256 = r.roadmap_sha256
+    WHERE a.id = 1
+  ),
   'trial_tower_releases_count', (SELECT COUNT(*) FROM public.admin_trial_tower_releases),
   'trial_tower_release_id', (SELECT release_id FROM public.admin_trial_tower_releases ORDER BY seq DESC LIMIT 1),
   'trial_tower_draft_revision', (SELECT revision FROM public.admin_trial_tower_draft WHERE id = 'default'),
@@ -1558,8 +1625,15 @@ SELECT json_build_object(
         or checks["enemy_catalog_active"] != 1
         or checks["enemy_catalog_rev"] != 1
         or checks["static_catalog_version"] != 1
-        or any(str(checks[k]) != "1" for k in ("framework_version", "runtime_version", "release_content_version"))
+        or checks["roadmap_catalog_count"] != 1
+        or checks["lang_module_max_version"] != 1
+        or checks["lang_bundle_max_version"] != 1
+        or any(str(checks[k]) != "1" for k in (
+            "framework_version", "runtime_version", "release_content_version",
+            "rc_system_enemy_catalog_version", "ec_snapshot_framework_version",
+        ))
         or checks["content_release_active"] != expected_rel
+        or checks["content_release_header_ready"] is not True
         or checks["trial_tower_releases_count"] != 1
         or checks["trial_tower_release_id"] != expected_rel
         or checks["trial_tower_draft_revision"] != 1
@@ -1790,6 +1864,9 @@ def run_diff_data(ref_c: str, ref_db: str, tgt_c: str, tgt_db: str, manifest: di
             hash_sql = hash_sql.replace("md5(t::text)", """md5((CASE WHEN t.key='progression'
                 THEN jsonb_set(to_jsonb(t), '{value,enemy_framework,catalog_version}', to_jsonb('1'::text), false)
                 ELSE to_jsonb(t) END)::text)""")
+        elif tbl in ("public.lang_module_versions", "public.lang_published_bundles"):
+            # i18n module version counters are normalized to 1 on clean init while preserving exact content/payload.
+            hash_sql = hash_sql.replace("md5(t::text)", "md5(jsonb_set(to_jsonb(t), '{version}', '1'::jsonb, false)::text)")
         r_hash = psql_exec(ref_c, ref_db, hash_sql, tuples_only=True).strip()
         t_hash = psql_exec(tgt_c, tgt_db, hash_sql, tuples_only=True).strip()
         if r_cnt != t_cnt or r_hash != t_hash:
@@ -1808,11 +1885,27 @@ def run_diff_data(ref_c: str, ref_db: str, tgt_c: str, tgt_db: str, manifest: di
 SELECT json_build_object(
   'remote_config_releases_count', (SELECT COUNT(*) FROM public.remote_config_releases),
   'remote_config_version', (SELECT MAX(config_version) FROM public.remote_config_releases),
+  'rc_system_enemy_catalog_version', (SELECT snapshot->'system'->>'enemy_catalog_version' FROM public.remote_config_releases ORDER BY config_version DESC LIMIT 1),
   'enemy_catalog_releases_count', (SELECT COUNT(*) FROM public.enemy_catalog_releases),
   'enemy_catalog_active', (SELECT active_release FROM public.enemy_catalog_state WHERE id = 1),
   'enemy_catalog_revision', (SELECT revision FROM public.enemy_catalog_state WHERE id = 1),
+  'ec_snapshot_framework_version', (SELECT snapshot->'framework'->>'catalog_version' FROM public.enemy_catalog_releases ORDER BY version DESC LIMIT 1),
+  'roadmap_catalog_count', (SELECT COUNT(*) FROM log_economy.roadmap_catalog),
+  'lang_module_max_version', (SELECT COALESCE(MAX(version), 0) FROM public.lang_module_versions),
+  'lang_bundle_max_version', (SELECT COALESCE(MAX(version), 0) FROM public.lang_published_bundles),
   'content_release_count', (SELECT COUNT(*) FROM log_economy.content_release),
   'content_release_active', (SELECT release_id FROM log_economy.content_release_active WHERE id = 1),
+  'content_release_header_ready', (
+    SELECT COUNT(*) = 1
+    FROM log_economy.content_release_active a
+    JOIN log_economy.content_release r ON r.release_id = a.release_id
+    JOIN log_economy.content_release_blob b_cr ON b_cr.blob_sha256 = r.combat_rules_sha256
+    JOIN log_economy.content_release_blob b_cl ON b_cl.blob_sha256 = r.combat_leveling_sha256
+    JOIN log_economy.content_release_blob b_tr ON b_tr.blob_sha256 = r.talisman_rules_sha256
+    JOIN log_economy.content_release_blob b_tl ON b_tl.blob_sha256 = r.than_luan_sha256
+    JOIN log_economy.roadmap_catalog rm ON rm.roadmap_sha256 = r.roadmap_sha256
+    WHERE a.id = 1
+  ),
   'framework_version', (SELECT value#>>'{enemy_framework,catalog_version}' FROM public.game_config WHERE key='progression'),
   'runtime_version', (SELECT COALESCE(metadata->>'runtime_version',active_release::text) FROM public.enemy_catalog_state WHERE id=1),
   'release_content_version', (SELECT r.content_version FROM log_economy.content_release_active a JOIN log_economy.content_release r USING(release_id) WHERE a.id=1),
@@ -1832,14 +1925,21 @@ SELECT json_build_object(
         or ver["enemy_catalog_releases_count"] != 1
         or ver["enemy_catalog_active"] != 1
         or ver["enemy_catalog_revision"] != 1
+        or ver["roadmap_catalog_count"] != 1
+        or ver["lang_module_max_version"] != 1
+        or ver["lang_bundle_max_version"] != 1
         or ver["content_release_count"] != 1
         or not str(ver["content_release_active"]).startswith("rel_1_1_")
+        or ver["content_release_header_ready"] is not True
         or ver["static_catalog_version"] != 1
         or ver["trial_tower_releases_count"] != 1
         or ver["trial_tower_release_id"] != ver["content_release_active"]
         or ver["trial_tower_draft_revision"] != 1
         or ver["trial_tower_draft_base"] != ver["content_release_active"]
-        or any(str(ver[k]) != "1" for k in ("framework_version", "runtime_version", "release_content_version"))
+        or any(str(ver[k]) != "1" for k in (
+            "framework_version", "runtime_version", "release_content_version",
+            "rc_system_enemy_catalog_version", "ec_snapshot_framework_version",
+        ))
         or ver["test_gift_codes_count"] != 0
     ):
         report["ok"] = False

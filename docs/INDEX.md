@@ -564,11 +564,11 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 
 - [C130 v3.0.1](contracts/C130_CONSUMABLE_USE.md): terminal recovery for ledger-backed Di Tich pouches after run abandonment or expiry.
 
-- [C371 Xích Vũ](contracts/C371_XICH_VU_FIRE_SEALS.md) v1.0.0
+- [C371 Xích Vũ](contracts/C371_XICH_VU_FIRE_SEALS.md) v1.0.1
 
 - [C372 Bạch Linh Nữ](contracts/C372_BACH_LINH_BEAST_MARKS.md) v1.0.1
 
-- [C373 Linh Cơ](contracts/C373_LINH_CO_COMMAND.md) v1.0.0
+- [C373 Linh Cơ](contracts/C373_LINH_CO_COMMAND.md) v1.0.1
 
 - [C374_KIM_ARRAYS](contracts/C374_KIM_ARRAYS.md)
 
