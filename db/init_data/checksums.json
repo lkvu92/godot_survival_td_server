@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-30T10:06:33.744258+00:00",
+  "generated_at": "2026-12-30T11:21:21.814183+00:00",
   "source": "ttl-data-dev-postgres-1/nakama",
   "source_versions": {
     "enemy_catalog_releases": 152,
-    "remote_config_releases": 136,
-    "content_release_active": "rel_136_152_214506e8"
+    "remote_config_releases": 137,
+    "content_release_active": "rel_137_152_8ce90dfd"
   },
   "normalized_versions": {
     "enemy_catalog_releases": 1,
     "remote_config_releases": 1,
-    "content_release_active": "rel_1_1_214506e8",
+    "content_release_active": "rel_1_1_8ce90dfd",
     "static_catalog_version": 1
   },
   "files": {
-    "01_game_catalog.sql": "0bfd9a8f87363deb9445a60095fa76d151d36be8861f12c08379118bdaaf7732",
-    "02_users_admin.sql": "678e3ee5c74c9c1355f3a5e3736a439dc9c3cd84ef235ed0f9a52b6fdaab0fb2",
-    "03_users_test.sql": "c1602347b6ab0799cbe8b42dab395bb8e94e85649efdd1d8fbd21333271ae341"
+    "01_game_catalog.sql": "6817c6c62aaa401c7a546599aa3af6a55f2e81f208eff58450ba0f75364d30b0",
+    "02_users_admin.sql": "b9dd533ef9b7ac8ea3db671c8198076c19a2ab0a281aca41ac92fe71579ce85b",
+    "03_users_test.sql": "ff8c11487ae27db204b366a438623b1780e5f9ee3530d4dc4e6ae51c41ac018c"
   },
   "row_counts": {
     "public.game_heroes": 10,

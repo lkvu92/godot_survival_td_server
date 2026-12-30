@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-30T10:09:15.643270+00:00",
+  "started_at": "2026-12-30T11:21:22.107409+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -93,16 +93,16 @@
         "lang_module_max_version": 1,
         "lang_bundle_max_version": 1,
         "content_release_count": 1,
-        "content_release_active": "rel_1_1_214506e8",
+        "content_release_active": "rel_1_1_8ce90dfd",
         "content_release_header_ready": true,
         "framework_version": "1",
         "runtime_version": "1",
         "release_content_version": "1",
         "static_catalog_version": 1,
         "trial_tower_releases_count": 1,
-        "trial_tower_release_id": "rel_1_1_214506e8",
+        "trial_tower_release_id": "rel_1_1_8ce90dfd",
         "trial_tower_draft_revision": 1,
-        "trial_tower_draft_base": "rel_1_1_214506e8",
+        "trial_tower_draft_base": "rel_1_1_8ce90dfd",
         "gift_codes_count": 2,
         "test_gift_codes_count": 0
       },
@@ -115,13 +115,13 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-30T10:11:11.64948+00:00",
+        "anchor_utc": "2026-12-30T11:22:59.022123+00:00",
         "generation": 1,
         "anchor_vn_date": "2026-12-30",
         "weekly_period_id": null,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2026-12-30T10:11:11.662575+00:00"
+          "anchor_utc": "2026-12-30T11:22:59.034411+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
@@ -132,13 +132,13 @@
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-30T10:11:12.637134+00:00",
+        "anchor_utc": "2026-12-30T11:23:00.019262+00:00",
         "generation": 1,
         "anchor_vn_date": "2026-12-30",
         "weekly_period_id": 1798416000,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2026-12-30T10:11:12.637134+00:00"
+          "anchor_utc": "2026-12-30T11:23:00.019262+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
@@ -157,7 +157,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-30T10:11:11.64948+00:00"
+        "opens_at": "2026-12-30T11:22:59.022123+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -235,7 +235,7 @@
         "http": 200,
         "status": "ok",
         "config_version": 1,
-        "release_id": "rel_1_1_214506e8"
+        "release_id": "rel_1_1_8ce90dfd"
       },
       "load_player_profile": {
         "http": 200,
@@ -301,5 +301,5 @@
     }
   },
   "ok": true,
-  "finished_at": "2026-12-30T10:11:16.455920+00:00"
+  "finished_at": "2026-12-30T11:23:03.959488+00:00"
 }
