@@ -379,6 +379,9 @@ function createGameConfigTables(nk: nkruntime.Nakama, logger: nkruntime.Logger) 
         id TEXT PRIMARY KEY, actor TEXT NOT NULL, previous_config JSONB NOT NULL,
         published_config JSONB NOT NULL, published_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`, []);
+    if (typeof createTrialTowerAdminTables === "function") {
+        createTrialTowerAdminTables(nk);
+    }
 
     // Published settings are immutable snapshots. Draft values can be edited in
     // remote_config_settings then published as the next release by backend ops.

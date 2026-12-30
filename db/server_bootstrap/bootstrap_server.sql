@@ -1,17 +1,134 @@
--- 0004_server_bootstrap_fn.sql
--- Created: 2026-12-25 (updated 2026-12-26: atomic create/enable + fail-closed post-conditions)
--- Purpose: Standardized, atomic, fail-closed per-server bootstrap & lifecycle routines invoked by
---          admin_server_create and admin_server_enable.
+-- server/db/server_bootstrap/bootstrap_server.sql
+-- Reference mirror of the latest server bootstrap routines
+-- (composed from 0004_server_bootstrap_fn.sql + 0012_test_account_seed_templates.sql + 0015_schema_sync_compliance_and_grants.sql).
 -- Guarantees:
---   * No half-initialized server row can ever be committed.
---   * No server can transition to status='open' unless dict_scope, 7 leaderboards,
---     thien_dao_boss_instances (if configured), weekly period (if enabled), and
---     per-server event alignment all succeed inside the SAME PostgreSQL transaction.
+--   * Atomic, fail-closed per-server initialization inside admin_create_server_atomic / admin_enable_server_atomic.
+--   * Ensures runtime partitions in log_economy (with propagated role grants), dict_scope, all 7 scoped leaderboards,
+--     thien_dao_boss_instances (when active config exists), initial server_weekly_periods (when open & enabled),
+--     per-server game_event_campaigns alignment to 00:00+07:00, and Dev/Staging test account provisioning
+--     (no-op on Production where public.test_account_seed_templates is empty).
 
 BEGIN;
 
--- Drop old 3-arg overload if present to avoid ambiguous resolution with defaulted parameters.
 DROP FUNCTION IF EXISTS public.bootstrap_game_server(TEXT, INT, TIMESTAMPTZ);
+
+CREATE OR REPLACE FUNCTION public.provision_test_accounts_for_server(
+  p_server_id TEXT,
+  p_generation INT DEFAULT 1
+)
+RETURNS INT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, log_economy, pg_catalog
+AS $$
+DECLARE
+  v_scope TEXT := p_server_id || ':g' || p_generation;
+  v_now_sec BIGINT := FLOOR(EXTRACT(EPOCH FROM NOW()))::BIGINT;
+  v_now_iso TEXT := to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
+  v_tpl RECORD;
+  v_profile JSONB;
+  v_items JSONB;
+  v_inventory JSONB;
+  v_req_id TEXT;
+  v_ver TEXT;
+  v_count INT := 0;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.test_account_seed_templates LIMIT 1) THEN
+    RETURN 0;
+  END IF;
+
+  FOR v_tpl IN
+    SELECT * FROM public.test_account_seed_templates ORDER BY target_level, username
+  LOOP
+    INSERT INTO public.player_characters (account_id, server_id, generation, status, created_at, last_entered_at)
+    VALUES (v_tpl.user_id, p_server_id, p_generation, 'ready', NOW(), NOW())
+    ON CONFLICT (account_id, server_id) DO UPDATE
+      SET generation = GREATEST(public.player_characters.generation, EXCLUDED.generation),
+          status = 'ready';
+
+    v_profile := jsonb_set(
+      jsonb_set(
+        jsonb_set(v_tpl.profile_template, '{server_id}', to_jsonb(p_server_id), true),
+        '{generation}', to_jsonb(p_generation), true
+      ),
+      '{last_stamina_update}', to_jsonb(v_now_sec), true
+    );
+    v_ver := md5(gen_random_uuid()::TEXT);
+    INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+    VALUES ('player_profiles', v_scope || ':main', v_tpl.user_id, v_profile, v_ver, 1, 1, NOW(), NOW())
+    ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+    SELECT COALESCE(
+      jsonb_agg(
+        CASE
+          WHEN elem->>'category' = 'talisman' THEN
+            jsonb_set(
+              jsonb_set(elem, '{instance_id}', to_jsonb('talisman_' || gen_random_uuid()::TEXT), true),
+              '{acquired_at}', to_jsonb(v_now_iso), true
+            )
+          ELSE
+            jsonb_set(elem, '{acquired_at}', to_jsonb(v_now_iso), true)
+        END
+      ),
+      '[]'::JSONB
+    )
+      INTO v_items
+      FROM jsonb_array_elements(COALESCE(v_tpl.inventory_template->'items', '[]'::JSONB)) AS elem;
+
+    v_inventory := jsonb_set(v_tpl.inventory_template, '{items}', v_items, true);
+    v_ver := md5(gen_random_uuid()::TEXT);
+    INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+    VALUES ('player_inventory', v_scope || ':items', v_tpl.user_id, v_inventory, v_ver, 1, 1, NOW(), NOW())
+    ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+    v_ver := md5(gen_random_uuid()::TEXT);
+    INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+    VALUES ('player_heroes', v_scope || ':states', v_tpl.user_id, v_tpl.heroes_template, v_ver, 1, 1, NOW(), NOW())
+    ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+    v_ver := md5(gen_random_uuid()::TEXT);
+    INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+    VALUES (
+      'player_identity',
+      v_scope || ':name',
+      v_tpl.user_id,
+      jsonb_build_object('display_name', COALESCE(v_tpl.profile_template->>'display_name', 'Test Lv' || v_tpl.target_level), 'name_changes_used', 0),
+      v_ver, 1, 1, NOW(), NOW()
+    )
+    ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+    IF v_tpl.compliance_profile IS NOT NULL THEN
+      v_ver := md5(gen_random_uuid()::TEXT);
+      INSERT INTO public.storage (collection, key, user_id, value, version, read, write, create_time, update_time)
+      VALUES ('compliance_activation', 'profile', v_tpl.user_id, v_tpl.compliance_profile, v_ver, 1, 1, NOW(), NOW())
+      ON CONFLICT (collection, key, user_id) DO NOTHING;
+    END IF;
+
+    IF COALESCE(v_tpl.vip_credit_exp, 0) > 0 THEN
+      v_req_id := 'init_test_vip9_' || p_server_id || '_g' || p_generation || '_' || v_tpl.user_id::TEXT;
+      INSERT INTO public.monetization_purchases (
+        request_id, user_id, platform, product_id, purchase_token_hash,
+        status, verified_at, target_server_id, target_generation
+      )
+      VALUES (
+        v_req_id, v_tpl.user_id::TEXT, 'dev_fixture', 'daily_deal', 'mock:' || v_req_id,
+        'verified', NOW(), p_server_id, p_generation
+      )
+      ON CONFLICT (request_id) DO NOTHING;
+
+      INSERT INTO public.player_vip_credits (purchase_id, user_id, environment, exp)
+      SELECT id, user_id, 'sandbox', v_tpl.vip_credit_exp
+        FROM public.monetization_purchases
+       WHERE request_id = v_req_id AND platform = 'dev_fixture'
+      ON CONFLICT (purchase_id) DO NOTHING;
+    END IF;
+
+    v_count := v_count + 1;
+  END LOOP;
+
+  RETURN v_count;
+END;
+$$;
 
 CREATE OR REPLACE FUNCTION public.bootstrap_game_server(
   p_server_id TEXT,
@@ -47,6 +164,8 @@ DECLARE
   v_weekly_cfg JSONB;
   v_weekly_period_id BIGINT := NULL;
   v_evt_aligned INT := 0;
+  v_test_provisioned INT := 0;
+  v_parts JSONB := '{}'::JSONB;
 BEGIN
   IF p_server_id IS NULL OR p_server_id !~ '^[a-z][a-z0-9_]{0,31}$' THEN
     RAISE EXCEPTION 'INVALID_SERVER_ID: %', p_server_id;
@@ -70,12 +189,12 @@ BEGIN
   v_anchor_vn_start := date_trunc('day', v_anchor AT TIME ZONE 'Asia/Ho_Chi_Minh') AT TIME ZONE 'Asia/Ho_Chi_Minh';
   v_scope := p_server_id || ':g' || p_generation;
 
-  -- 1. Register economy scope
+  v_parts := log_economy.ensure_runtime_partitions(NOW());
+
   INSERT INTO log_economy.dict_scope (scope)
   VALUES (v_scope)
   ON CONFLICT (scope) DO NOTHING;
 
-  -- 2. Provision all 7 standard scoped Nakama leaderboards (matches character_repository.ts)
   FOR v_lb IN
     SELECT * FROM (VALUES
       ('best_wave',         1::SMALLINT, 0::SMALLINT, ''::VARCHAR),
@@ -93,7 +212,6 @@ BEGIN
     ON CONFLICT (id) DO NOTHING;
   END LOOP;
 
-  -- 3. Provision Thien Dao season boss instance from active game_content_configs['thien_dao']
   SELECT payload INTO v_td_cfg
     FROM public.game_content_configs
    WHERE id = 'thien_dao' AND active = TRUE;
@@ -126,7 +244,6 @@ BEGIN
     v_td_inited := TRUE;
   END IF;
 
-  -- 4. Open initial weekly leaderboard period once server status = 'open'
   IF v_eff_status = 'open' THEN
     WITH ranked AS (
       SELECT
@@ -188,7 +305,6 @@ BEGIN
     END IF;
   END IF;
 
-  -- 5. Align any per-server event campaigns (server_id = p_server_id) to release day 00:00+07:00
   UPDATE public.game_event_campaigns
      SET starts_at = v_anchor_vn_start,
          ends_at = v_anchor_vn_start + (ends_at - starts_at),
@@ -200,7 +316,8 @@ BEGIN
      AND starts_at <> v_anchor_vn_start;
   GET DIAGNOSTICS v_evt_aligned = ROW_COUNT;
 
-  -- 6. Fail-closed post-condition verification (rolls back entire transaction on any gap)
+  v_test_provisioned := public.provision_test_accounts_for_server(p_server_id, p_generation);
+
   IF NOT EXISTS (SELECT 1 FROM log_economy.dict_scope WHERE scope = v_scope) THEN
     RAISE EXCEPTION 'SERVER_BOOTSTRAP_INCOMPLETE: missing dict_scope %', v_scope;
   END IF;
@@ -241,7 +358,9 @@ BEGIN
     'leaderboards_ensured', v_lb_count,
     'thien_dao_initialized', v_td_inited,
     'weekly_period_id', v_weekly_period_id,
-    'per_server_events_aligned', v_evt_aligned
+    'per_server_events_aligned', v_evt_aligned,
+    'test_accounts_provisioned', v_test_provisioned,
+    'runtime_partitions', v_parts
   );
 END;
 $$;
@@ -394,13 +513,20 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.provision_test_accounts_for_server(TEXT, INT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.bootstrap_game_server(TEXT, INT, TIMESTAMPTZ, BIGINT, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.bootstrap_game_server(TEXT, INT, TIMESTAMPTZ, BIGINT, TEXT) TO ttl_game_runtime;
-
 REVOKE ALL ON FUNCTION public.admin_create_server_atomic(TEXT, TEXT, TIMESTAMPTZ, BOOLEAN, INT, TEXT, JSONB, UUID, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.admin_create_server_atomic(TEXT, TEXT, TIMESTAMPTZ, BOOLEAN, INT, TEXT, JSONB, UUID, TEXT) TO ttl_game_runtime;
-
 REVOKE ALL ON FUNCTION public.admin_enable_server_atomic(TEXT, BIGINT, UUID, TEXT, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.admin_enable_server_atomic(TEXT, BIGINT, UUID, TEXT, TEXT) TO ttl_game_runtime;
+
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ttl_game_runtime') THEN
+    GRANT SELECT ON TABLE public.test_account_seed_templates TO ttl_game_runtime;
+    GRANT EXECUTE ON FUNCTION public.provision_test_accounts_for_server(TEXT, INT) TO ttl_game_runtime;
+    GRANT EXECUTE ON FUNCTION public.bootstrap_game_server(TEXT, INT, TIMESTAMPTZ, BIGINT, TEXT) TO ttl_game_runtime;
+    GRANT EXECUTE ON FUNCTION public.admin_create_server_atomic(TEXT, TEXT, TIMESTAMPTZ, BOOLEAN, INT, TEXT, JSONB, UUID, TEXT) TO ttl_game_runtime;
+    GRANT EXECUTE ON FUNCTION public.admin_enable_server_atomic(TEXT, BIGINT, UUID, TEXT, TEXT) TO ttl_game_runtime;
+  END IF;
+END $$;
 
 COMMIT;

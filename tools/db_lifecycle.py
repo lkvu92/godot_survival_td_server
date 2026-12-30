@@ -869,6 +869,37 @@ def cmd_snapshot_init(args: argparse.Namespace) -> None:
     ])
     row_counts["log_economy.content_release_active"] = 1
 
+    # h2) public.admin_trial_tower_releases & public.admin_trial_tower_draft (normalized v1 matching new_rel_id)
+    tt_cfg = psql_json(
+        src_c, src_db,
+        "SELECT payload::text FROM public.game_content_configs WHERE id = 'trial_tower' AND active = TRUE LIMIT 1;",
+    )
+    if tt_cfg is not None:
+        tt_cfg_json = sql_literal(json.dumps(tt_cfg, ensure_ascii=False)) + "::jsonb"
+        catalog_chunks.extend([
+            f"-- Table: public.admin_trial_tower_releases (1 row, release_id = {new_rel_id}, revision = 1)",
+            "INSERT INTO public.admin_trial_tower_releases "
+            "(release_id, seq, revision, config, diff_summary, reason, published_by, published_at, source_release_id, is_rollback) VALUES ("
+            f"{sql_literal(new_rel_id)}, 1, 1, {tt_cfg_json}, '{{\"initial_publish\":true}}'::jsonb, "
+            "'Baseline v1 Trial Tower V2', 'system', NOW(), NULL, FALSE) "
+            "ON CONFLICT (release_id) DO NOTHING;",
+            "SELECT setval('public.admin_trial_tower_releases_seq_seq', 1, true);",
+            "",
+            f"-- Table: public.admin_trial_tower_draft (1 row, revision = 1, base_release_id = {new_rel_id})",
+            "INSERT INTO public.admin_trial_tower_draft "
+            "(id, config, revision, base_release_id, updated_by, updated_at) VALUES ("
+            f"'default', {tt_cfg_json}, 1, {sql_literal(new_rel_id)}, 'system', NOW()) "
+            "ON CONFLICT (id) DO UPDATE SET config = EXCLUDED.config, revision = EXCLUDED.revision, "
+            "base_release_id = EXCLUDED.base_release_id, updated_by = EXCLUDED.updated_by, updated_at = NOW();",
+            "",
+        ])
+        row_counts["public.admin_trial_tower_releases"] = 1
+        row_counts["public.admin_trial_tower_draft"] = 1
+        print(f"  Exported public.admin_trial_tower_releases & draft (v1 -> {new_rel_id}): 1 row each")
+    else:
+        row_counts["public.admin_trial_tower_releases"] = 0
+        row_counts["public.admin_trial_tower_draft"] = 0
+
     # i) Gift codes in public.storage (exclude TEST_* prefixes, reset redemption counters)
     gc_cfg = manifest["gift_codes"]
     exclude_conds = " AND ".join(f"key NOT LIKE {sql_literal(p + '%')}" for p in gc_cfg["exclude_prefixes"])
@@ -918,7 +949,7 @@ WHERE a.attnum > 0 AND NOT a.attisdropped
   AND c.relkind = 'r'
   AND n.nspname IN ('public','log_economy')
   AND pg_get_serial_sequence(n.nspname || '.' || c.relname, a.attname) IS NOT NULL
-  AND c.relname <> 'enemy_catalog_releases'
+  AND c.relname NOT IN ('enemy_catalog_releases', 'admin_trial_tower_releases')
 ORDER BY 1;
 """
     seq_resets = [line.strip() for line in psql_exec(src_c, src_db, seq_sql, tuples_only=True).splitlines() if line.strip()]
@@ -1062,12 +1093,34 @@ ORDER BY 1;
             "email": "tester@lkvustudio.com",
             "display_name": "Tester",
         }
+        grants_cfg: dict[str, Any] = manifest.get("test_account_grants") or {}
+        grant_gold = int(grants_cfg.get("gold", 50000000))
+        grant_gems = int(grants_cfg.get("gems", 1000000))
+        grant_vip = int(grants_cfg.get("vip", 9))
+        grant_vip_exp = int(grants_cfg.get("vip_exp", 128000))
+        default_stk_qty = int(grants_cfg.get("default_stackable_quantity", 1000))
+        upgrade_mat_qty = int(grants_cfg.get("upgrade_material_quantity", 10000))
+        upgrade_mat_cats = set(grants_cfg.get("upgrade_material_categories") or ["material", "rune", "talisman_fragment"])
+        upgrade_mat_extra = set(grants_cfg.get("upgrade_material_extra_ids") or [
+            "element_enlightenment_charm",
+            "than_luan_boost_charm",
+            "domain_enhance_charm",
+            "talisman_enhance_charm",
+        ])
+        strip_profile_keys = list(grants_cfg.get("strip_profile_keys") or [
+            "activity", "combat_power", "sweep", "owned_iap_products",
+            "claimed_daily_rewards", "meridian", "meridian_progress",
+            "ruins_grades", "trial_tower",
+        ])
+
         chunks = [
             "-- 03_users_test.sql",
             f"-- Extracted from {src_c}/{src_db} on {dt.datetime.now(dt.timezone.utc).isoformat()}",
             "-- Includes tester@lkvustudio.com (lkvustudio@test) and 11 tiered test accounts",
             "-- (test.lv1..test.lv99@lkvustudio.com / TTL-FfpOW-w5JxKdn9iF!) with clean per-level",
-            "-- templates (100M gold, 1M gems, VIP 9, 1,000 each stackable item, 30 complete talismans).",
+            f"-- templates ({grant_gold:,} gold, {grant_gems:,} gems, VIP {grant_vip}, full heroes at user level,",
+            f"-- {upgrade_mat_qty:,} each upgrade stone/material/rune/fragment/charm for Spirit Root / Meridian /",
+            f"-- Than Luan / Domain / Talisman, {default_stk_qty:,} other stackables, and 30 complete talismans).",
             "BEGIN;",
             "SET LOCAL client_min_messages = warning;",
             "",
@@ -1101,7 +1154,11 @@ ORDER BY 1;
         hero_exp_req: list[int] = prog_cfg.get("hero_exp_required") or []
         max_hero_lvl = int(prog_cfg.get("max_hero_level") or 99)
 
-        stackables = psql_json(src_c, src_db, "SELECT COALESCE(json_agg(id ORDER BY id), '[]'::json) FROM public.game_items WHERE stackable = true;") or []
+        stackable_rows = psql_json(
+            src_c, src_db,
+            "SELECT COALESCE(json_agg(json_build_object('id', id, 'category', COALESCE(category, '')) ORDER BY id), '[]'::json) "
+            "FROM public.game_items WHERE stackable = true;",
+        ) or []
         active_talismans = psql_json(src_c, src_db, "SELECT COALESCE(json_agg('talisman_' || id ORDER BY id), '[]'::json) FROM public.game_talismans WHERE active = true;") or []
         all_heroes = psql_json(
             src_c, src_db,
@@ -1141,14 +1198,25 @@ ORDER BY 1;
         if missing_tals:
             raise RuntimeError(f"Missing reference talisman samples in source DB: {missing_tals}")
 
-        # Build clean standard inventory template: 1,000 of every stackable item + 1 complete talisman per 30 types
-        clean_items: list[dict[str, Any]] = [
-            {"item_id": iid, "quantity": 1000, "acquired_at": "2026-01-01T00:00:00.000Z"}
-            for iid in stackables
-        ]
+        # Build clean standard inventory template:
+        # 10,000 of every upgrade stone/material/rune/fragment/charm + 1,000 other stackables + 30 complete talismans
+        clean_items: list[dict[str, Any]] = []
+        upgrade_count = 0
+        other_stk_count = 0
+        for srow in stackable_rows:
+            iid = srow["id"]
+            cat = srow.get("category", "")
+            is_upgrade_mat = (cat in upgrade_mat_cats) or (iid in upgrade_mat_extra)
+            qty = upgrade_mat_qty if is_upgrade_mat else default_stk_qty
+            if is_upgrade_mat:
+                upgrade_count += 1
+            else:
+                other_stk_count += 1
+            clean_items.append({"item_id": iid, "quantity": qty, "acquired_at": "2026-01-01T00:00:00.000Z"})
         for tid in active_talismans:
             clean_items.append(talisman_by_id[tid])
         clean_inventory_tpl = {"items": clean_items, "_iap_reward_ids": []}
+        print(f"  Test inventory template: {upgrade_count} upgrade items @ {upgrade_mat_qty}, {other_stk_count} other stackables @ {default_stk_qty}, {len(active_talismans)} talismans")
 
         # Compliance profile template from test_lv99
         base_compliance = psql_json(
@@ -1202,18 +1270,24 @@ ORDER BY 1;
                 f"{sql_literal(u['id'])}::uuid, 'active', 0, NULL) ON CONFLICT (user_id) DO NOTHING;"
             )
 
-            # Build normalized clean profile_template
+            # Build normalized clean profile_template (zero stale dev combat/meridian/ruins state)
             prof = dict(u.get("profile") or {})
             prof["level"] = target_lvl
             prof["exp"] = 0
             prof["next_level_exp"] = int(user_exp_req[target_lvl - 1]) if 0 <= target_lvl - 1 < len(user_exp_req) else 0
-            prof["resources"] = {"gold": 100000000, "gems": 1000000}
-            prof["vip"] = 9
-            prof["vip_exp"] = 128000
+            prof["resources"] = {"gold": grant_gold, "gems": grant_gems}
+            prof["vip"] = grant_vip
+            prof["vip_exp"] = grant_vip_exp
+            prof["stamina"] = 30
+            prof["elements"] = {"fire": 0, "wood": 0, "earth": 0, "metal": 0, "water": 0}
+            prof["than_luan"] = {"level": 0, "revision": 0}
             prof["display_name"] = disp_name
             prof["name_changes_used"] = 0
             prof["_progression_run_ids"] = []
-            for transient_key in ("combat_power", "sweep", "owned_iap_products", "claimed_daily_rewards"):
+            if isinstance(prof.get("element_sources"), dict):
+                prof["element_sources"] = dict(prof["element_sources"])
+                prof["element_sources"]["growth_levels"] = target_lvl
+            for transient_key in strip_profile_keys:
                 prof.pop(transient_key, None)
 
             # Build clean heroes_template (all active game_heroes at target_lvl with Stat Engine V2 attributes)
@@ -1245,7 +1319,7 @@ ORDER BY 1;
                 f"{sql_literal(json.dumps(prof, ensure_ascii=False))}::jsonb, "
                 f"{sql_literal(json.dumps(clean_inventory_tpl, ensure_ascii=False))}::jsonb, "
                 f"{sql_literal(json.dumps(heroes_tpl, ensure_ascii=False))}::jsonb, "
-                f"{comp_expr}, 128000) "
+                f"{comp_expr}, {grant_vip_exp}) "
                 "ON CONFLICT (user_id) DO UPDATE SET "
                 "target_level = EXCLUDED.target_level, "
                 "profile_template = EXCLUDED.profile_template, "
@@ -1470,7 +1544,11 @@ SELECT json_build_object(
   'runtime_version', (SELECT COALESCE(metadata->>'runtime_version',active_release::text) FROM public.enemy_catalog_state WHERE id=1),
   'release_content_version', (SELECT r.content_version FROM log_economy.content_release_active a JOIN log_economy.content_release r USING(release_id) WHERE a.id=1),
   'static_catalog_version', (SELECT config_version FROM public.static_catalog_version WHERE id = 1),
-  'content_release_active', (SELECT release_id FROM log_economy.content_release_active WHERE id = 1)
+  'content_release_active', (SELECT release_id FROM log_economy.content_release_active WHERE id = 1),
+  'trial_tower_releases_count', (SELECT COUNT(*) FROM public.admin_trial_tower_releases),
+  'trial_tower_release_id', (SELECT release_id FROM public.admin_trial_tower_releases ORDER BY seq DESC LIMIT 1),
+  'trial_tower_draft_revision', (SELECT revision FROM public.admin_trial_tower_draft WHERE id = 'default'),
+  'trial_tower_draft_base', (SELECT base_release_id FROM public.admin_trial_tower_draft WHERE id = 'default')
 )::text;
 """)
     print("Seeded versions:", json.dumps(checks))
@@ -1482,6 +1560,10 @@ SELECT json_build_object(
         or checks["static_catalog_version"] != 1
         or any(str(checks[k]) != "1" for k in ("framework_version", "runtime_version", "release_content_version"))
         or checks["content_release_active"] != expected_rel
+        or checks["trial_tower_releases_count"] != 1
+        or checks["trial_tower_release_id"] != expected_rel
+        or checks["trial_tower_draft_revision"] != 1
+        or checks["trial_tower_draft_base"] != expected_rel
     ):
         raise SystemExit(f"Version reset verification FAILED: {checks} (expected rel={expected_rel})")
     print("Seed verification PASSED (all versions = 1).")
@@ -1533,7 +1615,10 @@ views AS (
 ),
 functions AS (
   SELECT n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' AS key,
-         pg_get_function_result(p.oid) AS val
+         json_build_object(
+           'result', pg_get_function_result(p.oid),
+           'body_md5', CASE WHEN p.prokind = 'f' THEN md5(regexp_replace(pg_get_functiondef(p.oid), '\s+', ' ', 'g')) ELSE '' END
+         ) AS val
   FROM pg_proc p
   JOIN pg_namespace n ON n.oid = p.pronamespace
   WHERE n.nspname IN ('public','log_economy','log_reconciliation','infra_evidence')
@@ -1547,6 +1632,42 @@ triggers AS (
   WHERE n.nspname IN ('public','log_economy','log_reconciliation','infra_evidence')
     AND NOT tg.tgisinternal AND NOT t.relispartition
 ),
+grants AS (
+  SELECT 'schema:' || n.nspname || ':' || r.rolname || ':' || a.privilege_type AS key
+  FROM pg_namespace n
+  CROSS JOIN LATERAL aclexplode(n.nspacl) a
+  JOIN pg_roles r ON r.oid = a.grantee
+  WHERE n.nspacl IS NOT NULL
+    AND n.nspname IN ('public','log_economy','log_reconciliation','infra_evidence')
+    AND r.rolname IN ('ttl_game_runtime','ttl_log_compactor','ttl_log_exporter','ttl_log_query','c277_financial_export_reader','c277_financial_hold_operator')
+  UNION
+  SELECT 'table:' || g.table_schema || '.' || g.table_name || ':' || g.grantee || ':' || g.privilege_type AS key
+  FROM information_schema.role_table_grants g
+  JOIN pg_namespace n ON n.nspname = g.table_schema
+  JOIN pg_class c ON c.relnamespace = n.oid AND c.relname = g.table_name
+  WHERE g.table_schema IN ('public','log_economy','log_reconciliation','infra_evidence')
+    AND g.grantee IN ('ttl_game_runtime','ttl_log_compactor','ttl_log_exporter','ttl_log_query','c277_financial_export_reader','c277_financial_hold_operator')
+    AND NOT c.relispartition
+  UNION
+  SELECT 'seq:' || n.nspname || '.' || c.relname || ':' || r.rolname || ':' || a.privilege_type AS key
+  FROM pg_class c
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+  CROSS JOIN LATERAL aclexplode(c.relacl) a
+  JOIN pg_roles r ON r.oid = a.grantee
+  WHERE c.relacl IS NOT NULL
+    AND c.relkind = 'S'
+    AND n.nspname IN ('public','log_economy','log_reconciliation','infra_evidence')
+    AND r.rolname IN ('ttl_game_runtime','ttl_log_compactor','ttl_log_exporter','ttl_log_query','c277_financial_export_reader','c277_financial_hold_operator')
+  UNION
+  SELECT 'fn:' || n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || '):' || r.rolname || ':' || a.privilege_type AS key
+  FROM pg_proc p
+  JOIN pg_namespace n ON n.oid = p.pronamespace
+  CROSS JOIN LATERAL aclexplode(p.proacl) a
+  JOIN pg_roles r ON r.oid = a.grantee
+  WHERE p.proacl IS NOT NULL
+    AND n.nspname IN ('public','log_economy','log_reconciliation','infra_evidence')
+    AND r.rolname IN ('ttl_game_runtime','ttl_log_compactor','ttl_log_exporter','ttl_log_query','c277_financial_export_reader','c277_financial_hold_operator')
+),
 extensions AS (
   SELECT extname AS key, extversion AS val FROM pg_extension
 )
@@ -1558,6 +1679,7 @@ SELECT json_build_object(
   'views', COALESCE((SELECT json_object_agg(key, val) FROM views), '{}'::json),
   'functions', COALESCE((SELECT json_object_agg(key, val) FROM functions), '{}'::json),
   'triggers', COALESCE((SELECT json_object_agg(key, val) FROM triggers), '{}'::json),
+  'grants', COALESCE((SELECT json_agg(key ORDER BY key) FROM grants), '[]'::json),
   'extensions', COALESCE((SELECT json_object_agg(key, val) FROM extensions), '{}'::json)
 )::text;
 """
@@ -1572,7 +1694,21 @@ def run_diff_schema(ref_c: str, ref_db: str, tgt_c: str, tgt_db: str, manifest: 
 
     def filter_keys(d: Any, kind: str) -> Any:
         if isinstance(d, list):
-            return [x for x in d if not (kind == "tables" and x in ignore_tbls)]
+            if kind == "tables":
+                return [x for x in d if x not in ignore_tbls]
+            if kind == "grants":
+                out_g = []
+                for x in d:
+                    parts = x.split(":", 2)
+                    if len(parts) >= 2:
+                        gkind, obj = parts[0], parts[1]
+                        if gkind == "table" and obj in ignore_tbls:
+                            continue
+                        if gkind == "fn" and obj in ignore_funcs:
+                            continue
+                    out_g.append(x)
+                return out_g
+            return d
         out = {}
         for k, v in d.items():
             if kind in ("columns", "constraints", "indexes", "triggers"):
@@ -1587,7 +1723,7 @@ def run_diff_schema(ref_c: str, ref_db: str, tgt_c: str, tgt_db: str, manifest: 
         return out
 
     report: dict[str, Any] = {"ok": True, "summary": {}, "diffs": {}}
-    for kind in ("tables", "columns", "constraints", "indexes", "views", "functions", "triggers", "extensions"):
+    for kind in ("tables", "columns", "constraints", "indexes", "views", "functions", "triggers", "grants", "extensions"):
         r_obj = filter_keys(ref[kind], kind)
         t_obj = filter_keys(tgt[kind], kind)
         if isinstance(r_obj, list):
@@ -1595,7 +1731,12 @@ def run_diff_schema(ref_c: str, ref_db: str, tgt_c: str, tgt_db: str, manifest: 
             missing = sorted(r_set - t_set)
             extra = sorted(t_set - r_set)
             report["summary"][kind] = {"ref": len(r_set), "target": len(t_set), "missing": len(missing), "extra": len(extra), "changed": 0}
-            if missing or extra:
+            if kind == "grants":
+                # Missing grants in target are always fatal; extra least-privilege read grants added by newer migrations are informational.
+                if missing:
+                    report["ok"] = False
+                    report["diffs"][kind] = {"missing": missing, "extra": extra}
+            elif missing or extra:
                 report["ok"] = False
                 report["diffs"][kind] = {"missing": missing, "extra": extra}
         else:
@@ -1676,6 +1817,10 @@ SELECT json_build_object(
   'runtime_version', (SELECT COALESCE(metadata->>'runtime_version',active_release::text) FROM public.enemy_catalog_state WHERE id=1),
   'release_content_version', (SELECT r.content_version FROM log_economy.content_release_active a JOIN log_economy.content_release r USING(release_id) WHERE a.id=1),
   'static_catalog_version', (SELECT config_version FROM public.static_catalog_version WHERE id = 1),
+  'trial_tower_releases_count', (SELECT COUNT(*) FROM public.admin_trial_tower_releases),
+  'trial_tower_release_id', (SELECT release_id FROM public.admin_trial_tower_releases ORDER BY seq DESC LIMIT 1),
+  'trial_tower_draft_revision', (SELECT revision FROM public.admin_trial_tower_draft WHERE id = 'default'),
+  'trial_tower_draft_base', (SELECT base_release_id FROM public.admin_trial_tower_draft WHERE id = 'default'),
   'gift_codes_count', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes'),
   'test_gift_codes_count', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes' AND key LIKE 'TEST_%')
 )::text;
@@ -1690,6 +1835,10 @@ SELECT json_build_object(
         or ver["content_release_count"] != 1
         or not str(ver["content_release_active"]).startswith("rel_1_1_")
         or ver["static_catalog_version"] != 1
+        or ver["trial_tower_releases_count"] != 1
+        or ver["trial_tower_release_id"] != ver["content_release_active"]
+        or ver["trial_tower_draft_revision"] != 1
+        or ver["trial_tower_draft_base"] != ver["content_release_active"]
         or any(str(ver[k]) != "1" for k in ("framework_version", "runtime_version", "release_content_version"))
         or ver["test_gift_codes_count"] != 0
     ):
@@ -1799,7 +1948,7 @@ def cmd_verify_e2e(args: argparse.Namespace) -> None:
         wait_for_pg(pg_c, db_name)
         report["steps"]["postgres_start"] = "OK"
 
-        # 2. Run migrations
+        # 2. Run migrations (and verify idempotency on second pass)
         print("[2/7] Running baseline migrations (0000 -> nakama migrate up -> 0001+)...")
         mig_args = argparse.Namespace(
             container=pg_c, db=db_name, nakama_image=args.nakama_image,
@@ -1807,7 +1956,65 @@ def cmd_verify_e2e(args: argparse.Namespace) -> None:
             pg_host=pg_c, pg_port=5432, runtime_password=rt_pw, allow_protected=False,
         )
         cmd_migrate(mig_args)
-        report["steps"]["migrate"] = "OK"
+        cmd_migrate(mig_args)
+        report["steps"]["migrate"] = "OK (idempotent)"
+
+        # Verify compliance_consent_log insert + least-privilege block + owner immutability trigger
+        psql_exec(pg_c, db_name, """
+BEGIN;
+SET LOCAL ROLE ttl_game_runtime;
+INSERT INTO public.compliance_consent_log (
+  id, user_id, challenge_id, actor_role, player_full_name, player_birth_date,
+  verified_phone, verification_method, verified_at, verified_at_vn, policy_revision
+) VALUES (
+  gen_random_uuid(), '00000000-0000-0000-0000-000000000000'::uuid, 'e2e_probe_challenge', 'self',
+  'E2E PROBE', '1990-01-01', '0900000000', 'mock', NOW(), '2026-12-30 15:00:00+07', 1
+);
+DO $$
+BEGIN
+  BEGIN
+    DELETE FROM public.compliance_consent_log WHERE challenge_id = 'e2e_probe_challenge';
+    RAISE EXCEPTION 'compliance_consent_log delete unexpectedly succeeded for runtime role';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END $$;
+RESET ROLE;
+DO $$
+BEGIN
+  BEGIN
+    DELETE FROM public.compliance_consent_log WHERE challenge_id = 'e2e_probe_challenge';
+    RAISE EXCEPTION 'compliance_consent_log delete unexpectedly succeeded for owner';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM NOT LIKE '%immutable%' THEN RAISE; END IF;
+  END;
+END $$;
+ROLLBACK;
+""")
+        # Verify ensure_runtime_partitions works as ttl_game_runtime and propagates parent grants to new future partitions
+        part_probe = psql_json(pg_c, db_name, """
+BEGIN;
+SET LOCAL ROLE ttl_game_runtime;
+DO $$
+DECLARE
+  v_res JSONB;
+  v_ledger TEXT;
+  v_telem TEXT;
+BEGIN
+  v_res := log_economy.ensure_runtime_partitions(NOW() + INTERVAL '60 days');
+  SELECT elem INTO v_ledger FROM jsonb_array_elements_text(v_res->'created') elem WHERE elem LIKE 'log_economy.ledger_%' LIMIT 1;
+  SELECT elem INTO v_telem FROM jsonb_array_elements_text(v_res->'created') elem WHERE elem LIKE 'log_economy.telemetry_event_%' LIMIT 1;
+  IF v_ledger IS NULL OR NOT has_table_privilege('ttl_game_runtime', v_ledger, 'SELECT') THEN
+    RAISE EXCEPTION 'Future ledger partition SELECT grant failed: %', v_res;
+  END IF;
+  IF v_telem IS NULL OR NOT has_table_privilege('ttl_game_runtime', v_telem, 'INSERT') THEN
+    RAISE EXCEPTION 'Future telemetry partition INSERT grant failed: %', v_res;
+  END IF;
+END $$;
+ROLLBACK;
+SELECT '{"ok":true}'::text;
+""")
+        report["steps"]["runtime_role_probes"] = {"compliance_consent_log": "OK", "future_partition_grants": (part_probe or {}).get("ok") is True}
 
         # 3. Diff schema against reference DB
         print("[3/7] Comparing schema against reference DB...")
@@ -1984,8 +2191,25 @@ SELECT json_build_object(
 
         # 7. Test real logins & provisioned assets for tester + test.lv1 + test.lv99
         print("[7/7] Verifying tester + test.lv1 + test.lv99 logins, assets, config v1, daily checkin & events...")
-        expected_stackables = int(psql_exec(pg_c, db_name, "SELECT COUNT(*) FROM public.game_items WHERE stackable = true;", tuples_only=True).strip())
+        grants_cfg = manifest.get("test_account_grants") or {}
+        exp_gold = int(grants_cfg.get("gold", 50000000))
+        exp_gems = int(grants_cfg.get("gems", 1000000))
+        exp_vip = int(grants_cfg.get("vip", 9))
+        exp_upgrade_qty = int(grants_cfg.get("upgrade_material_quantity", 10000))
+        exp_default_qty = int(grants_cfg.get("default_stackable_quantity", 1000))
+        upgrade_cats = set(grants_cfg.get("upgrade_material_categories") or ["material", "rune", "talisman_fragment"])
+        upgrade_extra = set(grants_cfg.get("upgrade_material_extra_ids") or [
+            "element_enlightenment_charm", "than_luan_boost_charm", "domain_enhance_charm", "talisman_enhance_charm"
+        ])
+        stackable_meta = psql_json(
+            pg_c, db_name,
+            "SELECT COALESCE(json_agg(json_build_object('id', id, 'category', COALESCE(category, ''))), '[]'::json) "
+            "FROM public.game_items WHERE stackable = true;",
+        ) or []
+        expected_upgrade_ids = {r["id"] for r in stackable_meta if r["category"] in upgrade_cats or r["id"] in upgrade_extra}
+        expected_other_stk_ids = {r["id"] for r in stackable_meta if r["id"] not in expected_upgrade_ids}
         expected_talismans = int(psql_exec(pg_c, db_name, "SELECT COUNT(*) FROM public.game_talismans WHERE active = true;", tuples_only=True).strip())
+        expected_heroes_cnt = int(psql_exec(pg_c, db_name, "SELECT COUNT(*) FROM public.game_heroes;", tuples_only=True).strip())
         app_ver = psql_exec(
             pg_c, db_name,
             "SELECT COALESCE(NULLIF(latest_app_version, ''), NULLIF(min_app_version, ''), '1.0.64') "
@@ -2036,27 +2260,37 @@ SELECT json_build_object(
             inv_items = ((res_p.get("inventory") or {}).get("items")) or []
             heroes_arr = ((res_p.get("heroes") or {}).get("heroes")) or []
             tal_items = [it for it in inv_items if it.get("category") == "talisman" and it.get("instance_id")]
-            stk_items = [it for it in inv_items if it.get("category") != "talisman" and int(it.get("quantity") or 0) == 1000]
+            upg_items = [it for it in inv_items if it.get("item_id") in expected_upgrade_ids and int(it.get("quantity") or 0) == exp_upgrade_qty]
+            oth_items = [it for it in inv_items if it.get("item_id") in expected_other_stk_ids and int(it.get("quantity") or 0) == exp_default_qty]
+            heroes_ok = all(h.get("owned") is True and int(h.get("level") or 0) == check_lv for h in heroes_arr)
             gold_val = int(((prof_obj.get("resources") or {}).get("gold")) or 0)
             gems_val = int(((prof_obj.get("resources") or {}).get("gems")) or 0)
             vip_val = int(prof_obj.get("vip") or 0)
             lvl_val = int(prof_obj.get("level") or 0)
+            dirty_present = [k for k in ("activity", "meridian_progress", "ruins_grades") if k in prof_obj]
             tiered_checks[email] = {
                 "level": lvl_val,
                 "gold": gold_val,
                 "gems": gems_val,
                 "vip": vip_val,
                 "heroes_count": len(heroes_arr),
-                "stackables_1000_count": len(stk_items),
+                "heroes_all_max_for_user": heroes_ok,
+                "upgrade_materials_10000_count": len(upg_items),
+                "other_stackables_1000_count": len(oth_items),
                 "talismans_count": len(tal_items),
+                "dirty_keys": dirty_present,
             }
-            if lvl_val != check_lv or gold_val != 100000000 or gems_val != 1000000 or vip_val != 9:
+            if lvl_val != check_lv or gold_val != exp_gold or gems_val != exp_gems or vip_val != exp_vip:
                 raise RuntimeError(f"{email} stats mismatch: {tiered_checks[email]}")
-            if len(stk_items) != expected_stackables or len(tal_items) != expected_talismans:
+            if len(heroes_arr) != expected_heroes_cnt or not heroes_ok:
+                raise RuntimeError(f"{email} heroes mismatch: {tiered_checks[email]}")
+            if len(upg_items) != len(expected_upgrade_ids) or len(oth_items) != len(expected_other_stk_ids) or len(tal_items) != expected_talismans:
                 raise RuntimeError(
-                    f"{email} inventory mismatch: got stackables={len(stk_items)}/{expected_stackables}, "
-                    f"talismans={len(tal_items)}/{expected_talismans}"
+                    f"{email} inventory mismatch: got upg={len(upg_items)}/{len(expected_upgrade_ids)}, "
+                    f"other={len(oth_items)}/{len(expected_other_stk_ids)}, talismans={len(tal_items)}/{expected_talismans}"
                 )
+            if dirty_present:
+                raise RuntimeError(f"{email} contains dirty dev profile keys: {dirty_present}")
             if check_lv == 99:
                 rc_prof, res_prof = rc_p, res_p
 

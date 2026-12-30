@@ -1103,6 +1103,31 @@ function validateSeedRequest(data: any): string {
                     cumulativeV2(row.balance_stats[k],1,99) < 0)) return "Invalid V2 hero";
         }
         if (data.table === "heroes" && row.balance_x !== undefined && !validStatBalance(row.balance_x)) return "Invalid hero Balance X";
+        if (data.table === "skills" && Array.isArray(row.levels)) {
+            for (const level of row.levels) {
+                if (!level || (level.pierce_policy !== undefined && ["normal","unblockable"].indexOf(level.pierce_policy) < 0)) return "Invalid pierce_policy";
+                if (level.shield_note !== undefined && (!level.pierce_policy || !level.shield_note ||
+                    ["vi","en","zh"].some(k => typeof level.shield_note[k] !== "string" || !level.shield_note[k].trim()))) return "Invalid shield_note";
+                const policies = level.effect_policies === undefined ? {} : level.effect_policies;
+                if (!policies || typeof policies !== "object" || Array.isArray(policies)) return "Invalid effect_policies";
+                const effects = Array.isArray(level.effects) ? level.effects.slice() : [];
+                const cast = level.cast_config || {};
+                if (cast.control_policy !== undefined) effects.push(cast.control_policy);
+                if (Array.isArray(cast.effect_bindings)) {
+                    for (const binding of cast.effect_bindings) effects.push(binding);
+                }
+                for (const key of Object.keys(policies)) {
+                    if (!level.stats || !Object.prototype.hasOwnProperty.call(level.stats,key)) return "Unknown effect policy stat";
+                    effects.push(policies[key]);
+                }
+                for (const effect of effects) {
+                    if (!effect || typeof effect !== "object" || Array.isArray(effect)) return "Invalid effect";
+                    if (effect.resistance_policy !== undefined && ["normal","unresistable"].indexOf(effect.resistance_policy) < 0) return "Invalid resistance_policy";
+                    if (effect.uncleansable !== undefined && typeof effect.uncleansable !== "boolean") return "Invalid uncleansable";
+                    if (effect.chance !== undefined && (typeof effect.chance !== "number" || !(effect.chance >= 0 && effect.chance <= 1))) return "Invalid effect chance";
+                }
+            }
+        }
         if (data.table === "skills" && row.id === "hero_basic_attack" && row.element !== "neutral") return "Basic attack must be neutral";
         if (data.table === "store_catalog") {
             if (typeof row.product_id !== "string" || !row.product_id || ids["product:" + row.product_id]) return "Missing or duplicate product_id";

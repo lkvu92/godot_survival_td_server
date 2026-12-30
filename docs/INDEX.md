@@ -111,6 +111,7 @@ C250 operations: [runbook](ARCHIVE_RECOVERY_RUNBOOK.md), contract 1.0.0 TESTED_S
 
 # Server documentation
 
+- [C181 Tâm Ma Tháp V2](contracts/C181_TRIAL_TOWER_V2.md) v2.1.0 ACTIVE · [Nghiệm thu](reports/C181_V2_ACCEPTANCE.md) · Quản trị 30 tầng, tỷ lệ sát thương, Hero ID, Thần Luân, Lĩnh Vực và phần thưởng.
 - [C181 Trial Tower 30 floors](contracts/C181_TRIAL_TOWER_30_FLOORS.md): three ten-floor fragment bands, 3.60× final scaling and server-authoritative 1–30 challenge/sweep.
 - [C182 Reward boost-card shop](contracts/C182_REWARD_BOOST_CARD_SHOP.md): 1-hour 10%/25% EXP and Gold cards, Gem-to-Gold ratio 1:500, direct-shop whitelist and event-pack-only high cards.
 
@@ -574,3 +575,5 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - [C376 Creep passives](contracts/C376_CREEP_PASSIVES.md)
 
 - [C377_PLAYER_ACTION_PROCESSES 1.1.0](contracts/C377_PLAYER_ACTION_PROCESSES.md)
+
+- [C378_EFFECT_PRIORITY 1.1.0](contracts/C378_EFFECT_PRIORITY.md)

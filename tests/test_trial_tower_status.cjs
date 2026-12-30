@@ -5,7 +5,7 @@ const config = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/trial_to
 const progression = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/progression.json'), 'utf8').replace(/^\uFEFF/, ''));
 let activeConfig = config, db = {}, revision = 0, race = null;
 const sandbox = vm.createContext({Date: class extends Date { static now() { return now; } }});
-for (const module of ['server_context', 'character_repository', 'progression_rpc', 'sweep_rpc', 'config_rpc'])
+for (const module of ['server_context', 'character_repository', 'trial_tower_v2', 'progression_rpc', 'sweep_rpc', 'config_rpc'])
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../nakama/data/modules/build/' + module + '.js'), 'utf8'), sandbox);
 const fn = name => vm.runInContext(name, sandbox);
 const identity = ref => [ref.userId, ref.collection, ref.key].join('/');
@@ -17,6 +17,7 @@ const nk = {
             assert.equal(params[0], 'trial_tower');
             return [{payload: clone(activeConfig)}];
         }
+        if (sql.includes('FROM game_heroes') || sql.includes('FROM game_items') || sql.includes('FROM admin_trial_tower_releases') || sql.includes('game_hero_domain_config')) return [];
         assert.equal(sql, "SELECT value FROM game_config WHERE key='progression'");
         assert.equal(params.length, 0);
         return [{value: clone(progression)}];
@@ -46,7 +47,13 @@ assert.equal(Object.keys(db).length, 0);
 let status = rpc();
 assert(status.success);
 assert.equal(status.snapshot.floors.length, 30);
-for(let i=0;i<30;i++)assert.equal(status.snapshot.floors[i].demon_element,["water","fire","earth","wood","metal"][i%5]);
+assert.equal(status.snapshot.schema_version, 2);
+assert.equal(status.snapshot.floor_count, 30);
+const expectedElements = ["water","fire","earth","wood","metal"];
+for(let i=0;i<30;i++){
+    assert.equal(status.snapshot.floors[i].demon_hero_id, config.floors[i].hero_id);
+    assert.equal(status.snapshot.floors[i].demon_element, expectedElements[i%5]);
+}
 for(let i=0;i<30;i++)assert.equal(status.snapshot.floors[i].stat_multiplier,Math.round((0.7+i*0.1)*10000)/10000);
 for(let i=0;i<30;i++)assert.equal(status.snapshot.floors[i].speed_multiplier,Math.round((0.7+i*0.05)*10000)/10000);
 assert.equal(status.snapshot.floors[1].speed_multiplier,0.75);

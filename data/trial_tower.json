@@ -1,10 +1,10 @@
 {
-  "floor_count": 30,
-  "base_stat_multiplier": 0.7,
-  "stat_increase_per_floor": 0.1,
-  "speed_increase_per_floor": 0.05,
-  "daily_tickets": 2,
-  "ticket_cap": 20,
+  "schema_version": 2,
+  "settings": {
+    "enabled": true,
+    "daily_tickets": 2,
+    "ticket_cap": 20
+  },
   "arena": {
     "world_size": [
       1800,
@@ -85,8 +85,8 @@
           "type": "tactical_stat",
           "stat": "deep_wound_reduction",
           "value": 0.1,
-          "duration": 4.0,
-          "chance": 1.0
+          "duration": 4,
+          "chance": 1
         }
       },
       {
@@ -102,8 +102,8 @@
           "type": "tactical_stat",
           "stat": "deep_wound_reduction",
           "value": 0.2,
-          "duration": 4.0,
-          "chance": 1.0
+          "duration": 4,
+          "chance": 1
         }
       },
       {
@@ -119,8 +119,8 @@
           "type": "tactical_stat",
           "stat": "deep_wound_reduction",
           "value": 0.3,
-          "duration": 4.0,
-          "chance": 1.0
+          "duration": 4,
+          "chance": 1
         }
       },
       {
@@ -306,16 +306,50 @@
     ]
   },
   "combat_rules": {
-    "damage_multiplier": 0.5,
+    "damage_multiplier": 0.3,
     "frenzy_after_sec": 90,
     "frenzy_atk_per_sec": 0.05,
     "frenzy_resist_per_sec": 0.5,
     "frenzy_resist_cap": 90,
     "frenzy_control_resist_per_sec": 0.02
   },
+  "reward_rules": {
+    "exp_preset": "current_level_floor_percent",
+    "exp_factor": 0.005,
+    "exp_round_step": 5000,
+    "exp_min_amount": 0,
+    "exp_fixed_amount": 0,
+    "exp_level_percent": 0
+  },
   "floors": [
     {
       "floor": 1,
+      "hero_id": "hero_1",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 0.7,
+        "atk": 0.7,
+        "def": 0.7,
+        "move_speed": 1,
+        "attack_speed": 0.7,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 0.7,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -361,6 +395,32 @@
     },
     {
       "floor": 2,
+      "hero_id": "hero_2",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 0.8,
+        "atk": 0.8,
+        "def": 0.8,
+        "move_speed": 1,
+        "attack_speed": 0.75,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 0.75,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -400,6 +460,32 @@
     },
     {
       "floor": 3,
+      "hero_id": "hero_3",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 0.9,
+        "atk": 0.9,
+        "def": 0.9,
+        "move_speed": 1,
+        "attack_speed": 0.8,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 0.8,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -439,6 +525,32 @@
     },
     {
       "floor": 4,
+      "hero_id": "hero_4",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1,
+        "atk": 1,
+        "def": 1,
+        "move_speed": 1,
+        "attack_speed": 0.85,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 0.85,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -478,6 +590,32 @@
     },
     {
       "floor": 5,
+      "hero_id": "hero_5",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1.1,
+        "atk": 1.1,
+        "def": 1.1,
+        "move_speed": 1,
+        "attack_speed": 0.9,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 0.9,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -523,6 +661,32 @@
     },
     {
       "floor": 6,
+      "hero_id": "hero_1",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1.2,
+        "atk": 1.2,
+        "def": 1.2,
+        "move_speed": 1,
+        "attack_speed": 0.95,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 0.95,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -562,6 +726,32 @@
     },
     {
       "floor": 7,
+      "hero_id": "hero_2",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1.3,
+        "atk": 1.3,
+        "def": 1.3,
+        "move_speed": 1,
+        "attack_speed": 1,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -601,6 +791,32 @@
     },
     {
       "floor": 8,
+      "hero_id": "hero_3",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1.4,
+        "atk": 1.4,
+        "def": 1.4,
+        "move_speed": 1,
+        "attack_speed": 1.05,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.05,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -640,6 +856,32 @@
     },
     {
       "floor": 9,
+      "hero_id": "hero_4",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1.5,
+        "atk": 1.5,
+        "def": 1.5,
+        "move_speed": 1,
+        "attack_speed": 1.1,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.1,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -679,6 +921,32 @@
     },
     {
       "floor": 10,
+      "hero_id": "hero_5",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1.6,
+        "atk": 1.6,
+        "def": 1.6,
+        "move_speed": 1,
+        "attack_speed": 1.15,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.15,
+      "than_luan": {
+        "mode": "disabled",
+        "level": 0
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -730,6 +998,32 @@
     },
     {
       "floor": 11,
+      "hero_id": "hero_1",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1.7,
+        "atk": 1.7,
+        "def": 1.7,
+        "move_speed": 1,
+        "attack_speed": 1.2,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.2,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -769,6 +1063,32 @@
     },
     {
       "floor": 12,
+      "hero_id": "hero_2",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1.8,
+        "atk": 1.8,
+        "def": 1.8,
+        "move_speed": 1,
+        "attack_speed": 1.25,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.25,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -808,6 +1128,32 @@
     },
     {
       "floor": 13,
+      "hero_id": "hero_3",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 1.9,
+        "atk": 1.9,
+        "def": 1.9,
+        "move_speed": 1,
+        "attack_speed": 1.3,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.3,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -847,6 +1193,32 @@
     },
     {
       "floor": 14,
+      "hero_id": "hero_4",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2,
+        "atk": 2,
+        "def": 2,
+        "move_speed": 1,
+        "attack_speed": 1.35,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.35,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -886,6 +1258,32 @@
     },
     {
       "floor": 15,
+      "hero_id": "hero_5",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2.1,
+        "atk": 2.1,
+        "def": 2.1,
+        "move_speed": 1,
+        "attack_speed": 1.4,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.4,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -931,6 +1329,32 @@
     },
     {
       "floor": 16,
+      "hero_id": "hero_1",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2.2,
+        "atk": 2.2,
+        "def": 2.2,
+        "move_speed": 1,
+        "attack_speed": 1.45,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.45,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -970,6 +1394,32 @@
     },
     {
       "floor": 17,
+      "hero_id": "hero_2",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2.3,
+        "atk": 2.3,
+        "def": 2.3,
+        "move_speed": 1,
+        "attack_speed": 1.5,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.5,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1009,6 +1459,32 @@
     },
     {
       "floor": 18,
+      "hero_id": "hero_3",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2.4,
+        "atk": 2.4,
+        "def": 2.4,
+        "move_speed": 1,
+        "attack_speed": 1.55,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.55,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1048,6 +1524,32 @@
     },
     {
       "floor": 19,
+      "hero_id": "hero_4",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2.5,
+        "atk": 2.5,
+        "def": 2.5,
+        "move_speed": 1,
+        "attack_speed": 1.6,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.6,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1087,6 +1589,32 @@
     },
     {
       "floor": 20,
+      "hero_id": "hero_5",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2.6,
+        "atk": 2.6,
+        "def": 2.6,
+        "move_speed": 1,
+        "attack_speed": 1.65,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.65,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "disabled",
+        "level": 0
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1138,6 +1666,32 @@
     },
     {
       "floor": 21,
+      "hero_id": "hero_10",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2.7,
+        "atk": 2.7,
+        "def": 2.7,
+        "move_speed": 1,
+        "attack_speed": 1.7,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.7,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 15
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1177,6 +1731,32 @@
     },
     {
       "floor": 22,
+      "hero_id": "hero_9",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2.8,
+        "atk": 2.8,
+        "def": 2.8,
+        "move_speed": 1,
+        "attack_speed": 1.75,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.75,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 17
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1216,6 +1796,32 @@
     },
     {
       "floor": 23,
+      "hero_id": "hero_7",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 2.9,
+        "atk": 2.9,
+        "def": 2.9,
+        "move_speed": 1,
+        "attack_speed": 1.8,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.8,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 18
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1255,6 +1861,32 @@
     },
     {
       "floor": 24,
+      "hero_id": "hero_8",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 3,
+        "atk": 3,
+        "def": 3,
+        "move_speed": 1,
+        "attack_speed": 1.85,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.85,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 19
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1294,6 +1926,32 @@
     },
     {
       "floor": 25,
+      "hero_id": "hero_6",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 3.1,
+        "atk": 3.1,
+        "def": 3.1,
+        "move_speed": 1,
+        "attack_speed": 1.9,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.9,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 21
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1339,6 +1997,32 @@
     },
     {
       "floor": 26,
+      "hero_id": "hero_10",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 3.2,
+        "atk": 3.2,
+        "def": 3.2,
+        "move_speed": 1,
+        "attack_speed": 1.95,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 1.95,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 23
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1378,6 +2062,32 @@
     },
     {
       "floor": 27,
+      "hero_id": "hero_9",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 3.3,
+        "atk": 3.3,
+        "def": 3.3,
+        "move_speed": 1,
+        "attack_speed": 2,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 2,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 24
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1417,6 +2127,32 @@
     },
     {
       "floor": 28,
+      "hero_id": "hero_7",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 3.4,
+        "atk": 3.4,
+        "def": 3.4,
+        "move_speed": 1,
+        "attack_speed": 2.05,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 2.05,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 25
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1456,6 +2192,32 @@
     },
     {
       "floor": 29,
+      "hero_id": "hero_8",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 3.5,
+        "atk": 3.5,
+        "def": 3.5,
+        "move_speed": 1,
+        "attack_speed": 2.1,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 2.1,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 26
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1495,6 +2257,32 @@
     },
     {
       "floor": 30,
+      "hero_id": "hero_6",
+      "hero_level": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "stat_multipliers": {
+        "hp": 3.6,
+        "atk": 3.6,
+        "def": 3.6,
+        "move_speed": 1,
+        "attack_speed": 2.15,
+        "attack_range": 1,
+        "crit_rate": 1,
+        "crit_damage": 1,
+        "regen_percent_per_10s": 1,
+        "element_resist_pct": 1
+      },
+      "cooldown_speed_multiplier": 2.15,
+      "than_luan": {
+        "mode": "mirror_player",
+        "level": null
+      },
+      "domain": {
+        "mode": "fixed_level",
+        "level": 27
+      },
       "first_rewards": [
         {
           "kind": "exp",
@@ -1544,12 +2332,5 @@
         }
       ]
     }
-  ],
-  "element_cycle": [
-    "water",
-    "fire",
-    "earth",
-    "wood",
-    "metal"
   ]
 }

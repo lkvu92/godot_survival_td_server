@@ -11,7 +11,8 @@ function towerSweepValidateConfig(c:any):any {
         ||!c.boss_ticket_rates||['normal','epic','legend'].some(k=>!Number.isFinite(c.boss_ticket_rates[k])||c.boss_ticket_rates[k]<0||c.boss_ticket_rates[k]>1))throw Error('TOWER_SWEEP_CONFIG_INVALID');
     return c;
 }
-function towerRewardEntries(nk:nkruntime.Nakama,rewards:any[],profile:any,floor:number):any[] {
+function towerRewardEntries(nk:nkruntime.Nakama,rewards:any[],profile:any,floor:number,rewardRules?:any):any[] {
+    if(typeof towerResolveRewards==='function')return towerResolveRewards(nk,rewards,profile,floor,rewardRules);
     if(!Array.isArray(rewards))throw Error('TOWER_REWARD_INVALID');
     return rewards.map(r=>{
         if(!r||['exp','gold','gems','item'].indexOf(r.kind)<0)throw Error('TOWER_REWARD_INVALID');
@@ -24,14 +25,21 @@ function towerRewardEntries(nk:nkruntime.Nakama,rewards:any[],profile:any,floor:
 function towerSweepPreview(nk:nkruntime.Nakama,s:any,req:any):any {
     const c=towerSweepConfig(nk),floor=Number(req.floor);
     if(!c.enabled)throw Error('SWEEP_DISABLED');
-    const tower=readContentConfig(nk,'trial_tower');
-    if(!Number.isInteger(floor)||floor<1||floor>Number(tower.floor_count)||!s.t||floor>Number(s.tower.highest_cleared))throw Error('FLOOR_NOT_CLEARED');
+    const live = typeof towerReadLiveConfig==='function' ? towerReadLiveConfig(nk) : { config: readContentConfig(nk,'trial_tower'), releaseId: '' };
+    const tower = live.config;
+    if(!tower || !Array.isArray(tower.floors))throw Error('TOWER_CONFIG_INVALID');
+    if(tower.settings && tower.settings.enabled===false)throw Error('TOWER_DISABLED');
+    const floorCount = tower.floors.length;
+    if(!Number.isInteger(floor)||floor<1||floor>floorCount||!s.t||floor>Number(s.tower.highest_cleared))throw Error('FLOOR_NOT_CLEARED');
     if(!(s.heroes.heroes||[]).some((h:any)=>h.hero_id===req.hero_id&&h.owned===true))throw Error('HERO_NOT_OWNED');
-    const definition=tower.floors[floor-1];
-    const entries=towerRewardEntries(nk,definition.repeat_rewards,s.profile,floor);
+    const definition = typeof towerResolveFloor==='function' ? towerResolveFloor(tower, floor) : tower.floors[floor-1];
+    if(!definition)throw Error('FLOOR_NOT_FOUND');
+    const rewardRules = tower.reward_rules || null;
+    const entries=towerRewardEntries(nk,definition.repeat_rewards,s.profile,floor,rewardRules);
     const items=entries.filter(r=>r.kind!=='exp').map(r=>({item_id:r.kind==='item'?r.item_id:undefined,resource_id:r.kind==='item'?undefined:r.kind,quantity:r.amount,drop_rate:1}));
+    const expEntries=definition.repeat_rewards.filter((r:any)=>r&&r.kind==='exp');
     const held=sweepActive(s.profile)?s.profile.sweep:null;
-    return {sweep_type:'tower',floor,ticket_item_id:TOWER_SWEEP_TICKET,stamina_cost:2,entry_cost:1,items,exp:entries.filter(r=>r.kind==='exp').reduce((n,r)=>n+r.amount,0),modifiers:{exp:progressionGameplayBoostMultiplier(s.profile,'exp'),gold:progressionGameplayBoostMultiplier(s.profile,'gold')},round_duration_ms:c.round_duration_ms,
+    return {sweep_type:'tower',floor,tower_release_id:live.releaseId||'',reward_rules:rewardRules,exp_entries:expEntries,ticket_item_id:TOWER_SWEEP_TICKET,stamina_cost:2,entry_cost:1,items,exp:entries.filter(r=>r.kind==='exp').reduce((n,r)=>n+r.amount,0),modifiers:{exp:progressionGameplayBoostMultiplier(s.profile,'exp'),gold:progressionGameplayBoostMultiplier(s.profile,'gold')},round_duration_ms:c.round_duration_ms,
         max_rounds:Math.max(0,Math.min(c.max_rounds,sweepCount(s.inventory.items||[],TOWER_SWEEP_TICKET)-(held&&held.sweep_type==='tower'?held.reserved_tickets:0),Math.floor((Number(s.profile.stamina||0)-(held?held.reserved_stamina:0))/2),Number(s.tower.tickets||0)-(held?Number(held.reserved_entries||0):0))),arc_id:'tower',config:c};
 }
 const SWEEP_DEFAULTS: any = {version:1,enabled:true,round_duration_ms:90000,max_rounds:100,ticket_cost:1,stamina_cost:1,
@@ -399,7 +407,11 @@ function sweepProcess(nk:nkruntime.Nakama,userId:string,logger:nkruntime.Logger,
         }
         const heroes=s.heroes.heroes||[],hero=heroes.find((h:any)=>h.hero_id===session.hero_id&&h.owned===true);if(!hero)throw new Error('HERO_NOT_OWNED');
         progressionMigrate(nk,s.profile,heroes);
-        const baseExp=towerMode?Math.ceil(progressionNextUserExp(nk,Number(s.profile.level||1))*0.005*Number(s.profile.level||1)*Number(session.floor)/100/5000)*5000:session.config_snapshot.exp;
+        const baseExp=towerMode
+            ? (Array.isArray(session.config_snapshot?.exp_entries) && session.config_snapshot.exp_entries.length && typeof towerResolveRewards==='function'
+                ? towerResolveRewards(nk, session.config_snapshot.exp_entries, s.profile, Number(session.floor), session.config_snapshot.reward_rules).reduce((n:number,r:any)=>n+Number(r.amount||0), 0)
+                : Math.ceil(progressionNextUserExp(nk,Number(s.profile.level||1))*0.005*Number(s.profile.level||1)*Number(session.floor)/100/5000)*5000)
+            : session.config_snapshot.exp;
         const exp=progressionServerExp(nk,Math.floor(baseExp*modifiers.exp),
           session.server_exp_multiplier_bps===undefined?undefined:Number(session.server_exp_multiplier_bps));
         progressionApplyUser(nk,s.profile,exp);progressionReconcileLevelUnlocks(nk,s.profile);

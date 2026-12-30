@@ -1695,34 +1695,69 @@ function towerHeroDraftCatalog(nk: nkruntime.Nakama, heroId: string, heroLevel: 
 function trialTowerStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, _payload: string): string {
     const fail = (code: number, message: string) => JSON.stringify({success:false,code,message});
     if (!ctx.userId) return fail(401, "Authentication required");
-    const config = readContentConfig(nk, "trial_tower");
-    if (JSON.stringify(config.element_cycle) !== JSON.stringify(["water","fire","earth","wood","metal"]) || config.floor_count !== 30 || config.daily_tickets !== 2 || config.ticket_cap !== 20
-        || config.base_stat_multiplier !== 0.7 || config.stat_increase_per_floor !== 0.1 || config.speed_increase_per_floor !== 0.05 || !Array.isArray(config.floors) || config.floors.length !== 30)
+    const live = towerReadLiveConfig(nk);
+    const config = live.config;
+    if (!config || Number(config.schema_version) !== 2 || !config.settings || typeof config.settings.enabled !== "boolean"
+        || !Number.isInteger(Number(config.settings.daily_tickets)) || Number(config.settings.daily_tickets) < 0
+        || !Number.isInteger(Number(config.settings.ticket_cap)) || Number(config.settings.ticket_cap) < 1
+        || !Array.isArray(config.floors) || config.floors.length < 1)
         return fail(503, "Tháp chưa được cấu hình.");
+    const floorCount = config.floors.length;
+    const dailyTickets = Number(config.settings.daily_tickets);
+    const cfgTicketCap = Number(config.settings.ticket_cap);
     const validRewards = (rewards: any) => Array.isArray(rewards) && rewards.every((r: any) =>
         r && typeof r.label === "string" && r.label.trim().length > 0);
-    for (let i = 0; i < config.floors.length; i++) {
+    for (let i = 0; i < floorCount; i++) {
         const f = config.floors[i];
-        if (!f || f.floor !== i + 1 || !validRewards(f.first_rewards) || !validRewards(f.repeat_rewards))
+        const sm = f && f.stat_multipliers;
+        if (!f || Number(f.floor) !== i + 1 || typeof f.hero_id !== "string" || !f.hero_id
+            || !sm || !(Number(sm.hp) > 0) || !(Number(sm.atk) > 0) || !(Number(sm.attack_speed) > 0)
+            || !(Number(f.cooldown_speed_multiplier) > 0)
+            || !validRewards(f.first_rewards) || !validRewards(f.repeat_rewards))
             return fail(503, "Cấu hình tầng không hợp lệ.");
     }
     const now = Date.now();
     const rewardProfileRow=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId}])[0];
-    const rewardProfile=rewardProfileRow?rewardProfileRow.value:{};
+    const rewardProfile=rewardProfileRow?rewardProfileRow.value:{level:1};
+    // Optional hero/domain/item metadata enrichment (tolerates minimal unit test mocks)
+    const heroesById: Record<string, any> = {};
+    const itemsById: Record<string, any> = {};
+    const domainKitsByHero: Record<string, any> = {};
+    try {
+        const hRows = nk.sqlQuery("SELECT * FROM game_heroes ORDER BY id", []);
+        for (const h of hRows) {
+            const p = processHero(Object.assign({}, h));
+            heroesById[String(p.id)] = p;
+        }
+    } catch (_) { /* unit test mocks may not provide game_heroes SQL */ }
+    try {
+        const itRows = nk.sqlQuery("SELECT id, display_name, icon_id, rarity FROM game_items", []);
+        for (const it of itRows) itemsById[String(it.id)] = it;
+    } catch (_) { /* optional */ }
+    try {
+        const hdBundle = typeof hdReadBundle === "function" ? hdReadBundle(nk) : null;
+        if (hdBundle && Array.isArray(hdBundle.kits)) {
+            for (const k of hdBundle.kits) domainKitsByHero[k.hero_id] = k;
+        }
+    } catch (_) { /* optional */ }
+    const fallbackElements: Record<string, string> = {
+        hero_1: "water", hero_2: "fire", hero_3: "earth", hero_4: "wood", hero_5: "metal",
+        hero_6: "metal", hero_7: "earth", hero_8: "wood", hero_9: "fire", hero_10: "water",
+    };
     const day = Math.floor((now + 7 * 3600000) / 86400000);
     const ref = {collection:"player_trial_tower",key:"main",userId:ctx.userId};
     for (let attempt = 0; attempt < 3; attempt++) {
         const rows = nk.storageRead([ref]);
         const previous = rows.length ? rows[0].value as any : null;
-        const ticketCap = previous && previous.admin_test_ticket_cap === 100 ? 100 : 20;
+        const ticketCap = previous && previous.admin_test_ticket_cap === 100 ? 100 : cfgTicketCap;
         if (previous && (!Number.isInteger(previous.highest_cleared) || previous.highest_cleared < 0
-            || previous.highest_cleared > 30 || !Number.isInteger(previous.tickets) || previous.tickets < 0
+            || previous.highest_cleared > floorCount || !Number.isInteger(previous.tickets) || previous.tickets < 0
             || previous.tickets > ticketCap || !Number.isSafeInteger(previous.last_ticket_day) || previous.last_ticket_day < 0))
             return fail(503, "Tiến độ tháp không hợp lệ.");
         if (rows.length && !previous) return fail(503, "Tiến độ tháp không hợp lệ.");
-        const state = previous ? Object.assign({}, previous) : {highest_cleared:0,tickets:config.daily_tickets,last_ticket_day:day};
+        const state = previous ? Object.assign({}, previous) : {highest_cleared:0,tickets:dailyTickets,last_ticket_day:day};
         if (previous && day > previous.last_ticket_day) {
-            state.tickets = Math.max(previous.tickets, Math.min(config.ticket_cap, previous.tickets + (day - previous.last_ticket_day) * config.daily_tickets));
+            state.tickets = Math.max(previous.tickets, Math.min(cfgTicketCap, previous.tickets + (day - previous.last_ticket_day) * dailyTickets));
             state.last_ticket_day = day;
         }
         if (!previous || state.last_ticket_day !== previous.last_ticket_day) {
@@ -1737,10 +1772,41 @@ function trialTowerStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
                 return fail(409, "Tiến độ đang được cập nhật. Hãy thử lại.");
             }
         }
+        const combatRules = Object.assign({ damage_multiplier: 0.5 }, towerObj(config.combat_rules));
+        const profileLvl = Number(rewardProfile && rewardProfile.level || 1);
+        const maxULvl = typeof progressionMaxUserLevel === "function" ? progressionMaxUserLevel(nk) : 99;
+        const cachedNextExp = Number.isInteger(profileLvl) && profileLvl >= 1 && profileLvl <= maxULvl
+            ? progressionNextUserExp(nk, profileLvl)
+            : undefined;
         return JSON.stringify({success:true,snapshot:{
-            floors:config.floors.map((f:any)=>Object.assign({},f,{demon_element:config.element_cycle[(f.floor-1)%5],first_rewards:towerRewardEntries(nk,f.first_rewards,rewardProfile,f.floor),repeat_rewards:towerRewardEntries(nk,f.repeat_rewards,rewardProfile,f.floor),stat_multiplier:Math.round((config.base_stat_multiplier+(f.floor-1)*config.stat_increase_per_floor)*10000)/10000,
-                speed_multiplier:Math.round((config.base_stat_multiplier+(f.floor-1)*config.speed_increase_per_floor)*10000)/10000})),
-            highest_cleared:state.highest_cleared,tickets:state.tickets,daily_tickets:config.daily_tickets,ticket_cap:ticketCap,
+            schema_version: 2,
+            floor_count: floorCount,
+            release_id: live.releaseId,
+            settings: config.settings,
+            combat_rules: combatRules,
+            floors:config.floors.map((f:any)=>{
+                const h = heroesById[String(f.hero_id)];
+                const demonElement = h && h.element ? String(h.element) : (fallbackElements[String(f.hero_id)] || "neutral");
+                const demonHeroName = h && h.display_name ? String(h.display_name) : String(f.hero_id);
+                const demonStartingSkills = h ? cpArray(h.starting_skills).map((s:any)=>typeof s==='string'?s:String(s.skill_id||s.id||'')) : [];
+                const demonSkillPool = h ? cpArray(h.skill_pool).map((s:any)=>typeof s==='string'?s:String(s.skill_id||s.id||'')) : [];
+                const kit = domainKitsByHero[String(f.hero_id)];
+                const sm = towerObj(f.stat_multipliers);
+                return Object.assign({}, f, {
+                    demon_hero_id: String(f.hero_id),
+                    demon_hero_name: demonHeroName,
+                    demon_element: demonElement,
+                    demon_starting_skills: demonStartingSkills,
+                    demon_skill_pool: demonSkillPool,
+                    domain_kit_name: kit ? String(kit.display_name) : "",
+                    domain_id: kit ? String(kit.domain_id) : "",
+                    first_rewards: towerResolveRewards(nk, f.first_rewards, rewardProfile, f.floor, config.reward_rules, itemsById, cachedNextExp),
+                    repeat_rewards: towerResolveRewards(nk, f.repeat_rewards, rewardProfile, f.floor, config.reward_rules, itemsById, cachedNextExp),
+                    stat_multiplier: towerRound4(Number(sm.hp || 1)),
+                    speed_multiplier: towerRound4(Number(sm.attack_speed || 1)),
+                });
+            }),
+            highest_cleared:state.highest_cleared,tickets:state.tickets,daily_tickets:dailyTickets,ticket_cap:ticketCap,
             server_time:Math.floor(now/1000),next_ticket_at:Math.floor(((Math.max(day,state.last_ticket_day)+1)*86400000-7*3600000)/1000)
         }});
     }
@@ -1751,7 +1817,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const fail = (code:string,message:string,extra:any={})=>JSON.stringify(Object.assign({success:false,code,message},extra));
     if(!ctx.userId)return fail('AUTH_REQUIRED','Authentication required');
     let req:any;try{req=JSON.parse(payload||'{}');}catch(_e){return fail('INVALID_REQUEST','Invalid JSON');}
-    if(!req||typeof req!=='object'||Array.isArray(req)||!Number.isInteger(req.floor)||req.floor<1||req.floor>30||typeof req.hero_id!=='string'
+    if(!req||typeof req!=='object'||Array.isArray(req)||!Number.isInteger(req.floor)||req.floor<1||typeof req.hero_id!=='string'
         ||typeof req.request_id!=='string'||!/^[a-zA-Z0-9_-]{8,128}$/.test(req.request_id))return fail('INVALID_REQUEST','Yêu cầu không hợp lệ.');
     let operation:EconomyProfileCommand|null;
     try{operation=towerBegin(ctx,nk,'tower_start',req.request_id,
@@ -1762,8 +1828,15 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     }catch(error){return economyProfileError(error);}
     const status=JSON.parse(trialTowerStatus(ctx,logger,nk,'{}'));
     if(!status.success)return JSON.stringify(status);
+    const live = towerReadLiveConfig(nk);
+    const config = live.config;
+    if(!config || !Array.isArray(config.floors))return fail('CONFIG_INVALID','Chưa cấu hình Tâm Ma Tháp.');
+    if(config.settings && config.settings.enabled === false)return fail('TOWER_DISABLED','Tâm Ma Tháp đang tạm đóng.');
+    if(req.floor > config.floors.length)return fail('INVALID_REQUEST','Tầng không hợp lệ.');
     if(req.floor>status.snapshot.highest_cleared+1)return fail('FLOOR_LOCKED','Chưa mở tầng này.');
-    const config=readContentConfig(nk,'trial_tower'),rules=config.combat_rules,arena=config.arena;
+    const floorDef = towerResolveFloor(config, req.floor);
+    if(!floorDef)return fail('CONFIG_INVALID','Không tìm thấy cấu hình tầng.');
+    const rules=config.combat_rules,arena=config.arena;
     if(!arena||!Array.isArray(arena.world_size)||arena.world_size.length!==2
         ||arena.world_size.some((v:any)=>!Number.isFinite(v)||v>10000)
         ||arena.world_size[0]<720||arena.world_size[1]<1280||!Number.isFinite(arena.edge_margin)
@@ -1775,7 +1848,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
         ||(rules.frenzy_resist_per_sec!==undefined&&!(rules.frenzy_resist_per_sec>=0))
         ||(rules.frenzy_resist_cap!==undefined&&!(rules.frenzy_resist_cap>=0&&rules.frenzy_resist_cap<=100))
         ||(rules.frenzy_control_resist_per_sec!==undefined&&!(rules.frenzy_control_resist_per_sec>=0))
-        ||(rules.damage_multiplier!==undefined&&(!Number.isFinite(rules.damage_multiplier)||rules.damage_multiplier<=0||rules.damage_multiplier>1)))
+        ||(!Number.isFinite(Number(rules.damage_multiplier))||Number(rules.damage_multiplier)<=0||Number(rules.damage_multiplier)>1))
         return fail('CONFIG_INVALID','Chưa cấu hình trận tháp.');
     const refs=[{collection:'player_profiles',key:'main',userId:ctx.userId},
         {collection:'player_heroes',key:'states',userId:ctx.userId},{collection:'player_stage_runs',key:'active',userId:ctx.userId},
@@ -1804,60 +1877,116 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
     const catalog=readCombatPowerCatalog(nk),hero=catalog.heroes.find((v:any)=>v.id===req.hero_id),
         state=cpArray(h.value.heroes).find((v:any)=>v.hero_id===req.hero_id);
     if(!hero||!state||state.owned!==true)return fail('HERO_NOT_OWNED','Bạn chưa sở hữu nhân vật này.');
-    const level=Math.max(1,Math.min(progressionMaxHeroLevel(nk),Number(state.level)||1));
+    const maxHeroLvl = progressionMaxHeroLevel(nk);
+    const level=Math.max(1,Math.min(maxHeroLvl,Number(state.level)||1));
     const storedAttributes=cpObject(state.current_attribute);
-    const demonAttributes=Object.assign({},hero.balance_x === undefined && Object.keys(storedAttributes).length?storedAttributes:progressionHeroAttributes(nk,req.hero_id,level));
+    const playerBaseAttributes=Object.assign({},hero.balance_x === undefined && Object.keys(storedAttributes).length?storedAttributes:progressionHeroAttributes(nk,req.hero_id,level));
     const heroElementProfile={affinities:Object.assign({},cpObject(profile.element_affinities)),levels:Object.assign({},cpObject(profile.elements))};
     const zeroRoots:any={};
     for(const key of Object.keys(heroElementProfile.affinities).concat(Object.keys(heroElementProfile.levels)))zeroRoots[key]=0;
     const demonElementProfile={affinities:Object.assign({},heroElementProfile.affinities),levels:zeroRoots};
-    const attrsBase=cpApplyEquipment(demonAttributes,cpEquipped(cpArray(inv&&inv.value.items),catalog.items),
+    const attrsBase=cpApplyEquipment(playerBaseAttributes,cpEquipped(cpArray(inv&&inv.value.items),catalog.items),
         catalog.progression.combat_power,catalog.progression.element_combat);
     const meridianSnap=typeof mrdBattleSnapshot==='function'?mrdBattleSnapshot(nk,ctx.userId,profile):{};
     const domainSnap=typeof hdBattleSnapshot==='function'?hdBattleSnapshot(nk,ctx.userId,profile,req.hero_id,level):{};
-    // Tâm Ma giữ nguyên base tách biệt (demonAttributes), chỉ Hero nhận chỉ số Khai Khiếu & Lĩnh Vực.
     const attrsMrd=typeof mrdApplyStatsToAttributes==='function'&&Object.keys(cpObject(meridianSnap.stats)).length
         ?mrdApplyStatsToAttributes(attrsBase,cpObject(meridianSnap.stats),catalog.progression.element_combat,catalog.progression.combat_power)
         :attrsBase;
     const attrs=typeof hdApplyStatsToAttributes==='function'&&Object.keys(cpObject(domainSnap.self_stats)).length
         ?hdApplyStatsToAttributes(attrsMrd,cpObject(domainSnap.self_stats),catalog.progression.element_combat,catalog.progression.combat_power)
         :attrsMrd;
-    Object.assign(attrs,thanLuanStats(profile,thanLuanConfig(nk)));
+    let playerTlCfg: any = null;
+    try { playerTlCfg = thanLuanConfig(nk); } catch (_) { playerTlCfg = null; }
+    const playerTlSnap = playerTlCfg ? thanLuanBattleSnapshot(profile, playerTlCfg) : {};
+    Object.assign(attrs, playerTlCfg ? thanLuanStats(profile, playerTlCfg) : {});
     if(!(attrs.hp>0)||!(attrs.atk>0)||Object.keys(attrs).some(k=>!Number.isFinite(attrs[k])))return fail('CONFIG_INVALID','Chỉ số nhân vật không hợp lệ.');
     const prep=config.preparation;
-    if(!prep||prep.combat_level!==20||prep.upgrade_count!==19||prep.countdown_sec!==5||!Array.isArray(prep.supports)||prep.supports.length<5||prep.supports.some((c:any)=>!towerSupportValid(c)))
+    const combatLevel = Number(prep && prep.combat_level);
+    const upgradeCount = Number(prep && prep.upgrade_count);
+    const countdownSec = Number(prep && prep.countdown_sec);
+    if(!prep||!Number.isInteger(combatLevel)||combatLevel<1||!Number.isInteger(upgradeCount)||upgradeCount<1||!Number.isFinite(countdownSec)||countdownSec<0||!Array.isArray(prep.supports)||prep.supports.length<5||prep.supports.some((c:any)=>!towerSupportValid(c)))
         return fail('CONFIG_INVALID','Chưa cấu hình chuẩn bị tháp.');
-    const draftCatalog=towerHeroDraftCatalog(nk,req.hero_id,level,prep.supports);
+    const draftCatalog=towerHeroDraftCatalog(nk,req.hero_id,level,prep.supports,combatLevel);
     const skills:any={};
     const starting=cpArray(hero.starting_skills).map((s:any)=>typeof s==='string'?s:s.skill_id||s.id).find((id:any)=>draftCatalog.some(c=>c.skill_id===id));
     if(starting)skills[starting]=1;
     if(!Object.keys(skills).length)return fail('CONFIG_INVALID','Chưa cấu hình kỹ năng.');
-    const demonElement=config.element_cycle[(req.floor-1)%5];
-    const demonHero=catalog.heroes.filter((v:any)=>v.element===demonElement).sort((a:any,b:any)=>String(a.id).localeCompare(String(b.id)))[0];
-    if(!demonHero)return fail('CONFIG_INVALID','Tower training element is not configured.');
-    const demonDraftCatalog=towerHeroDraftCatalog(nk,demonHero.id,level,prep.supports);
-    const demonSkills:any={};
-    const demonStarting=cpArray(demonHero.starting_skills).map((s:any)=>typeof s==='string'?s:s.skill_id||s.id).find((id:any)=>demonDraftCatalog.some((c:any)=>c.skill_id===id));
-    if(!demonStarting)return fail('CONFIG_INVALID','Tower training skills are not configured.');
-    demonSkills[demonStarting]=1;
+
+    // C181 V2: Resolve demon directly from floor.hero_id
+    const demonHero=catalog.heroes.find((v:any)=>v.id===floorDef.hero_id);
+    if(!demonHero)return fail('CONFIG_INVALID','Không tìm thấy hero Tâm Ma của tầng.');
+    const demonElement=String(demonHero.element||'neutral');
     const originalAffinity=demonElementProfile.affinities[hero.element]||0;
     demonElementProfile.affinities[hero.element]=demonElementProfile.affinities[demonElement]||0;
     demonElementProfile.affinities[demonElement]=originalAffinity;
+
+    let demonHeroLevelRes: { mode: string; requested_level: number | null; resolved_level: number };
+    let demonTlRes: { mode: string; requested_level: number | null; resolved_level: number; stats: Record<string, number>; snapshot: Record<string, any> };
+    let demonDomainRes: { mode: string; requested_level: number | null; resolved_level: number; self_stats: Record<string, number>; snapshot: Record<string, any> };
+    let demonAttrBuild: { hero_base_at_level: Record<string, number>; after_multipliers: Record<string, number>; after_than_luan: Record<string, number>; final_attributes: Record<string, number> };
+    try {
+        demonHeroLevelRes = towerResolveHeroLevel(nk, floorDef, level, maxHeroLvl);
+        demonTlRes = towerResolveThanLuan(nk, floorDef, profile, playerTlCfg);
+        demonDomainRes = towerResolveDomain(nk, floorDef, demonHero.id, req.hero_id, level, profile, demonElementProfile.affinities);
+        demonAttrBuild = towerBuildDemonAttributes(nk, floorDef, demonHero, demonHeroLevelRes.resolved_level, demonTlRes, demonDomainRes, catalog, maxHeroLvl);
+    } catch (resolveErr) {
+        return fail('CONFIG_INVALID', 'Không thể khởi tạo chỉ số Tâm Ma: ' + String(resolveErr));
+    }
+
+    const demonDraftCatalog=towerHeroDraftCatalog(nk,demonHero.id,demonHeroLevelRes.resolved_level,prep.supports,combatLevel);
+    const demonSkills:any={};
+    const demonStarting=cpArray(demonHero.starting_skills).map((s:any)=>typeof s==='string'?s:s.skill_id||s.id).find((id:any)=>demonDraftCatalog.some((c:any)=>c.skill_id===id));
+    if(!demonStarting)return fail('CONFIG_INVALID','Tâm Ma thiếu kỹ năng khởi đầu hợp lệ.');
+    demonSkills[demonStarting]=1;
+
     const issued=talismanCreateStageRun(nk,ctx.userId,'stage_trial_tower','floor_'+req.floor,req.hero_id);
-    const demonBaseDomainAmpPct = req.floor >= 21 ? Math.min(90, 30 + (req.floor - 21) * 6) : 0;
-    const demonElementAffinity = Math.max(0, Math.min(400, Number(demonElementProfile.affinities[demonElement] || 0)));
-    const demonDomainAmpPct = typeof hdComputeEffectiveDomainAmp === "function"
-        ? hdComputeEffectiveDomainAmp(demonBaseDomainAmpPct, demonElementAffinity)
-        : (demonBaseDomainAmpPct > 0 ? Math.round(demonBaseDomainAmpPct * (1 + demonElementAffinity / 500) * 10000) / 10000 : 0);
-    const run:any=Object.assign(issued.run,{charge_entry_on_win:true,request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
+    const demonDomainAmpPct = Number(demonDomainRes.snapshot.effective_domain_amp_pct || 0);
+    const demonBaseDomainAmpPct = Number(demonDomainRes.snapshot.domain_amp_pct || 0);
+    const frozenRules = Object.assign({damage_multiplier:0.5}, rules);
+    const sm = towerObj(floorDef.stat_multipliers);
+    const run:any=Object.assign(issued.run,{
+        schema_version: 2,
+        release_id: live.releaseId,
+        tower_release_id: live.releaseId,
+        charge_entry_on_win:true,request_id:req.request_id,floor:req.floor,hero_id:req.hero_id,skill_levels:skills,
         server_exp_multiplier_bps:progressionServerExpBps(nk),
-        attributes:attrs,than_luan:Object.assign({},profile.than_luan),meridian_snapshot:meridianSnap,domain_snapshot:domainSnap,demon_domain_amp_pct:demonDomainAmpPct,demon_base_domain_amp_pct:demonBaseDomainAmpPct,stat_multiplier:status.snapshot.floors[req.floor-1].stat_multiplier,speed_multiplier:status.snapshot.floors[req.floor-1].speed_multiplier,combat_rules:Object.assign({damage_multiplier:0.5},rules),
+        attributes:towerRoundAttributes4(attrs),
+        than_luan:Object.assign({},profile.than_luan),
+        than_luan_snapshot:playerTlSnap,
+        meridian_snapshot:meridianSnap,
+        domain_snapshot:domainSnap,
+        demon_hero_id:demonHero.id,
+        demon_hero_name:String(demonHero.display_name||demonHero.id),
+        demon_hero_level:demonHeroLevelRes.resolved_level,
+        demon_than_luan_level:demonTlRes.resolved_level,
+        demon_domain_level:demonDomainRes.resolved_level,
+        demon_than_luan_snapshot:demonTlRes.snapshot,
+        demon_domain_snapshot:demonDomainRes.snapshot,
+        demon_domain_amp_pct:demonDomainAmpPct,
+        demon_base_domain_amp_pct:demonBaseDomainAmpPct,
+        demon_attributes:demonAttrBuild.final_attributes,
+        demon_attributes_precomputed:true,
+        stat_multipliers:sm,
+        cooldown_speed_multiplier:Number(floorDef.cooldown_speed_multiplier||1),
+        stat_multiplier:towerRound4(Number(sm.hp||1)),
+        speed_multiplier:towerRound4(Number(sm.attack_speed||1)),
+        combat_rules:frozenRules,
+        reward_rules:Object.assign({},towerObj(config.reward_rules)),
+        frozen_first_rewards:JSON.parse(JSON.stringify(floorDef.first_rewards||[])),
+        frozen_repeat_rewards:JSON.parse(JSON.stringify(floorDef.repeat_rewards||[])),
         ...(hero.balance_x !== undefined ? { hero_growth_input: {
             balance_x:cpArray(hero.balance_x), level_up_stats:cpObject(hero.level_up_stats),
             ...(Number(hero.formula_version) === 2 ? { formula_version: 2, balance_stats: cpObject(hero.balance_stats), combat_rates: cpObject(hero.combat_rates) } : {}),
         } } : {}),
-        demon_attributes:demonAttributes,hero_element_profile:heroElementProfile,demon_element_profile:demonElementProfile,
-        demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,phase:'preparing',combat_level:20,upgrade_count:19,countdown_sec:5,draft_catalog:draftCatalog,skill_unlock_version:5,card_category_weights:cardOfferWeights(readCombatPowerCatalog(nk).progression),arena});
+        ...(demonHero.balance_x !== undefined ? { demon_hero_growth_input: {
+            balance_x:cpArray(demonHero.balance_x), level_up_stats:cpObject(demonHero.level_up_stats),
+            ...(Number(demonHero.formula_version) === 2 ? { formula_version: 2, balance_stats: cpObject(demonHero.balance_stats), combat_rates: cpObject(demonHero.combat_rates) } : {}),
+        } } : {}),
+        hero_element_profile:heroElementProfile,demon_element_profile:demonElementProfile,
+        demon_element:demonElement,demon_skill_levels:demonSkills,demon_draft_catalog:demonDraftCatalog,
+        phase:'preparing',combat_level:combatLevel,upgrade_count:upgradeCount,countdown_sec:countdownSec,
+        draft_catalog:draftCatalog,skill_unlock_version:5,card_category_weights:cardOfferWeights(catalog.progression),arena
+    });
     profile.activity={type:'combat',activity_id:run.run_id};
     try{
         const out=towerWrite(ctx,nk,operation,[{...refs[0],value:profile,version:p.version,permissionRead:0,permissionWrite:0},
@@ -1894,8 +2023,8 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
     const fail=(code:string,message:string)=>JSON.stringify({success:false,code,message});
     if(!ctx.userId)return fail('AUTH_REQUIRED','Authentication required');
     let req:any;try{req=JSON.parse(payload||'{}');}catch(_e){return fail('INVALID_REQUEST','Invalid JSON');}
-    if(!req||typeof req.run_id!=='string'||!Array.isArray(req.picks)||req.picks.length!==19||req.picks.some((p:any)=>typeof p!=='string'))
-        return fail('INVALID_BUILD','Cần chọn đủ 19 nâng cấp.');
+    if(!req||typeof req.run_id!=='string'||!Array.isArray(req.picks)||req.picks.some((p:any)=>typeof p!=='string'))
+        return fail('INVALID_BUILD','Yêu cầu nâng cấp không hợp lệ.');
     let operation:EconomyProfileCommand|null;
     try{operation=towerBegin(ctx,nk,'tower_prepare','tower_prepare_'+req.run_id,{run_id:req.run_id,picks:req.picks});
         if(operation&&operation.prior!==null){
@@ -1905,6 +2034,10 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
     const ref={collection:'player_stage_runs',key:'active',userId:ctx.userId},rows=nk.storageRead([ref]);
     const row=rows[0],run=row&&cpObject(row.value);
     if(!run||run.run_id!==req.run_id||run.stage_id!=='stage_trial_tower'||run.status!=='active')return fail('RUN_MISMATCH','Trận không hợp lệ.');
+    const requiredPicks = Number.isInteger(Number(run.upgrade_count)) && Number(run.upgrade_count) >= 1 ? Number(run.upgrade_count) : 19;
+    const countdownMs = Math.max(0, Math.round((Number.isFinite(Number(run.countdown_sec)) ? Number(run.countdown_sec) : 5) * 1000));
+    if(req.picks.length!==requiredPicks)
+        return fail('INVALID_BUILD',`Cần chọn đủ ${requiredPicks} nâng cấp.`);
     if(Date.now()>run.expires_at_ms)return fail('RUN_EXPIRED','Trận đã hết hạn.');
     if(run.skill_unlock_version!==5||!run.demon_draft_catalog||!run.demon_skill_levels)return fail('RUN_RULES_CHANGED','Luật kỹ năng đã thay đổi. Hãy về tháp để tạo trận mới.');
     const slimPrepare = req.response_version === 2;
@@ -1925,14 +2058,14 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
         towerDraftApply(c,levels);
     }
     const aiLevels=Object.assign({},run.demon_skill_levels),aiPicks:string[]=[];
-    for(let i=0;i<19;i++){
+    for(let i=0;i<requiredPicks;i++){
         const pool=run.demon_draft_catalog.filter((c:any)=>towerDraftLegal(c,aiLevels));
         const offer=rollWeightedCardOffer(pool, cardOfferWeights(run), Math.random);
         if(!offer.length)return fail('CONFIG_INVALID','Không đủ nâng cấp cho Tâm Ma.');
         const priority=Math.min(...offer.map(c=>c.priority)),best=offer.filter(c=>c.priority===priority),chosen=best[Math.floor(Math.random()*best.length)];
         aiPicks.push(chosen.id);towerDraftApply(chosen,aiLevels);
     }
-    run.player_picks=req.picks;run.demon_picks=aiPicks;run.phase='countdown';run.combat_started_at_ms=Date.now()+5000;
+    run.player_picks=req.picks;run.demon_picks=aiPicks;run.phase='countdown';run.combat_started_at_ms=Date.now()+countdownMs;
     const prepareResp=buildPrepareResponse(run);
     try{
         const out=towerWrite(ctx,nk,operation,[{...ref,value:run,version:row.version,permissionRead:0,permissionWrite:0}],prepareResp);
@@ -1958,7 +2091,7 @@ function finishTrialTower(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkrun
     if(!r||!t||!p)return fail('RUN_MISSING','Không tìm thấy trận.');
     const run=cpObject(r.value),tower=cpObject(t.value),profile=cpObject(p.value);
     if(run.run_id!==req.run_id||run.stage_id!=='stage_trial_tower')return fail('RUN_MISMATCH','Trận không hợp lệ.');
-    if(run.status==='settled')return run.result===req.result?JSON.stringify({success:true,duplicate:true,result:run.result,highest_cleared:tower.highest_cleared,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined}):fail('RESULT_CONFLICT','Trận đã kết thúc.');
+    if(run.status==='settled')return run.result===req.result?JSON.stringify({success:true,duplicate:true,result:run.result,highest_cleared:tower.highest_cleared,tickets:tower.tickets,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined}):fail('RESULT_CONFLICT','Trận đã kết thúc.');
     if(run.status!=='active')return fail('RUN_CLOSED','Trận đã kết thúc.');
     if(!combatSettlementItemsReady(nk,ctx.userId,run,req.result==='abandon'))return fail('ITEM_RESULT_REJECTED','Cần đối soát túi vật phẩm trước khi kết toán.');
     if(req.result!=='abandon') {
@@ -1988,9 +2121,20 @@ function finishTrialTower(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkrun
         if(!inv||!heroRow)return fail('PROFILE_INCOMPLETE','Thiếu dữ liệu phần thưởng.');
         const inventory=cpObject(inv.value),heroes=cpObject(heroRow.value),hero=cpArray(heroes.heroes).find((h:any)=>h.hero_id===run.hero_id&&h.owned===true);
         if(!hero)return fail('HERO_NOT_OWNED','Không tìm thấy tướng.');
-        const floorDefinition=readContentConfig(nk,'trial_tower').floors[run.floor-1];
+        const isFirstClear = run.floor > tower.highest_cleared;
+        let rawRewards: any[] | null = isFirstClear
+            ? (Array.isArray(run.frozen_first_rewards) ? run.frozen_first_rewards : null)
+            : (Array.isArray(run.frozen_repeat_rewards) ? run.frozen_repeat_rewards : null);
+        let rewardRules: any = run.reward_rules || null;
+        if (!rawRewards) {
+            const frozenCfg = (run.tower_release_id ? towerReadReleaseConfig(nk, String(run.tower_release_id)) : null) || towerReadLiveConfig(nk).config;
+            const floorDefinition = frozenCfg ? towerResolveFloor(frozenCfg, run.floor) : null;
+            if (!floorDefinition) return fail('REWARD_CONFIG_INVALID', 'Cấu hình thưởng không hợp lệ.');
+            rawRewards = isFirstClear ? floorDefinition.first_rewards : floorDefinition.repeat_rewards;
+            rewardRules = rewardRules || frozenCfg.reward_rules;
+        }
         let rewards:any[];
-        try{rewards=towerRewardEntries(nk,run.floor>tower.highest_cleared?floorDefinition.first_rewards:floorDefinition.repeat_rewards,profile,run.floor);}
+        try{rewards=towerResolveRewards(nk,rawRewards,profile,run.floor,rewardRules);}
         catch(_e){return fail('REWARD_CONFIG_INVALID','Cấu hình thưởng không hợp lệ.');}
         let exp=0;inventory.items=cpArray(inventory.items);profile.resources=cpObject(profile.resources);
         for(const reward of rewards){
@@ -2014,7 +2158,7 @@ function finishTrialTower(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkrun
     const slimSettlement = req.settlement_response_version === 2;
     const response = slimSettlement
         ? { success: true, settlement_response_version: 2, result: req.result, highest_cleared: tower.highest_cleared, tickets: tower.tickets, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== undefined }
-        : Object.assign({success:true,result:req.result,highest_cleared:tower.highest_cleared,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined,profile},rewardState);
+        : Object.assign({success:true,result:req.result,highest_cleared:tower.highest_cleared,tickets:tower.tickets,rewards:run.tower_rewards||[],rewards_granted:run.tower_rewards!==undefined,profile},rewardState);
     try{return towerWrite(ctx,nk,operation,[{...refs[0],value:run,version:r.version,permissionRead:0,permissionWrite:0},
         {...refs[1],value:tower,version:t.version,permissionRead:0,permissionWrite:0},
         {...refs[2],value:profile,version:p.version,permissionRead:0,permissionWrite:0}].concat(rewardWrites),response);}

@@ -1,5 +1,7 @@
 {
   "contracts": [
+    {"id": "C378_EFFECT_PRIORITY", "version": "1.1.0", "status": "ACTIVE", "updated_at": "2026-12-30", "contract_file": "docs/contracts/C378_EFFECT_PRIORITY.md"},
+    {"id":"C181_TRIAL_TOWER_V2","version":"2.1.0","status":"ACTIVE","updated_at":"2026-12-30","contract_file":"docs/contracts/C181_TRIAL_TOWER_V2.md"},
     {"id":"C377_PLAYER_ACTION_PROCESSES","version":"1.1.0","status":"ACTIVE","updated_at":"2026-12-29","contract_file":"docs/contracts/C377_PLAYER_ACTION_PROCESSES.md"},
     {"id": "C376_CREEP_PASSIVES", "version": "1.1.0", "status": "ACTIVE", "updated_at": "2026-12-28", "contract_file": "docs/contracts/C376_CREEP_PASSIVES.md"},
     {"id": "C374_KIM_ARRAYS", "version": "1.0.0", "status": "ACTIVE", "updated_at": "2026-12-28", "contract_file": "docs/contracts/C374_KIM_ARRAYS.md"},
@@ -1162,5 +1164,5 @@
       "contract_file": "docs/contracts/C366_PROFESSION_SKILL_SCALING.md"
     }
   ],
-  "updated_at": "2026-12-22"
+  "updated_at": "2026-12-30"
 }

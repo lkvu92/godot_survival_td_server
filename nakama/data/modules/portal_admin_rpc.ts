@@ -1787,3 +1787,52 @@ function rpcAdminHeroUpdate(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
         return portalError(503, "Không thể lưu thông số anh hùng.");
     }
 }
+
+function rpcAdminSkillPolicySave(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+    let req:any;
+    try { req = JSON.parse(payload); } catch (_) { return portalError(400,"Invalid JSON"); }
+    if (!req || !/^hero_[0-9]+_skill_[1-4]$/.test(req.id) || !Number.isInteger(req.level)) return portalError(400,"Invalid skill");
+    const rows = nk.sqlQuery("SELECT id,levels,description,metadata FROM game_skills WHERE id=$1",[req.id]);
+    if (!rows.length) return portalError(404,"Unknown skill");
+    const row = rows[0], levels = parseJsonb(row.levels), meta = parseJsonb(row.metadata);
+    const previous = JSON.stringify(levels);
+    const tier = levels.filter((x:any)=>x.level===req.level)[0];
+    if (!tier || !tier.policy_note || tier.policy_note.vi!==req.expected_note) return portalError(409,"Dữ liệu đã đổi. Vui lòng tải lại.");
+    const labels:{[key:string]:string[]} = {
+        impact_stun_duration:["Choáng khi sen nở","Bloom stun"],
+        shatter_freeze_duration:["Đóng băng khi kính vỡ","Shatter freeze"],
+        mark_first_stun:["Choáng quyền 4","Punch 4 stun"], mark_last_stun:["Choáng quyền 20","Punch 20 stun"],
+        union_stun:["Choáng hợp trận","Union stun"], quake_stun:["Choáng địa chấn","Quake stun"]
+    };
+    const vi:string[]=[], en:string[]=[];
+    if (tier.pierce_policy && !tier.shield_note) {
+        if (req.pierce_policy!=="normal" && req.pierce_policy!=="unblockable") return portalError(400,"Invalid pierce policy");
+        tier.pierce_policy=req.pierce_policy;
+        vi.push(tier.pierce_policy==="normal"?"Có thể bị khiên chặn.":"Xuyên khiên chặn đòn.");
+        en.push(tier.pierce_policy==="normal"?"Blockable.":"Bypasses projectile shields.");
+    }
+    for (const key of Object.keys(tier.effect_policies||{})) {
+        const e=req.effect_policies && req.effect_policies[key];
+        if (!labels[key] || !e || typeof e.chance!=="number" || !(e.chance>=0 && e.chance<=1) ||
+            typeof e.uncleansable!=="boolean" || ["normal","unresistable"].indexOf(e.resistance_policy)<0) return portalError(400,"Invalid policy");
+        const policy={chance:e.chance,uncleansable:e.uncleansable,resistance_policy:e.resistance_policy};
+        tier.effect_policies[key]=policy;
+        if (key==="impact_stun_duration") for (const effect of tier.effects||[]) if (effect.id==="holy_stun") Object.assign(effect,policy);
+        const pct=" "+Number((e.chance*100).toFixed(4))+"%";
+        vi.push(labels[key][0]+pct+(e.resistance_policy==="normal"?", có thể kháng":", không thể kháng")+(e.uncleansable?", không thể thanh tẩy.":"."));
+        en.push(labels[key][1]+pct+(e.resistance_policy==="normal"?", resistible":", irresistible")+(e.uncleansable?", cannot be cleansed.":"."));
+    }
+    const old=tier.policy_note;
+    const next={vi:vi.join(" "),en:en.join(" ")};
+    const strip=(text:string)=>String(text||"").replace(old.vi,"").replace(old.en,"").trim();
+    tier.ui_description_rows=tier.ui_description_rows.filter((x:string)=>x!==old.vi).concat(next.vi);
+    tier.description_rows=tier.description_rows.filter((x:string)=>x!==old.en).concat(next.en);
+    tier.policy_note=next;
+    const result=nk.sqlQuery(`UPDATE game_skills SET levels=$2::jsonb,description=$3,metadata=jsonb_set(metadata,'{ui_description}',to_jsonb($4::text)),updated_at=now()
+        WHERE id=$1 AND levels=$5::jsonb AND description=$6 AND metadata=$7::jsonb RETURNING id`,
+        [req.id,JSON.stringify(levels),strip(row.description),strip(meta.ui_description),previous,row.description,JSON.stringify(meta)]);
+    if (!result.length) return portalError(409,"Dữ liệu đã đổi. Vui lòng tải lại.");
+    logger.info("C378 draft %s level %s by %s",req.id,String(req.level),ctx.userId);
+    return JSON.stringify({success:true,note:next.vi});
+}

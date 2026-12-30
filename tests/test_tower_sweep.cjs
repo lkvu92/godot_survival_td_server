@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert');
 const clone=x=>JSON.parse(JSON.stringify(x));let now=1800000000000,db,revision=0,conflict=false;
 const c=vm.createContext({Date:class extends Date{static now(){return now;}}});
-for(const f of ['progression_rpc','resource_rpc','sweep_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',f+'.js'),'utf8'),c);
+for(const f of ['trial_tower_v2','progression_rpc','resource_rpc','sweep_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',f+'.js'),'utf8'),c);
 const staminaRelease=require('./fixtures/stamina_policy.cjs');
 const progression=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/progression.json'),'utf8'));
 const fn=n=>vm.runInContext(n,c),config=JSON.parse(fs.readFileSync(path.join(__dirname,'../data/trial_tower.json'),'utf8'));
@@ -11,7 +11,7 @@ vm.runInContext(`trialTowerStatus=()=>JSON.stringify({success:true});progression
 c.serverGrantInventoryItem=(_nk,items,id,quantity)=>{const item=items.find(r=>r.item_id===id);if(item)item.quantity+=quantity;else items.push({item_id:id,quantity});return true;};
 const key=r=>r.collection+':'+r.key;
 function row(collection,k,value){db[collection+':'+k]={collection,key:k,userId:'u',value:clone(value),version:String(++revision)};}
-const nk={sqlQuery(sql){if(sql.includes('remote_config_releases'))return [staminaRelease()];if(sql.includes('FROM game_config'))return [{value:clone(progression)}];throw Error('Unexpected tower fixture SQL: '+sql);},uuidv4:()=>String(++revision),notificationSend(){},storageRead:refs=>refs.flatMap(r=>db[key(r)]?[clone(db[key(r)])]:[]),storageWrite(writes){if(conflict)throw Error('CAS');for(const w of writes){const old=db[key(w)];assert(w.version==='*'?!old:old&&old.version===w.version,'CAS');}for(const w of writes)row(w.collection,w.key,w.value);return writes.map(w=>db[key(w)]);}};
+const nk={sqlQuery(sql){if(sql.includes('remote_config_releases'))return [staminaRelease()];if(sql.includes('FROM game_config'))return [{value:clone(progression)}];if(sql.includes('admin_trial_tower_releases'))return [];throw Error('Unexpected tower fixture SQL: '+sql);},uuidv4:()=>String(++revision),notificationSend(){},storageRead:refs=>refs.flatMap(r=>db[key(r)]?[clone(db[key(r)])]:[]),storageWrite(writes){if(conflict)throw Error('CAS');for(const w of writes){const old=db[key(w)];assert(w.version==='*'?!old:old&&old.version===w.version,'CAS');}for(const w of writes)row(w.collection,w.key,w.value);return writes.map(w=>db[key(w)]);}};
 const rpc=(name,payload={})=>JSON.parse(fn(name)({userId:'u'},{warn(){}},nk,JSON.stringify(payload)));
 const profile=()=>db['player_profiles:main'].value,tower=()=>db['player_trial_tower:main'].value,items=()=>db['player_inventory:items'].value.items;
 const qty=id=>items().filter(r=>r.item_id===id).reduce((n,r)=>n+r.quantity,0);

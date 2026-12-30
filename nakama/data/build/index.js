@@ -4926,6 +4926,9 @@ function createGameConfigTables(nk, logger) {
         id TEXT PRIMARY KEY, actor TEXT NOT NULL, previous_config JSONB NOT NULL,
         published_config JSONB NOT NULL, published_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )`, []);
+  if (typeof createTrialTowerAdminTables === "function") {
+    createTrialTowerAdminTables(nk);
+  }
   nk.sqlExec(`
         CREATE TABLE IF NOT EXISTS remote_config_settings (
             module TEXT NOT NULL CHECK (module IN ('system', 'game_play')),
@@ -6538,6 +6541,30 @@ function validateSeedRequest(data) {
       if (row.formula_version !== 2 || !row.balance_stats || !row.attributes || !(row.attributes.attack_speed >= 10) || cumulativeV2(row.balance_x, 1, 99) < 0 || ["hp", "atk", "def", "move_speed", "attack_speed"].some((k) => cumulativeV2(row.balance_stats[k], 1, 99) < 0)) return "Invalid V2 hero";
     }
     if (data.table === "heroes" && row.balance_x !== void 0 && !validStatBalance(row.balance_x)) return "Invalid hero Balance X";
+    if (data.table === "skills" && Array.isArray(row.levels)) {
+      for (const level of row.levels) {
+        if (!level || level.pierce_policy !== void 0 && ["normal", "unblockable"].indexOf(level.pierce_policy) < 0) return "Invalid pierce_policy";
+        if (level.shield_note !== void 0 && (!level.pierce_policy || !level.shield_note || ["vi", "en", "zh"].some((k) => typeof level.shield_note[k] !== "string" || !level.shield_note[k].trim()))) return "Invalid shield_note";
+        const policies = level.effect_policies === void 0 ? {} : level.effect_policies;
+        if (!policies || typeof policies !== "object" || Array.isArray(policies)) return "Invalid effect_policies";
+        const effects = Array.isArray(level.effects) ? level.effects.slice() : [];
+        const cast = level.cast_config || {};
+        if (cast.control_policy !== void 0) effects.push(cast.control_policy);
+        if (Array.isArray(cast.effect_bindings)) {
+          for (const binding of cast.effect_bindings) effects.push(binding);
+        }
+        for (const key of Object.keys(policies)) {
+          if (!level.stats || !Object.prototype.hasOwnProperty.call(level.stats, key)) return "Unknown effect policy stat";
+          effects.push(policies[key]);
+        }
+        for (const effect of effects) {
+          if (!effect || typeof effect !== "object" || Array.isArray(effect)) return "Invalid effect";
+          if (effect.resistance_policy !== void 0 && ["normal", "unresistable"].indexOf(effect.resistance_policy) < 0) return "Invalid resistance_policy";
+          if (effect.uncleansable !== void 0 && typeof effect.uncleansable !== "boolean") return "Invalid uncleansable";
+          if (effect.chance !== void 0 && (typeof effect.chance !== "number" || !(effect.chance >= 0 && effect.chance <= 1))) return "Invalid effect chance";
+        }
+      }
+    }
     if (data.table === "skills" && row.id === "hero_basic_attack" && row.element !== "neutral") return "Basic attack must be neutral";
     if (data.table === "store_catalog") {
       if (typeof row.product_id !== "string" || !row.product_id || ids["product:" + row.product_id]) return "Missing or duplicate product_id";
@@ -15195,6 +15222,1376 @@ function rpcAdminHeroDomainAuditList(ctx, _logger, nk, payload) {
   }
 }
 
+const TOWER_V2_STAT_KEYS = [
+  "hp",
+  "atk",
+  "def",
+  "move_speed",
+  "attack_speed",
+  "attack_range",
+  "crit_rate",
+  "crit_damage",
+  "regen_percent_per_10s",
+  "element_resist_pct"
+];
+const TOWER_V2_POSITIVE_STATS = {
+  hp: true,
+  atk: true,
+  move_speed: true,
+  attack_speed: true,
+  attack_range: true
+};
+const TOWER_V2_EXP_PRESETS = ["current_level_floor_percent", "fixed_exp", "level_percent_exp"];
+const TOWER_V2_DEFAULT_HERO_BY_FLOOR = {
+  1: "hero_1",
+  2: "hero_2",
+  3: "hero_3",
+  4: "hero_4",
+  5: "hero_5",
+  6: "hero_1",
+  7: "hero_2",
+  8: "hero_3",
+  9: "hero_4",
+  10: "hero_5",
+  11: "hero_1",
+  12: "hero_2",
+  13: "hero_3",
+  14: "hero_4",
+  15: "hero_5",
+  16: "hero_1",
+  17: "hero_2",
+  18: "hero_3",
+  19: "hero_4",
+  20: "hero_5",
+  21: "hero_10",
+  22: "hero_9",
+  23: "hero_7",
+  24: "hero_8",
+  25: "hero_6",
+  26: "hero_10",
+  27: "hero_9",
+  28: "hero_7",
+  29: "hero_8",
+  30: "hero_6"
+};
+const TOWER_V2_DEFAULT_DOMAIN_BY_FLOOR = {
+  21: 15,
+  22: 17,
+  23: 18,
+  24: 19,
+  25: 21,
+  26: 23,
+  27: 24,
+  28: 25,
+  29: 26,
+  30: 27
+};
+function towerRound4(value) {
+  if (!Number.isFinite(value)) return 0;
+  return Math.round(value * 1e4) / 1e4;
+}
+function towerObj(value) {
+  if (typeof parseJsonb === "function") value = parseJsonb(value);
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch (_) {
+      return {};
+    }
+  }
+  return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+function towerArr(value) {
+  if (typeof parseJsonb === "function") value = parseJsonb(value);
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch (_) {
+      return [];
+    }
+  }
+  return Array.isArray(value) ? value : [];
+}
+function createTrialTowerAdminTables(_nk) {
+}
+function towerDefaultHeroForFloor(floorNumber) {
+  if (TOWER_V2_DEFAULT_HERO_BY_FLOOR[floorNumber]) return TOWER_V2_DEFAULT_HERO_BY_FLOOR[floorNumber];
+  if (floorNumber <= 20) return ["hero_1", "hero_2", "hero_3", "hero_4", "hero_5"][(floorNumber - 1) % 5];
+  return ["hero_10", "hero_9", "hero_7", "hero_8", "hero_6"][(floorNumber - 21) % 5];
+}
+function towerUpgradeV1ToV2(rawInput) {
+  const raw = towerObj(rawInput);
+  if (!Object.keys(raw).length) return null;
+  if (Number(raw.schema_version) === 2) return JSON.parse(JSON.stringify(raw));
+  if (!Array.isArray(raw.floors) || raw.floors.length === 0) return null;
+  const baseStat = Number.isFinite(Number(raw.base_stat_multiplier)) ? Number(raw.base_stat_multiplier) : 0.7;
+  const statStep = Number.isFinite(Number(raw.stat_increase_per_floor)) ? Number(raw.stat_increase_per_floor) : 0.1;
+  const speedStep = Number.isFinite(Number(raw.speed_increase_per_floor)) ? Number(raw.speed_increase_per_floor) : 0.05;
+  const dailyTickets = Number.isInteger(Number(raw.daily_tickets)) ? Number(raw.daily_tickets) : 2;
+  const ticketCap = Number.isInteger(Number(raw.ticket_cap)) ? Number(raw.ticket_cap) : 20;
+  const floors = raw.floors.map((src, idx) => {
+    const floorNum = Number.isInteger(Number(src && src.floor)) ? Number(src.floor) : idx + 1;
+    const statMul = towerRound4(baseStat + (floorNum - 1) * statStep);
+    const speedMul = towerRound4(baseStat + (floorNum - 1) * speedStep);
+    return {
+      floor: floorNum,
+      hero_id: towerDefaultHeroForFloor(floorNum),
+      hero_level: { mode: "mirror_player", level: null },
+      stat_multipliers: {
+        hp: statMul,
+        atk: statMul,
+        def: statMul,
+        move_speed: 1,
+        attack_speed: speedMul,
+        attack_range: 1,
+        crit_rate: 1,
+        crit_damage: 1,
+        regen_percent_per_10s: 1,
+        element_resist_pct: 1
+      },
+      cooldown_speed_multiplier: speedMul,
+      than_luan: floorNum >= 11 ? { mode: "mirror_player", level: null } : { mode: "disabled", level: 0 },
+      domain: floorNum >= 21 ? { mode: "fixed_level", level: TOWER_V2_DEFAULT_DOMAIN_BY_FLOOR[floorNum] || Math.min(30, 15 + (floorNum - 21)) } : { mode: "disabled", level: 0 },
+      first_rewards: JSON.parse(JSON.stringify(Array.isArray(src && src.first_rewards) ? src.first_rewards : [])),
+      repeat_rewards: JSON.parse(JSON.stringify(Array.isArray(src && src.repeat_rewards) ? src.repeat_rewards : []))
+    };
+  });
+  const combatRules = Object.assign({
+    damage_multiplier: 0.5,
+    frenzy_after_sec: 90,
+    frenzy_atk_per_sec: 0.05,
+    frenzy_resist_per_sec: 0.5,
+    frenzy_resist_cap: 90,
+    frenzy_control_resist_per_sec: 0.02
+  }, towerObj(raw.combat_rules));
+  return {
+    schema_version: 2,
+    settings: { enabled: true, daily_tickets: dailyTickets, ticket_cap: ticketCap },
+    arena: JSON.parse(JSON.stringify(towerObj(raw.arena))),
+    preparation: JSON.parse(JSON.stringify(towerObj(raw.preparation))),
+    combat_rules: combatRules,
+    reward_rules: {
+      exp_preset: "current_level_floor_percent",
+      exp_factor: 5e-3,
+      exp_round_step: 5e3,
+      exp_min_amount: 0,
+      exp_fixed_amount: 0,
+      exp_level_percent: 0
+    },
+    floors
+  };
+}
+function towerReadLiveConfig(nk) {
+  const raw = readContentConfig(nk, "trial_tower");
+  if (!raw || typeof raw !== "object" || Array.isArray(raw) || !Object.keys(raw).length) {
+    return { config: null, releaseId: "" };
+  }
+  const config = Number(raw.schema_version) === 2 ? raw : towerUpgradeV1ToV2(raw);
+  let releaseId = "";
+  if (typeof getActiveContentReleaseId === "function") {
+    releaseId = getActiveContentReleaseId(nk) || "";
+  }
+  if (!releaseId) {
+    try {
+      const relRows = nk.sqlQuery("SELECT release_id FROM admin_trial_tower_releases ORDER BY seq DESC LIMIT 1", []);
+      if (relRows.length && relRows[0].release_id) releaseId = String(relRows[0].release_id);
+    } catch (_) {
+    }
+  }
+  return { config, releaseId };
+}
+function towerReadReleaseConfig(nk, towerReleaseId) {
+  if (!towerReleaseId) return null;
+  try {
+    const rows = nk.sqlQuery("SELECT config FROM admin_trial_tower_releases WHERE release_id = $1 LIMIT 1", [towerReleaseId]);
+    if (rows.length && rows[0].config) {
+      return parseJsonb(rows[0].config);
+    }
+  } catch (_) {
+  }
+  try {
+    if (typeof c401LoadEntityBlob === "function") {
+      const blob = c401LoadEntityBlob(nk, towerReleaseId, "tower_floor", "active");
+      if (blob && blob.payload && Object.keys(blob.payload).length) {
+        return Number(blob.payload.schema_version) === 2 ? blob.payload : towerUpgradeV1ToV2(blob.payload);
+      }
+    }
+  } catch (_) {
+  }
+  return null;
+}
+function towerResolveFloor(config, floorNumber) {
+  if (!config || !Array.isArray(config.floors) || !Number.isInteger(floorNumber) || floorNumber < 1 || floorNumber > config.floors.length) {
+    return null;
+  }
+  const f = config.floors[floorNumber - 1];
+  if (!f || Number(f.floor) !== floorNumber) {
+    return config.floors.find((row) => row && Number(row.floor) === floorNumber) || null;
+  }
+  return f;
+}
+function towerResolveHeroLevel(nk, floorDef, playerHeroLevel, maxHeroLevelOverride) {
+  const cap = maxHeroLevelOverride && maxHeroLevelOverride > 0 ? maxHeroLevelOverride : typeof progressionMaxHeroLevel === "function" ? progressionMaxHeroLevel(nk) : 99;
+  const spec = towerObj(floorDef.hero_level);
+  const mode = String(spec.mode || "mirror_player");
+  if (mode === "fixed_level") {
+    const lvl = Number(spec.level);
+    if (!Number.isInteger(lvl) || lvl < 1 || lvl > cap) {
+      throw Error("TOWER_HERO_LEVEL_INVALID");
+    }
+    return { mode, requested_level: lvl, resolved_level: lvl };
+  }
+  if (mode === "mirror_player") {
+    const clamped = Math.max(1, Math.min(cap, Math.floor(Number(playerHeroLevel) || 1)));
+    return { mode, requested_level: null, resolved_level: clamped };
+  }
+  throw Error("TOWER_HERO_LEVEL_MODE_INVALID");
+}
+function towerResolveThanLuan(nk, floorDef, profile, tlCfgOverride) {
+  const spec = towerObj(floorDef.than_luan);
+  const mode = String(spec.mode || "disabled");
+  if (mode === "disabled") {
+    return { mode: "disabled", requested_level: 0, resolved_level: 0, stats: {}, snapshot: {} };
+  }
+  let tlCfg = tlCfgOverride;
+  if (!tlCfg) {
+    try {
+      tlCfg = thanLuanConfig(nk);
+    } catch (_) {
+      throw Error("THAN_LUAN_CATALOG_UNAVAILABLE");
+    }
+  }
+  if (!tlCfg || !Array.isArray(tlCfg.levels) || !tlCfg.levels.length || !Number.isInteger(Number(tlCfg.max_level))) {
+    throw Error("THAN_LUAN_CATALOG_UNAVAILABLE");
+  }
+  const maxLvl = Number(tlCfg.max_level);
+  if (mode === "fixed_level") {
+    const lvl = Number(spec.level);
+    if (!Number.isInteger(lvl) || lvl < 1 || lvl > maxLvl) {
+      throw Error("TOWER_THAN_LUAN_LEVEL_INVALID");
+    }
+    const row = tlCfg.levels[lvl - 1];
+    if (!row) throw Error("THAN_LUAN_CATALOG_UNAVAILABLE");
+    return {
+      mode,
+      requested_level: lvl,
+      resolved_level: lvl,
+      stats: Object.assign({}, towerObj(row.stats)),
+      snapshot: JSON.parse(JSON.stringify(row))
+    };
+  }
+  if (mode === "mirror_player") {
+    const userLevel = Number(profile && profile.level || 1);
+    const unlockLevel = Number(tlCfg.unlock_level || 30);
+    const playerTl = towerObj(profile && profile.than_luan);
+    const rawLevel = userLevel >= unlockLevel ? Number(playerTl.level || 0) : 0;
+    const resolved = Number.isInteger(rawLevel) && rawLevel > 0 ? Math.min(maxLvl, rawLevel) : 0;
+    if (resolved <= 0) {
+      return { mode, requested_level: null, resolved_level: 0, stats: {}, snapshot: {} };
+    }
+    const row = tlCfg.levels[resolved - 1];
+    if (!row) throw Error("THAN_LUAN_CATALOG_UNAVAILABLE");
+    return {
+      mode,
+      requested_level: null,
+      resolved_level: resolved,
+      stats: Object.assign({}, towerObj(row.stats)),
+      snapshot: JSON.parse(JSON.stringify(row))
+    };
+  }
+  throw Error("TOWER_THAN_LUAN_MODE_INVALID");
+}
+function towerBuildDomainSnapshotAtLevel(bundle, demonHeroId, level, affinities) {
+  if (level <= 0) return { self_stats: {}, snapshot: {} };
+  const lvlRow = bundle.levels.find((l) => l.level === level);
+  const kit = bundle.kits.find((k) => k.hero_id === demonHeroId);
+  if (!lvlRow || !kit) throw Error("DOMAIN_KIT_UNAVAILABLE");
+  const elemKey = String(kit.element || "").trim().toLowerCase();
+  const affinity = Math.max(0, Math.min(400, Number(affinities && affinities[elemKey] || 0)));
+  const effectiveAmp = typeof hdComputeEffectiveDomainAmp === "function" ? hdComputeEffectiveDomainAmp(lvlRow.domain_amp_pct, affinity) : towerRound4(lvlRow.domain_amp_pct * (1 + affinity / 500));
+  const t1 = towerObj(towerObj(kit.tier_effects).tier_1);
+  const kitPulse = Number(t1.pulse_interval_sec || 0);
+  const resolvedPulse = kitPulse >= 0.2 && kitPulse <= 10 ? kitPulse : bundle.config.pulse_interval_sec;
+  const selfStats = typeof hdComputeSelfStats === "function" ? hdComputeSelfStats(bundle, demonHeroId, level) : {};
+  return {
+    self_stats: selfStats,
+    snapshot: {
+      version: bundle.config.version,
+      hero_id: demonHeroId,
+      domain_id: kit.domain_id,
+      display_name: kit.display_name,
+      element: kit.element,
+      level,
+      tier: lvlRow.tier,
+      radius_px: lvlRow.radius_px,
+      domain_amp_pct: lvlRow.domain_amp_pct,
+      element_affinity: affinity,
+      effective_domain_amp_pct: effectiveAmp,
+      pulse_interval_sec: resolvedPulse,
+      self_stats: selfStats,
+      tier_effects: kit.tier_effects
+    }
+  };
+}
+function towerResolveDomain(nk, floorDef, demonHeroId, playerHeroId, playerHeroLevel, profile, demonAffinities, hdBundleOverride) {
+  const spec = towerObj(floorDef.domain);
+  const mode = String(spec.mode || "disabled");
+  if (mode === "disabled") {
+    return { mode: "disabled", requested_level: 0, resolved_level: 0, self_stats: {}, snapshot: {} };
+  }
+  const bundle = hdBundleOverride !== void 0 ? hdBundleOverride : typeof hdReadBundle === "function" ? hdReadBundle(nk) : null;
+  if (!bundle || typeof hdValidateBundle === "function" && hdValidateBundle(bundle)) {
+    throw Error("DOMAIN_CATALOG_UNAVAILABLE");
+  }
+  const kit = bundle.kits.find((k) => k.hero_id === demonHeroId);
+  if (!kit) {
+    throw Error("DOMAIN_KIT_MISSING:" + demonHeroId);
+  }
+  const maxLvl = Number(bundle.config.max_level || 30);
+  if (mode === "fixed_level") {
+    const lvl = Number(spec.level);
+    if (!Number.isInteger(lvl) || lvl < 1 || lvl > maxLvl) {
+      throw Error("TOWER_DOMAIN_LEVEL_INVALID");
+    }
+    const built = towerBuildDomainSnapshotAtLevel(bundle, demonHeroId, lvl, demonAffinities);
+    return {
+      mode,
+      requested_level: lvl,
+      resolved_level: lvl,
+      self_stats: built.self_stats,
+      snapshot: built.snapshot
+    };
+  }
+  if (mode === "mirror_player") {
+    const userLevel = Number(profile && profile.level || 1);
+    if (userLevel < bundle.config.unlock_user_level || Number(playerHeroLevel || 1) < bundle.config.unlock_hero_level) {
+      return { mode, requested_level: null, resolved_level: 0, self_stats: {}, snapshot: {} };
+    }
+    const progress = typeof hdReadProfileProgress === "function" ? hdReadProfileProgress(profile || {}) : {};
+    const entry = progress[playerHeroId];
+    const resolved = entry && Number.isInteger(entry.level) && entry.level > 0 ? Math.min(maxLvl, entry.level) : 0;
+    if (resolved <= 0) {
+      return { mode, requested_level: null, resolved_level: 0, self_stats: {}, snapshot: {} };
+    }
+    const built = towerBuildDomainSnapshotAtLevel(bundle, demonHeroId, resolved, demonAffinities);
+    return {
+      mode,
+      requested_level: null,
+      resolved_level: resolved,
+      self_stats: built.self_stats,
+      snapshot: built.snapshot
+    };
+  }
+  throw Error("TOWER_DOMAIN_MODE_INVALID");
+}
+function towerEvaluateHeroV2AtLevel(heroRow, level, cap) {
+  if (!heroRow || Number(heroRow.formula_version) !== 2) {
+    throw Error("TOWER_HERO_V2_REQUIRED:" + String(heroRow && heroRow.id || "?"));
+  }
+  const baseAttrs = towerObj(heroRow.attributes);
+  const levelUp = towerObj(heroRow.level_up_stats);
+  const balanceX = towerArr(heroRow.balance_x);
+  const balanceStats = towerObj(heroRow.balance_stats);
+  if (!balanceX.length || cumulativeV2(balanceX, level, cap) < 0) {
+    throw Error("TOWER_HERO_BALANCE_V2_INVALID:" + String(heroRow.id || "?"));
+  }
+  const out = {};
+  for (const k of Object.keys(baseAttrs)) {
+    const v = Number(baseAttrs[k]);
+    if (Number.isFinite(v)) out[k] = towerRound4(v);
+  }
+  for (const stat of Object.keys(levelUp)) {
+    const growth = Number(levelUp[stat]);
+    if (!Number.isFinite(growth) || growth < 0) {
+      throw Error("TOWER_HERO_GROWTH_INVALID:" + stat);
+    }
+    const bands = Array.isArray(balanceStats[stat]) && balanceStats[stat].length ? balanceStats[stat] : balanceX;
+    const factor = cumulativeV2(bands, level, cap);
+    if (factor < 0) {
+      throw Error("TOWER_HERO_BALANCE_STAT_INVALID:" + stat);
+    }
+    const baseVal = Number(baseAttrs[stat] || 0);
+    out[stat] = towerRound4(baseVal + growth * factor);
+  }
+  return out;
+}
+function towerRoundAttributes4(attrs) {
+  const out = {};
+  for (const k of Object.keys(attrs || {})) {
+    const n = Number(attrs[k]);
+    if (Number.isFinite(n)) out[k] = towerRound4(n);
+  }
+  return out;
+}
+function towerBuildDemonAttributes(nk, floorDef, demonHeroRow, demonHeroLevel, tlResolved, domainResolved, catalog, maxHeroLevelOverride) {
+  const cap = maxHeroLevelOverride && maxHeroLevelOverride > 0 ? maxHeroLevelOverride : typeof progressionMaxHeroLevel === "function" ? progressionMaxHeroLevel(nk) : 99;
+  const heroBaseAtLevel = towerEvaluateHeroV2AtLevel(demonHeroRow, demonHeroLevel, cap);
+  const mults = towerObj(floorDef.stat_multipliers);
+  const cdSpeedMul = Number(floorDef.cooldown_speed_multiplier);
+  if (!Number.isFinite(cdSpeedMul) || cdSpeedMul <= 0) {
+    throw Error("TOWER_COOLDOWN_MULTIPLIER_INVALID");
+  }
+  const afterMultipliers = Object.assign({}, heroBaseAtLevel);
+  for (const stat of TOWER_V2_STAT_KEYS) {
+    const m = Number(mults[stat]);
+    if (!Number.isFinite(m) || (TOWER_V2_POSITIVE_STATS[stat] ? m <= 0 : m < 0)) {
+      throw Error("TOWER_STAT_MULTIPLIER_INVALID:" + stat);
+    }
+    const baseVal = Number(heroBaseAtLevel[stat] || 0);
+    afterMultipliers[stat] = towerRound4(baseVal * m);
+  }
+  if (afterMultipliers.attack_range === void 0 || afterMultipliers.attack_range <= 0) {
+    const fallbackRange = Number(demonHeroRow.basic_attack_range || heroBaseAtLevel.attack_range || 500);
+    afterMultipliers.attack_range = towerRound4(fallbackRange * Number(mults.attack_range || 1));
+  }
+  const baseCdMul = Number(afterMultipliers.skill_cooldown_mul || 1);
+  afterMultipliers.skill_cooldown_mul = towerRound4(baseCdMul / cdSpeedMul);
+  const afterThanLuan = Object.assign({}, afterMultipliers);
+  if (tlResolved && tlResolved.resolved_level > 0 && tlResolved.stats) {
+    for (const k of Object.keys(tlResolved.stats)) {
+      const v = Number(tlResolved.stats[k]);
+      if (Number.isFinite(v)) afterThanLuan[k] = towerRound4(v);
+    }
+  }
+  const prog = towerObj(catalog && catalog.progression);
+  const elementCfg = towerObj(prog.element_combat);
+  const cpCfg = towerObj(prog.combat_power);
+  let finalRaw = Object.assign({}, afterThanLuan);
+  if (domainResolved && domainResolved.resolved_level > 0 && domainResolved.self_stats && Object.keys(domainResolved.self_stats).length) {
+    finalRaw = typeof hdApplyStatsToAttributes === "function" ? hdApplyStatsToAttributes(afterThanLuan, domainResolved.self_stats, elementCfg, cpCfg) : afterThanLuan;
+  }
+  const finalAttributes = towerRoundAttributes4(finalRaw);
+  if (!(finalAttributes.hp > 0) || !(finalAttributes.atk > 0) || !(finalAttributes.attack_speed > 0)) {
+    throw Error("TOWER_DEMON_ATTRIBUTES_INVALID");
+  }
+  return {
+    hero_base_at_level: heroBaseAtLevel,
+    after_multipliers: afterMultipliers,
+    after_than_luan: afterThanLuan,
+    final_attributes: finalAttributes
+  };
+}
+function towerComputeExpAmount(nk, reward, userLevel, floor, rewardRules, cachedNextExp) {
+  var _a, _b, _c, _d, _e, _f, _g, _h, _i, _j;
+  const maxUserLvl = cachedNextExp !== void 0 ? 999 : typeof progressionMaxUserLevel === "function" ? progressionMaxUserLevel(nk) : 99;
+  if (!Number.isInteger(userLevel) || userLevel < 1 || userLevel > maxUserLvl) {
+    throw Error("TOWER_PROFILE_LEVEL_INVALID");
+  }
+  const rules = towerObj(rewardRules);
+  const preset = String(reward.formula || rules.exp_preset || "current_level_floor_percent");
+  const step = Math.max(1, Math.floor(Number((_b = (_a = reward.round_step) != null ? _a : rules.exp_round_step) != null ? _b : 5e3) || 5e3));
+  const minAmount = Math.max(0, Math.floor(Number((_d = (_c = reward.min_amount) != null ? _c : rules.exp_min_amount) != null ? _d : 0) || 0));
+  let computed = 0;
+  if (preset === "fixed_exp") {
+    const fixed = Number((_f = (_e = reward.amount) != null ? _e : rules.exp_fixed_amount) != null ? _f : 0);
+    if (!Number.isFinite(fixed) || fixed < 0) throw Error("TOWER_REWARD_INVALID");
+    computed = Math.floor(fixed);
+  } else if (preset === "level_percent_exp") {
+    const nextExp = cachedNextExp !== void 0 ? cachedNextExp : progressionNextUserExp(nk, userLevel);
+    const pct = Number((_h = (_g = reward.percent) != null ? _g : rules.exp_level_percent) != null ? _h : 0);
+    if (!Number.isFinite(pct) || pct < 0 || pct > 1e3) throw Error("TOWER_REWARD_INVALID");
+    const raw = nextExp * (pct / 100);
+    computed = step > 1 ? Math.ceil(raw / step) * step : Math.ceil(raw);
+  } else if (preset === "current_level_floor_percent") {
+    const nextExp = cachedNextExp !== void 0 ? cachedNextExp : progressionNextUserExp(nk, userLevel);
+    const factor = Number((_j = (_i = reward.factor) != null ? _i : rules.exp_factor) != null ? _j : 5e-3);
+    if (!Number.isFinite(factor) || factor < 0) throw Error("TOWER_REWARD_INVALID");
+    const raw = nextExp * factor * userLevel * floor / 100;
+    computed = step > 1 ? Math.ceil(raw / step) * step : Math.ceil(raw);
+  } else {
+    throw Error("TOWER_REWARD_FORMULA_INVALID");
+  }
+  const finalAmt = Math.max(minAmount, computed);
+  if (!Number.isSafeInteger(finalAmt) || finalAmt < 0) throw Error("TOWER_REWARD_INVALID");
+  return finalAmt;
+}
+function towerResolveRewards(nk, rewards, profile, floor, rewardRules, itemCatalogMap, cachedNextExp) {
+  if (!Array.isArray(rewards)) throw Error("TOWER_REWARD_INVALID");
+  const userLevel = Number(profile && profile.level || 1);
+  return rewards.map((r) => {
+    if (!r || typeof r !== "object" || ["exp", "gold", "gems", "item"].indexOf(String(r.kind)) < 0) {
+      throw Error("TOWER_REWARD_INVALID");
+    }
+    const kind = String(r.kind);
+    const amount = kind === "exp" ? towerComputeExpAmount(nk, r, userLevel, floor, rewardRules, cachedNextExp) : Number(r.amount);
+    if (!Number.isSafeInteger(amount) || amount < 0 || kind === "item" && (!r.item_id || typeof r.item_id !== "string")) {
+      throw Error("TOWER_REWARD_INVALID");
+    }
+    const entry = Object.assign({}, r, {
+      amount,
+      label: kind === "exp" ? `${amount} EXP` : typeof r.label === "string" && r.label.trim() ? r.label : `${amount} ${kind}`
+    });
+    if (kind === "item" && itemCatalogMap && itemCatalogMap[r.item_id]) {
+      const meta = itemCatalogMap[r.item_id];
+      entry.item_name = String(meta.display_name || meta.name || r.item_id);
+      entry.icon_id = String(meta.icon_id || r.item_id);
+      entry.rarity = String(meta.rarity || "common");
+    }
+    return entry;
+  });
+}
+function towerLoadValidationCatalogs(nk) {
+  const heroRows = nk.sqlQuery("SELECT * FROM game_heroes ORDER BY id", []).map(processHero);
+  const heroesById = {};
+  for (const h of heroRows) heroesById[String(h.id)] = h;
+  const itemRows = nk.sqlQuery("SELECT id, display_name, icon_id, rarity, category AS type FROM game_items ORDER BY sort_order, id", []);
+  const itemsById = {};
+  for (const it of itemRows) itemsById[String(it.id)] = it;
+  const skillRows = nk.sqlQuery("SELECT * FROM game_skills ORDER BY id", []).map(processSkill);
+  const skillsById = {};
+  for (const sk of skillRows) skillsById[String(sk.id)] = sk;
+  let thanLuanMax = 50;
+  try {
+    const tl = thanLuanConfig(nk);
+    if (tl && Number.isInteger(Number(tl.max_level))) thanLuanMax = Number(tl.max_level);
+  } catch (_) {
+  }
+  const domainBundle = typeof hdReadBundle === "function" ? hdReadBundle(nk) : null;
+  const domainKitsByHero = {};
+  if (domainBundle && Array.isArray(domainBundle.kits)) {
+    for (const k of domainBundle.kits) domainKitsByHero[k.hero_id] = k;
+  }
+  const maxHeroLevel = typeof progressionMaxHeroLevel === "function" ? progressionMaxHeroLevel(nk) : 99;
+  const maxUserLevel = typeof progressionMaxUserLevel === "function" ? progressionMaxUserLevel(nk) : 99;
+  return { heroesById, itemsById, skillsById, thanLuanMax, domainBundle, domainKitsByHero, maxHeroLevel, maxUserLevel };
+}
+function towerValidateConfig(nk, rawConfig, opts) {
+  var _a, _b, _c;
+  const errors = [];
+  const warnings = [];
+  const err = (path, code, message) => errors.push({ path, code, message });
+  const warn = (path, code, message) => warnings.push({ path, code, message });
+  if (!rawConfig || typeof rawConfig !== "object" || Array.isArray(rawConfig)) {
+    err("", "INVALID_CONFIG", "C\u1EA5u h\xECnh T\xE2m Ma Th\xE1p ph\u1EA3i l\xE0 object JSON.");
+    return { valid: false, errors, warnings };
+  }
+  const cfg = rawConfig;
+  if (Number(cfg.schema_version) !== 2) {
+    err("schema_version", "INVALID_SCHEMA_VERSION", "schema_version ph\u1EA3i b\u1EB1ng 2.");
+  }
+  const settings = towerObj(cfg.settings);
+  if (typeof settings.enabled !== "boolean") {
+    err("settings.enabled", "INVALID_TYPE", "settings.enabled ph\u1EA3i l\xE0 boolean.");
+  }
+  const dailyTickets = Number(settings.daily_tickets);
+  const ticketCap = Number(settings.ticket_cap);
+  if (!Number.isInteger(dailyTickets) || dailyTickets < 0 || dailyTickets > 100) {
+    err("settings.daily_tickets", "INVALID_RANGE", "S\u1ED1 l\u01B0\u1EE3t m\u1ED7i ng\xE0y ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn trong 0..100.");
+  }
+  if (!Number.isInteger(ticketCap) || ticketCap < 1 || ticketCap > 100 || Number.isInteger(dailyTickets) && ticketCap < dailyTickets) {
+    err("settings.ticket_cap", "INVALID_RANGE", "Tr\u1EA7n l\u01B0\u1EE3t ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn 1..100 v\xE0 >= s\u1ED1 l\u01B0\u1EE3t m\u1ED7i ng\xE0y.");
+  }
+  const arena = towerObj(cfg.arena);
+  const ws = arena.world_size;
+  if (!Array.isArray(ws) || ws.length !== 2 || ws.some((v) => !Number.isFinite(Number(v)) || Number(v) > 1e4) || Number(ws[0]) < 720 || Number(ws[1]) < 1280) {
+    err("arena.world_size", "INVALID_ARENA", "world_size ph\u1EA3i g\u1ED3m 2 s\u1ED1 >= [720, 1280] v\xE0 <= 10000.");
+  } else {
+    const edge = Number(arena.edge_margin);
+    const gap = Number(arena.spawn_gap);
+    if (!Number.isFinite(edge) || edge <= 0 || edge >= Math.min(Number(ws[0]), Number(ws[1])) / 4) {
+      err("arena.edge_margin", "INVALID_ARENA", "edge_margin kh\xF4ng h\u1EE3p l\u1EC7 so v\u1EDBi k\xEDch th\u01B0\u1EDBc \u0111\u1EA5u tr\u01B0\u1EDDng.");
+    }
+    if (!Number.isFinite(gap) || gap <= 0 || gap >= Number(ws[1]) - 2 * edge) {
+      err("arena.spawn_gap", "INVALID_ARENA", "spawn_gap kh\xF4ng h\u1EE3p l\u1EC7 so v\u1EDBi k\xEDch th\u01B0\u1EDBc \u0111\u1EA5u tr\u01B0\u1EDDng.");
+    }
+  }
+  const prep = towerObj(cfg.preparation);
+  const combatLevel = Number(prep.combat_level);
+  const upgradeCount = Number(prep.upgrade_count);
+  const countdownSec = Number(prep.countdown_sec);
+  if (!Number.isInteger(combatLevel) || combatLevel < 1 || combatLevel > 100) {
+    err("preparation.combat_level", "INVALID_PREP", "combat_level ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn trong 1..100.");
+  }
+  if (!Number.isInteger(upgradeCount) || upgradeCount < 1 || upgradeCount > 50) {
+    err("preparation.upgrade_count", "INVALID_PREP", "upgrade_count ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn trong 1..50.");
+  }
+  if (!Number.isFinite(countdownSec) || countdownSec < 0 || countdownSec > 30) {
+    err("preparation.countdown_sec", "INVALID_PREP", "countdown_sec ph\u1EA3i trong 0..30 gi\xE2y.");
+  }
+  if (!Array.isArray(prep.supports) || prep.supports.length < 5) {
+    err("preparation.supports", "INVALID_SUPPORTS", "C\u1EA7n \xEDt nh\u1EA5t 5 th\u1EBB h\u1ED7 tr\u1EE3 chu\u1EA9n b\u1ECB h\u1EE3p l\u1EC7.");
+  } else {
+    const seenSupports = {};
+    prep.supports.forEach((c, idx) => {
+      if (!towerSupportValid(c)) {
+        err(`preparation.supports[${idx}]`, "INVALID_SUPPORT", `Th\u1EBB h\u1ED7 tr\u1EE3 t\u1EA1i v\u1ECB tr\xED ${idx} kh\xF4ng h\u1EE3p l\u1EC7.`);
+      } else if (seenSupports[c.id]) {
+        err(`preparation.supports[${idx}].id`, "DUPLICATE_SUPPORT", `Tr\xF9ng ID th\u1EBB h\u1ED7 tr\u1EE3 '${c.id}'.`);
+      } else {
+        seenSupports[c.id] = true;
+      }
+    });
+  }
+  const rules = towerObj(cfg.combat_rules);
+  const dmgMul = Number(rules.damage_multiplier);
+  if (rules.damage_multiplier === void 0 || rules.damage_multiplier === null || rules.damage_multiplier === "" || !Number.isFinite(dmgMul) || dmgMul <= 0 || dmgMul > 1) {
+    err("combat_rules.damage_multiplier", "INVALID_DAMAGE_MULTIPLIER", "T\u1EF7 l\u1EC7 s\xE1t th\u01B0\u01A1ng to\xE0n th\xE1p ph\u1EA3i > 0% v\xE0 <= 100% (h\u1EC7 s\u1ED1 trong (0, 1]).");
+  }
+  if (rules.frenzy_after_sec !== void 0 && (!Number.isFinite(Number(rules.frenzy_after_sec)) || Number(rules.frenzy_after_sec) < 0)) {
+    err("combat_rules.frenzy_after_sec", "INVALID_COMBAT_RULES", "frenzy_after_sec ph\u1EA3i >= 0.");
+  }
+  if (rules.frenzy_atk_per_sec !== void 0 && (!Number.isFinite(Number(rules.frenzy_atk_per_sec)) || Number(rules.frenzy_atk_per_sec) < 0)) {
+    err("combat_rules.frenzy_atk_per_sec", "INVALID_COMBAT_RULES", "frenzy_atk_per_sec ph\u1EA3i >= 0.");
+  }
+  if (rules.frenzy_resist_per_sec !== void 0 && (!Number.isFinite(Number(rules.frenzy_resist_per_sec)) || Number(rules.frenzy_resist_per_sec) < 0)) {
+    err("combat_rules.frenzy_resist_per_sec", "INVALID_COMBAT_RULES", "frenzy_resist_per_sec ph\u1EA3i >= 0.");
+  }
+  if (rules.frenzy_resist_cap !== void 0 && (!Number.isFinite(Number(rules.frenzy_resist_cap)) || Number(rules.frenzy_resist_cap) < 0 || Number(rules.frenzy_resist_cap) > 100)) {
+    err("combat_rules.frenzy_resist_cap", "INVALID_COMBAT_RULES", "frenzy_resist_cap ph\u1EA3i trong 0..100.");
+  }
+  if (rules.frenzy_control_resist_per_sec !== void 0 && (!Number.isFinite(Number(rules.frenzy_control_resist_per_sec)) || Number(rules.frenzy_control_resist_per_sec) < 0)) {
+    err("combat_rules.frenzy_control_resist_per_sec", "INVALID_COMBAT_RULES", "frenzy_control_resist_per_sec ph\u1EA3i >= 0.");
+  }
+  const rewardRules = towerObj(cfg.reward_rules);
+  const expPreset = String(rewardRules.exp_preset || "current_level_floor_percent");
+  if (TOWER_V2_EXP_PRESETS.indexOf(expPreset) < 0) {
+    err("reward_rules.exp_preset", "INVALID_REWARD_RULES", `Preset EXP '${expPreset}' kh\xF4ng h\u1EE3p l\u1EC7.`);
+  }
+  if (rewardRules.exp_factor !== void 0 && (!Number.isFinite(Number(rewardRules.exp_factor)) || Number(rewardRules.exp_factor) < 0)) {
+    err("reward_rules.exp_factor", "INVALID_REWARD_RULES", "exp_factor ph\u1EA3i >= 0.");
+  }
+  if (rewardRules.exp_round_step !== void 0 && (!Number.isInteger(Number(rewardRules.exp_round_step)) || Number(rewardRules.exp_round_step) < 1)) {
+    err("reward_rules.exp_round_step", "INVALID_REWARD_RULES", "exp_round_step ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn >= 1.");
+  }
+  if (rewardRules.exp_min_amount !== void 0 && (!Number.isInteger(Number(rewardRules.exp_min_amount)) || Number(rewardRules.exp_min_amount) < 0)) {
+    err("reward_rules.exp_min_amount", "INVALID_REWARD_RULES", "exp_min_amount ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn >= 0.");
+  }
+  const floors = cfg.floors;
+  if (!Array.isArray(floors) || floors.length < 1 || floors.length > 200) {
+    err("floors", "INVALID_FLOORS", "Danh s\xE1ch t\u1EA7ng ph\u1EA3i c\xF3 t\u1EEB 1 \u0111\u1EBFn 200 t\u1EA7ng.");
+    return { valid: false, errors, warnings };
+  }
+  if ((opts == null ? void 0 : opts.checkFloorReduction) && opts.liveConfig && Array.isArray(opts.liveConfig.floors) && floors.length < opts.liveConfig.floors.length) {
+    err("floors", "FLOOR_COUNT_REDUCTION_BLOCKED", `Kh\xF4ng \u0111\u01B0\u1EE3c gi\u1EA3m s\u1ED1 t\u1EA7ng (${opts.liveConfig.floors.length} \u2192 ${floors.length}) khi ch\u01B0a c\xF3 ph\u01B0\u01A1ng \xE1n b\u1EA3o to\xE0n ti\u1EBFn \u0111\u1ED9 v\u01B0\u1EE3t tr\u1EA7n m\u1EDBi.`);
+  }
+  const catalogs = (opts == null ? void 0 : opts.catalogs) || towerLoadValidationCatalogs(nk);
+  const domainMax = catalogs.domainBundle ? Number(catalogs.domainBundle.config.max_level || 30) : 30;
+  const seenFloors = {};
+  let prevPowerIndex = null;
+  for (let i = 0; i < floors.length; i++) {
+    const f = floors[i];
+    const prefix = `floors[${i}]`;
+    if (!f || typeof f !== "object" || Array.isArray(f)) {
+      err(prefix, "INVALID_FLOOR", `T\u1EA7ng \u1EDF v\u1ECB tr\xED ${i} kh\xF4ng h\u1EE3p l\u1EC7.`);
+      continue;
+    }
+    const floorNum = Number(f.floor);
+    if (!Number.isInteger(floorNum) || floorNum !== i + 1 || seenFloors[floorNum]) {
+      err(`${prefix}.floor`, "FLOOR_SEQUENCE_INVALID", `S\u1ED1 t\u1EA7ng ph\u1EA3i li\xEAn t\u1EE5c 1..${floors.length} (l\u1ED7i t\u1EA1i v\u1ECB tr\xED ${i}, nh\u1EADn '${f.floor}').`);
+    } else {
+      seenFloors[floorNum] = true;
+    }
+    const heroId = typeof f.hero_id === "string" ? f.hero_id.trim() : "";
+    const hero = catalogs.heroesById[heroId];
+    if (!heroId || !hero) {
+      err(`${prefix}.hero_id`, "HERO_NOT_FOUND", `T\u1EA7ng ${floorNum}: hero_id '${heroId}' kh\xF4ng t\u1ED3n t\u1EA1i trong Hero Catalog.`);
+    } else {
+      if (Number(hero.formula_version) !== 2) {
+        err(`${prefix}.hero_id`, "HERO_NOT_V2", `T\u1EA7ng ${floorNum}: hero '${heroId}' ph\u1EA3i d\xF9ng Stat Engine V2 (formula_version = 2).`);
+      }
+      const skillPool = towerArr(hero.skill_pool).map((s) => typeof s === "string" ? s : String(s && (s.skill_id || s.id) || ""));
+      const starting = towerArr(hero.starting_skills).map((s) => typeof s === "string" ? s : String(s && (s.skill_id || s.id) || ""));
+      const hasValidStart = starting.some((sid) => !!sid && !!catalogs.skillsById[sid] && (skillPool.length === 0 || skillPool.indexOf(sid) >= 0));
+      if (!hasValidStart) {
+        err(`${prefix}.hero_id`, "HERO_NO_STARTING_SKILL", `T\u1EA7ng ${floorNum}: hero '${heroId}' thi\u1EBFu k\u1EF9 n\u0103ng m\u1EDF \u0111\u1EA7u h\u1EE3p l\u1EC7.`);
+      }
+    }
+    const hl = towerObj(f.hero_level);
+    const hlMode = String(hl.mode || "");
+    if (hlMode !== "mirror_player" && hlMode !== "fixed_level") {
+      err(`${prefix}.hero_level.mode`, "INVALID_MODE", `T\u1EA7ng ${floorNum}: ch\u1EBF \u0111\u1ED9 c\u1EA5p hero ph\u1EA3i l\xE0 'mirror_player' ho\u1EB7c 'fixed_level'.`);
+    } else if (hlMode === "fixed_level") {
+      const lvl = Number(hl.level);
+      if (!Number.isInteger(lvl) || lvl < 1 || lvl > catalogs.maxHeroLevel) {
+        err(`${prefix}.hero_level.level`, "INVALID_LEVEL", `T\u1EA7ng ${floorNum}: c\u1EA5p hero c\u1ED1 \u0111\u1ECBnh ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn 1..${catalogs.maxHeroLevel}.`);
+      }
+    } else if (hl.level !== null && hl.level !== void 0) {
+      err(`${prefix}.hero_level.level`, "INVALID_LEVEL", `T\u1EA7ng ${floorNum}: \u1EDF ch\u1EBF \u0111\u1ED9 mirror_player, hero_level.level ph\u1EA3i l\xE0 null.`);
+    }
+    const sm = towerObj(f.stat_multipliers);
+    for (const stat of TOWER_V2_STAT_KEYS) {
+      const val = Number(sm[stat]);
+      const rawVal = sm[stat];
+      if (rawVal === void 0 || rawVal === null || !Number.isFinite(val)) {
+        err(`${prefix}.stat_multipliers.${stat}`, "INVALID_MULTIPLIER", `T\u1EA7ng ${floorNum}: h\u1EC7 s\u1ED1 '${stat}' ph\u1EA3i l\xE0 s\u1ED1 h\u1EEFu h\u1EA1n.`);
+      } else if (TOWER_V2_POSITIVE_STATS[stat] && val <= 0) {
+        err(`${prefix}.stat_multipliers.${stat}`, "NON_POSITIVE_MULTIPLIER", `T\u1EA7ng ${floorNum}: h\u1EC7 s\u1ED1 '${stat}' ph\u1EA3i > 0.`);
+      } else if (!TOWER_V2_POSITIVE_STATS[stat] && val < 0) {
+        err(`${prefix}.stat_multipliers.${stat}`, "NEGATIVE_MULTIPLIER", `T\u1EA7ng ${floorNum}: h\u1EC7 s\u1ED1 '${stat}' ph\u1EA3i >= 0.`);
+      }
+    }
+    const cdm = Number(f.cooldown_speed_multiplier);
+    if (!Number.isFinite(cdm) || cdm <= 0) {
+      err(`${prefix}.cooldown_speed_multiplier`, "INVALID_COOLDOWN_MUL", `T\u1EA7ng ${floorNum}: cooldown_speed_multiplier ph\u1EA3i > 0.`);
+    }
+    const tl = towerObj(f.than_luan);
+    const tlMode = String(tl.mode || "");
+    if (["disabled", "mirror_player", "fixed_level"].indexOf(tlMode) < 0) {
+      err(`${prefix}.than_luan.mode`, "INVALID_MODE", `T\u1EA7ng ${floorNum}: ch\u1EBF \u0111\u1ED9 Th\u1EA7n Lu\xE2n kh\xF4ng h\u1EE3p l\u1EC7.`);
+    } else if (tlMode === "disabled" && Number((_a = tl.level) != null ? _a : 0) !== 0) {
+      err(`${prefix}.than_luan.level`, "INVALID_LEVEL", `T\u1EA7ng ${floorNum}: Th\u1EA7n Lu\xE2n disabled ph\u1EA3i c\xF3 level = 0.`);
+    } else if (tlMode === "mirror_player" && tl.level !== null && tl.level !== void 0) {
+      err(`${prefix}.than_luan.level`, "INVALID_LEVEL", `T\u1EA7ng ${floorNum}: Th\u1EA7n Lu\xE2n mirror_player ph\u1EA3i c\xF3 level = null.`);
+    } else if (tlMode === "fixed_level") {
+      const lvl = Number(tl.level);
+      if (!Number.isInteger(lvl) || lvl < 1 || lvl > catalogs.thanLuanMax) {
+        err(`${prefix}.than_luan.level`, "INVALID_LEVEL", `T\u1EA7ng ${floorNum}: c\u1EA5p Th\u1EA7n Lu\xE2n c\u1ED1 \u0111\u1ECBnh ph\u1EA3i trong 1..${catalogs.thanLuanMax}.`);
+      }
+    }
+    const dm = towerObj(f.domain);
+    const dmMode = String(dm.mode || "");
+    if (["disabled", "mirror_player", "fixed_level"].indexOf(dmMode) < 0) {
+      err(`${prefix}.domain.mode`, "INVALID_MODE", `T\u1EA7ng ${floorNum}: ch\u1EBF \u0111\u1ED9 L\u0129nh V\u1EF1c kh\xF4ng h\u1EE3p l\u1EC7.`);
+    } else if (dmMode === "disabled") {
+      if (Number((_b = dm.level) != null ? _b : 0) !== 0) {
+        err(`${prefix}.domain.level`, "INVALID_LEVEL", `T\u1EA7ng ${floorNum}: L\u0129nh V\u1EF1c disabled ph\u1EA3i c\xF3 level = 0.`);
+      }
+    } else {
+      if (!catalogs.domainBundle) {
+        err(`${prefix}.domain`, "DOMAIN_CATALOG_MISSING", `T\u1EA7ng ${floorNum}: catalog L\u0129nh V\u1EF1c ch\u01B0a s\u1EB5n s\xE0ng.`);
+      } else if (heroId && !catalogs.domainKitsByHero[heroId]) {
+        err(`${prefix}.domain`, "DOMAIN_KIT_MISSING", `T\u1EA7ng ${floorNum}: hero '${heroId}' ch\u01B0a c\xF3 b\u1ED9 L\u0129nh V\u1EF1c trong catalog.`);
+      }
+      if (dmMode === "mirror_player" && dm.level !== null && dm.level !== void 0) {
+        err(`${prefix}.domain.level`, "INVALID_LEVEL", `T\u1EA7ng ${floorNum}: L\u0129nh V\u1EF1c mirror_player ph\u1EA3i c\xF3 level = null.`);
+      } else if (dmMode === "fixed_level") {
+        const lvl = Number(dm.level);
+        if (!Number.isInteger(lvl) || lvl < 1 || lvl > domainMax) {
+          err(`${prefix}.domain.level`, "INVALID_LEVEL", `T\u1EA7ng ${floorNum}: c\u1EA5p L\u0129nh V\u1EF1c c\u1ED1 \u0111\u1ECBnh ph\u1EA3i trong 1..${domainMax}.`);
+        }
+      }
+    }
+    for (const rKey of ["first_rewards", "repeat_rewards"]) {
+      const list = f[rKey];
+      if (!Array.isArray(list) || list.length === 0) {
+        err(`${prefix}.${rKey}`, "EMPTY_REWARDS", `T\u1EA7ng ${floorNum}: ${rKey} kh\xF4ng \u0111\u01B0\u1EE3c r\u1ED7ng.`);
+        continue;
+      }
+      list.forEach((r, rIdx) => {
+        const rPath = `${prefix}.${rKey}[${rIdx}]`;
+        if (!r || typeof r !== "object") {
+          err(rPath, "INVALID_REWARD", `D\xF2ng th\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7.`);
+          return;
+        }
+        const kind = String(r.kind || "");
+        if (["exp", "gold", "gems", "item"].indexOf(kind) < 0) {
+          err(`${rPath}.kind`, "INVALID_REWARD_KIND", `Lo\u1EA1i th\u01B0\u1EDFng '${kind}' kh\xF4ng h\u1EE3p l\u1EC7.`);
+          return;
+        }
+        if (typeof r.label !== "string" || !r.label.trim()) {
+          err(`${rPath}.label`, "INVALID_REWARD_LABEL", `Thi\u1EBFu nh\xE3n hi\u1EC3n th\u1ECB cho ph\u1EA7n th\u01B0\u1EDFng.`);
+        }
+        if (kind === "exp") {
+          const formula = String(r.formula || expPreset);
+          if (TOWER_V2_EXP_PRESETS.indexOf(formula) < 0) {
+            err(`${rPath}.formula`, "INVALID_EXP_FORMULA", `C\xF4ng th\u1EE9c EXP '${formula}' kh\xF4ng h\u1EE3p l\u1EC7.`);
+          }
+          if (formula === "fixed_exp" && (!Number.isSafeInteger(Number(r.amount)) || Number(r.amount) < 0)) {
+            err(`${rPath}.amount`, "INVALID_REWARD_AMOUNT", `EXP c\u1ED1 \u0111\u1ECBnh ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn >= 0.`);
+          }
+        } else {
+          const amt = Number(r.amount);
+          if (!Number.isSafeInteger(amt) || amt <= 0) {
+            err(`${rPath}.amount`, "INVALID_REWARD_AMOUNT", `S\u1ED1 l\u01B0\u1EE3ng th\u01B0\u1EDFng ph\u1EA3i l\xE0 s\u1ED1 nguy\xEAn d\u01B0\u01A1ng.`);
+          }
+          if (kind === "item") {
+            const itemId = String(r.item_id || "").trim();
+            if (!itemId || !catalogs.itemsById[itemId]) {
+              err(`${rPath}.item_id`, "ITEM_NOT_FOUND", `V\u1EADt ph\u1EA9m '${itemId}' kh\xF4ng t\u1ED3n t\u1EA1i trong catalog.`);
+            }
+          }
+        }
+      });
+    }
+    const hpM = Number(sm.hp || 0);
+    const atkM = Number(sm.atk || 0);
+    const spdM = Number(sm.attack_speed || 0);
+    const powerIdx = hpM * atkM * Math.max(0.1, spdM);
+    if (prevPowerIndex !== null && prevPowerIndex > 0 && powerIdx > 0) {
+      const ratio = powerIdx / prevPowerIndex;
+      if (ratio > 1.75 || ratio < 0.6) {
+        warn(`${prefix}.stat_multipliers`, "POWER_JUMP_WARNING", `T\u1EA7ng ${floorNum}: bi\u1EBFn \u0111\u1ED9ng ch\u1EC9 s\u1ED1 s\u1EE9c m\u1EA1nh l\u1EDBn so v\u1EDBi t\u1EA7ng ${floorNum - 1} (${Math.round((ratio - 1) * 100)}%).`);
+      }
+    }
+    prevPowerIndex = powerIdx;
+  }
+  if ((opts == null ? void 0 : opts.liveConfig) && opts.liveConfig.combat_rules) {
+    const oldPct = towerRound4(Number((_c = opts.liveConfig.combat_rules.damage_multiplier) != null ? _c : 0.5) * 100);
+    const newPct = towerRound4(dmgMul * 100);
+    if (Number.isFinite(oldPct) && Number.isFinite(newPct) && oldPct !== newPct) {
+      warn("combat_rules.damage_multiplier", "DAMAGE_MULTIPLIER_CHANGED", `T\u1EF7 l\u1EC7 s\xE1t th\u01B0\u01A1ng to\xE0n th\xE1p thay \u0111\u1ED5i: ${oldPct}% \u2192 ${newPct}%.`);
+    }
+  }
+  return { valid: errors.length === 0, errors, warnings };
+}
+function towerDiffConfigs(liveConfig, draftConfig) {
+  if (!liveConfig) {
+    return {
+      has_changes: true,
+      initial_publish: true,
+      damage_multiplier_change: null,
+      settings_changed: true,
+      arena_changed: true,
+      preparation_changed: true,
+      combat_rules_changed: true,
+      reward_rules_changed: true,
+      floors_added: Array.isArray(draftConfig.floors) ? draftConfig.floors.length : 0,
+      floors_removed: 0,
+      floors_changed: []
+    };
+  }
+  const oldDmg = Number(liveConfig.combat_rules && liveConfig.combat_rules.damage_multiplier !== void 0 ? liveConfig.combat_rules.damage_multiplier : 0.5);
+  const newDmg = Number(draftConfig.combat_rules && draftConfig.combat_rules.damage_multiplier !== void 0 ? draftConfig.combat_rules.damage_multiplier : 0.5);
+  const damageMultiplierChange = oldDmg !== newDmg ? {
+    from_multiplier: oldDmg,
+    to_multiplier: newDmg,
+    from_pct: towerRound4(oldDmg * 100),
+    to_pct: towerRound4(newDmg * 100),
+    label: `${towerRound4(oldDmg * 100)}% \u2192 ${towerRound4(newDmg * 100)}%`
+  } : null;
+  const settingsChanged = JSON.stringify(liveConfig.settings || {}) !== JSON.stringify(draftConfig.settings || {});
+  const arenaChanged = JSON.stringify(liveConfig.arena || {}) !== JSON.stringify(draftConfig.arena || {});
+  const preparationChanged = JSON.stringify(liveConfig.preparation || {}) !== JSON.stringify(draftConfig.preparation || {});
+  const combatRulesChanged = JSON.stringify(liveConfig.combat_rules || {}) !== JSON.stringify(draftConfig.combat_rules || {});
+  const rewardRulesChanged = JSON.stringify(liveConfig.reward_rules || {}) !== JSON.stringify(draftConfig.reward_rules || {});
+  const liveFloors = Array.isArray(liveConfig.floors) ? liveConfig.floors : [];
+  const draftFloors = Array.isArray(draftConfig.floors) ? draftConfig.floors : [];
+  const floorsChanged = [];
+  const commonLen = Math.min(liveFloors.length, draftFloors.length);
+  for (let i = 0; i < commonLen; i++) {
+    const a = liveFloors[i] || {};
+    const b = draftFloors[i] || {};
+    const fields = [];
+    for (const k of ["hero_id", "hero_level", "stat_multipliers", "cooldown_speed_multiplier", "than_luan", "domain", "first_rewards", "repeat_rewards"]) {
+      if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) fields.push(k);
+    }
+    if (fields.length) {
+      const parts = [];
+      if (fields.indexOf("hero_id") >= 0) parts.push(`Hero: ${a.hero_id} \u2192 ${b.hero_id}`);
+      if (fields.indexOf("stat_multipliers") >= 0 || fields.indexOf("cooldown_speed_multiplier") >= 0) parts.push("H\u1EC7 s\u1ED1 ch\u1EC9 s\u1ED1");
+      if (fields.indexOf("than_luan") >= 0) parts.push("Th\u1EA7n Lu\xE2n");
+      if (fields.indexOf("domain") >= 0) parts.push("L\u0129nh V\u1EF1c");
+      if (fields.indexOf("first_rewards") >= 0 || fields.indexOf("repeat_rewards") >= 0) parts.push("Ph\u1EA7n th\u01B0\u1EDFng");
+      if (fields.indexOf("hero_level") >= 0) parts.push("C\u1EA5p Hero");
+      floorsChanged.push({ floor: Number(b.floor || i + 1), fields, summary: parts.join(", ") });
+    }
+  }
+  const floorsAdded = Math.max(0, draftFloors.length - liveFloors.length);
+  const floorsRemoved = Math.max(0, liveFloors.length - draftFloors.length);
+  const hasChanges = Boolean(
+    settingsChanged || arenaChanged || preparationChanged || combatRulesChanged || rewardRulesChanged || floorsAdded > 0 || floorsRemoved > 0 || floorsChanged.length > 0
+  );
+  return {
+    has_changes: hasChanges,
+    initial_publish: false,
+    damage_multiplier_change: damageMultiplierChange,
+    settings_changed: settingsChanged,
+    arena_changed: arenaChanged,
+    preparation_changed: preparationChanged,
+    combat_rules_changed: combatRulesChanged,
+    reward_rules_changed: rewardRulesChanged,
+    floors_added: floorsAdded,
+    floors_removed: floorsRemoved,
+    floors_changed: floorsChanged
+  };
+}
+function towerEnsureDraftRow(nk) {
+  createTrialTowerAdminTables(nk);
+  const live = towerReadLiveConfig(nk);
+  if (!live.config) {
+    throw Error("TRIAL_TOWER_CONFIG_MISSING");
+  }
+  let releaseId = live.releaseId;
+  const relRows = nk.sqlQuery("SELECT release_id FROM admin_trial_tower_releases ORDER BY seq DESC LIMIT 1", []);
+  if (relRows.length && relRows[0].release_id) {
+    releaseId = String(relRows[0].release_id);
+  } else {
+    releaseId = releaseId || "tt_v2_initial";
+    nk.sqlExec(
+      `INSERT INTO admin_trial_tower_releases (release_id, revision, config, diff_summary, reason, published_by, is_rollback)
+             VALUES ($1, 1, $2::jsonb, '{"initial_publish":true}'::jsonb, 'Kh\u1EDFi t\u1EA1o c\u1EA5u h\xECnh T\xE2m Ma Th\xE1p V2', 'system', FALSE)
+             ON CONFLICT (release_id) DO NOTHING`,
+      [releaseId, JSON.stringify(live.config)]
+    );
+  }
+  const draftRows = nk.sqlQuery(
+    "SELECT config, revision, base_release_id, updated_by, updated_at::text AS updated_at FROM admin_trial_tower_draft WHERE id = 'default'",
+    []
+  );
+  if (!draftRows.length) {
+    nk.sqlExec(
+      `INSERT INTO admin_trial_tower_draft (id, config, revision, base_release_id, updated_by, updated_at)
+             VALUES ('default', $1::jsonb, 1, $2, 'system', NOW())
+             ON CONFLICT (id) DO NOTHING`,
+      [JSON.stringify(live.config), releaseId]
+    );
+    return {
+      liveConfig: live.config,
+      draftConfig: JSON.parse(JSON.stringify(live.config)),
+      revision: 1,
+      releaseId,
+      baseReleaseId: releaseId,
+      updatedBy: "system",
+      updatedAt: (/* @__PURE__ */ new Date()).toISOString()
+    };
+  }
+  const row = draftRows[0];
+  return {
+    liveConfig: live.config,
+    draftConfig: parseJsonb(row.config),
+    revision: Number(row.revision || 1),
+    releaseId,
+    baseReleaseId: String(row.base_release_id || releaseId),
+    updatedBy: String(row.updated_by || ""),
+    updatedAt: String(row.updated_at || "")
+  };
+}
+function towerAdminCatalogPayload(nk, preloaded) {
+  const catalogs = preloaded || towerLoadValidationCatalogs(nk);
+  let towerSweep = {};
+  try {
+    towerSweep = towerSweepConfig(nk);
+  } catch (_) {
+  }
+  const heroes = Object.values(catalogs.heroesById).map((h) => ({
+    id: String(h.id),
+    display_name: String(h.display_name || h.id),
+    element: String(h.element || ""),
+    formula_version: Number(h.formula_version || 1),
+    starting_skills: towerArr(h.starting_skills).map((s) => typeof s === "string" ? s : String(s && (s.skill_id || s.id) || "")),
+    skill_pool: towerArr(h.skill_pool).map((s) => typeof s === "string" ? s : String(s && (s.skill_id || s.id) || "")),
+    attributes: towerObj(h.attributes),
+    level_up_stats: towerObj(h.level_up_stats),
+    domain_kit: catalogs.domainKitsByHero[String(h.id)] ? {
+      domain_id: catalogs.domainKitsByHero[String(h.id)].domain_id,
+      display_name: catalogs.domainKitsByHero[String(h.id)].display_name,
+      element: catalogs.domainKitsByHero[String(h.id)].element
+    } : null
+  }));
+  const items = Object.values(catalogs.itemsById).map((it) => ({
+    id: String(it.id),
+    display_name: String(it.display_name || it.id),
+    icon_id: String(it.icon_id || it.id),
+    rarity: String(it.rarity || "common"),
+    type: String(it.type || "")
+  }));
+  const skills = Object.values(catalogs.skillsById).map((sk) => ({
+    id: String(sk.id),
+    display_name: String(sk.display_name || sk.id),
+    element: String(sk.element || ""),
+    skill_type: String(sk.skill_type || ""),
+    activation: String(sk.activation || ""),
+    max_level: towerArr(sk.levels).length
+  }));
+  return {
+    heroes,
+    items,
+    skills,
+    than_luan_max_level: catalogs.thanLuanMax,
+    hero_domain_max_level: catalogs.domainBundle ? Number(catalogs.domainBundle.config.max_level || 30) : 30,
+    max_hero_level: catalogs.maxHeroLevel,
+    max_user_level: catalogs.maxUserLevel,
+    tower_sweep: towerSweep
+  };
+}
+function towerBuildPreviewForFloor(nk, config, floorNumber, playerInput, catalogs, cpCatalog) {
+  const floorDef = towerResolveFloor(config, floorNumber);
+  if (!floorDef) return null;
+  const demonHero = catalogs.heroesById[String(floorDef.hero_id || "")];
+  if (!demonHero) return null;
+  const userLevel = Math.max(1, Math.min(catalogs.maxUserLevel, Math.floor(Number(playerInput.user_level || 50))));
+  const playerHeroLevel = Math.max(1, Math.min(catalogs.maxHeroLevel, Math.floor(Number(playerInput.hero_level || 50))));
+  const playerHeroId = String(playerInput.hero_id || "hero_1");
+  const playerTlLevel = Math.max(0, Math.min(catalogs.thanLuanMax, Math.floor(Number(playerInput.than_luan_level || 0))));
+  const domainMax = catalogs.domainBundle ? Number(catalogs.domainBundle.config.max_level || 30) : 30;
+  const playerDomainLevel = Math.max(0, Math.min(domainMax, Math.floor(Number(playerInput.player_domain_level || 0))));
+  const affinities = towerObj(playerInput.element_affinities);
+  const syntheticProfile = {
+    level: userLevel,
+    than_luan: { level: playerTlLevel },
+    element_affinities: affinities,
+    hero_domains: {
+      heroes: {
+        [playerHeroId]: { level: playerDomainLevel, fail_count: 0, attempts: 0 }
+      }
+    }
+  };
+  const heroLvlResolved = towerResolveHeroLevel(nk, floorDef, playerHeroLevel, catalogs.maxHeroLevel);
+  const tlResolved = towerResolveThanLuan(nk, floorDef, syntheticProfile);
+  const domainResolved = towerResolveDomain(
+    nk,
+    floorDef,
+    String(demonHero.id),
+    playerHeroId,
+    playerHeroLevel,
+    syntheticProfile,
+    affinities,
+    catalogs.domainBundle
+  );
+  const attrs = towerBuildDemonAttributes(
+    nk,
+    floorDef,
+    demonHero,
+    heroLvlResolved.resolved_level,
+    tlResolved,
+    domainResolved,
+    cpCatalog,
+    catalogs.maxHeroLevel
+  );
+  const firstRewards = towerResolveRewards(nk, floorDef.first_rewards || [], syntheticProfile, floorNumber, config.reward_rules, catalogs.itemsById);
+  const repeatRewards = towerResolveRewards(nk, floorDef.repeat_rewards || [], syntheticProfile, floorNumber, config.reward_rules, catalogs.itemsById);
+  const dmgMul = Number(config.combat_rules && config.combat_rules.damage_multiplier !== void 0 ? config.combat_rules.damage_multiplier : 0.5);
+  return {
+    floor: floorNumber,
+    demon_hero_id: String(demonHero.id),
+    demon_hero_name: String(demonHero.display_name || demonHero.id),
+    demon_element: String(demonHero.element || ""),
+    resolved_levels: {
+      hero_level: heroLvlResolved,
+      than_luan: { mode: tlResolved.mode, requested_level: tlResolved.requested_level, resolved_level: tlResolved.resolved_level },
+      domain: {
+        mode: domainResolved.mode,
+        requested_level: domainResolved.requested_level,
+        resolved_level: domainResolved.resolved_level,
+        domain_id: String(domainResolved.snapshot.domain_id || ""),
+        display_name: String(domainResolved.snapshot.display_name || ""),
+        tier: Number(domainResolved.snapshot.tier || 0),
+        radius_px: Number(domainResolved.snapshot.radius_px || 0),
+        domain_amp_pct: Number(domainResolved.snapshot.domain_amp_pct || 0),
+        effective_domain_amp_pct: Number(domainResolved.snapshot.effective_domain_amp_pct || 0)
+      }
+    },
+    attributes_breakdown: attrs,
+    than_luan_stats: tlResolved.stats,
+    domain_self_stats: domainResolved.self_stats,
+    rewards: { first_rewards: firstRewards, repeat_rewards: repeatRewards },
+    damage_preview: {
+      damage_multiplier: dmgMul,
+      damage_multiplier_pct: towerRound4(dmgMul * 100),
+      sample_incoming_1000: towerRound4(1e3 * dmgMul)
+    }
+  };
+}
+function towerCachedNk(nk, logger) {
+  return typeof c277WithStaticCatalog === "function" ? c277WithStaticCatalog(nk, logger) : nk;
+}
+function rpcAdminGetTrialTower(ctx, logger, nk, _payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  const cnk = towerCachedNk(nk, logger);
+  try {
+    const state = towerEnsureDraftRow(cnk);
+    const catalogs = towerLoadValidationCatalogs(cnk);
+    const validation = towerValidateConfig(cnk, state.draftConfig, { liveConfig: state.liveConfig, catalogs });
+    const diff = towerDiffConfigs(state.liveConfig, state.draftConfig);
+    return JSON.stringify({
+      success: true,
+      data: {
+        config: state.liveConfig,
+        draft: state.draftConfig,
+        revision: state.revision,
+        release_id: state.releaseId,
+        base_release_id: state.baseReleaseId,
+        updated_by: state.updatedBy,
+        updated_at: state.updatedAt,
+        has_unpublished_changes: diff.has_changes,
+        diff_from_live: diff,
+        validation,
+        catalogs: towerAdminCatalogPayload(cnk, catalogs)
+      }
+    });
+  } catch (error) {
+    throw { message: "Kh\xF4ng t\u1EA3i \u0111\u01B0\u1EE3c c\u1EA5u h\xECnh T\xE2m Ma Th\xE1p: " + String(error), code: 13 };
+  }
+}
+function rpcAdminValidateTrialTower(ctx, logger, nk, payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7." });
+  }
+  const cnk = towerCachedNk(nk, logger);
+  const live = towerReadLiveConfig(cnk);
+  const result = towerValidateConfig(cnk, req.config, { liveConfig: live.config, checkFloorReduction: true });
+  return JSON.stringify({ success: true, valid: result.valid, errors: result.errors, warnings: result.warnings });
+}
+function rpcAdminSaveTrialTower(ctx, logger, nk, payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  if (payload && payload.length > 1e6) return JSON.stringify({ success: false, code: 400, message: "Payload qu\xE1 l\u1EDBn." });
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7." });
+  }
+  const expectedRevision = Number(req.expected_revision);
+  if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+    return JSON.stringify({ success: false, code: 400, message: "expected_revision kh\xF4ng h\u1EE3p l\u1EC7." });
+  }
+  if (!req.config || typeof req.config !== "object" || Array.isArray(req.config)) {
+    return JSON.stringify({ success: false, code: 400, message: "Thi\u1EBFu d\u1EEF li\u1EC7u c\u1EA5u h\xECnh draft." });
+  }
+  const state = towerEnsureDraftRow(nk);
+  const issues = towerValidateConfig(nk, req.config, { liveConfig: state.liveConfig, checkFloorReduction: true });
+  const dmgErr = issues.errors.find((e) => e.path === "combat_rules.damage_multiplier");
+  if (dmgErr) {
+    return JSON.stringify({ success: false, code: 422, message: dmgErr.message, issues });
+  }
+  const rows = nk.sqlQuery(
+    `UPDATE admin_trial_tower_draft
+         SET config = $1::jsonb, revision = revision + 1, updated_by = $2, updated_at = NOW()
+         WHERE id = 'default' AND revision = $3
+         RETURNING config, revision, base_release_id, updated_by, updated_at::text AS updated_at`,
+    [JSON.stringify(req.config), ctx.userId || "admin", expectedRevision]
+  );
+  if (!rows.length) {
+    return JSON.stringify({ success: false, code: 409, message: "B\u1EA3n nh\xE1p \u0111\xE3 b\u1ECB thay \u0111\u1ED5i b\u1EDFi phi\xEAn kh\xE1c. H\xE3y t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi l\u01B0u." });
+  }
+  const saved = rows[0];
+  const savedDraft = parseJsonb(saved.config);
+  const diff = towerDiffConfigs(state.liveConfig, savedDraft);
+  logger.info(JSON.stringify({ event: "trial_tower.admin.draft_saved", actor: ctx.userId || "admin", revision: Number(saved.revision) }));
+  return JSON.stringify({
+    success: true,
+    draft: savedDraft,
+    revision: Number(saved.revision),
+    updated_by: String(saved.updated_by || ""),
+    updated_at: String(saved.updated_at || ""),
+    has_unpublished_changes: diff.has_changes,
+    diff_from_live: diff,
+    issues
+  });
+}
+function rpcAdminPreviewTrialTower(ctx, logger, nk, payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7." });
+  }
+  const floorNumber = Number(req.floor);
+  if (!Number.isInteger(floorNumber) || floorNumber < 1) {
+    return JSON.stringify({ success: false, code: 400, message: "S\u1ED1 t\u1EA7ng m\xF4 ph\u1ECFng kh\xF4ng h\u1EE3p l\u1EC7." });
+  }
+  const cnk = towerCachedNk(nk, logger);
+  const state = towerEnsureDraftRow(cnk);
+  const cfg = req.config && typeof req.config === "object" && !Array.isArray(req.config) ? req.config : state.draftConfig;
+  const catalogs = towerLoadValidationCatalogs(cnk);
+  const cpCatalog = typeof readCombatPowerCatalog === "function" ? readCombatPowerCatalog(cnk) : { progression: {} };
+  const playerInput = towerObj(req.player_input);
+  try {
+    const current = towerBuildPreviewForFloor(cnk, cfg, floorNumber, playerInput, catalogs, cpCatalog);
+    if (!current) return JSON.stringify({ success: false, code: 404, message: `Kh\xF4ng t\xECm th\u1EA5y t\u1EA7ng ${floorNumber} ho\u1EB7c hero kh\xF4ng h\u1EE3p l\u1EC7.` });
+    const prev = floorNumber > 1 ? towerBuildPreviewForFloor(cnk, cfg, floorNumber - 1, playerInput, catalogs, cpCatalog) : null;
+    const next = Array.isArray(cfg.floors) && floorNumber < cfg.floors.length ? towerBuildPreviewForFloor(cnk, cfg, floorNumber + 1, playerInput, catalogs, cpCatalog) : null;
+    return JSON.stringify({
+      success: true,
+      preview: Object.assign({}, current, {
+        adjacent: {
+          prev: prev ? { floor: prev.floor, demon_hero_id: prev.demon_hero_id, demon_hero_name: prev.demon_hero_name, final_attributes: prev.attributes_breakdown.final_attributes } : null,
+          next: next ? { floor: next.floor, demon_hero_id: next.demon_hero_id, demon_hero_name: next.demon_hero_name, final_attributes: next.attributes_breakdown.final_attributes } : null
+        }
+      })
+    });
+  } catch (error) {
+    return JSON.stringify({ success: false, code: 422, message: "Kh\xF4ng th\u1EC3 m\xF4 ph\u1ECFng t\u1EA7ng: " + String(error) });
+  }
+}
+function rpcAdminPublishTrialTower(ctx, logger, nk, payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7." });
+  }
+  const expectedRevision = Number(req.expected_revision);
+  if (!Number.isInteger(expectedRevision) || expectedRevision < 1) {
+    return JSON.stringify({ success: false, code: 400, message: "expected_revision kh\xF4ng h\u1EE3p l\u1EC7." });
+  }
+  const reason = String(req.reason || "").trim().slice(0, 500);
+  if (!reason) {
+    return JSON.stringify({ success: false, code: 400, message: "Vui l\xF2ng nh\u1EADp l\xFD do xu\u1EA5t b\u1EA3n." });
+  }
+  const state = towerEnsureDraftRow(nk);
+  if (state.revision !== expectedRevision) {
+    return JSON.stringify({ success: false, code: 409, message: "B\u1EA3n nh\xE1p \u0111\xE3 thay \u0111\u1ED5i. H\xE3y t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi xu\u1EA5t b\u1EA3n." });
+  }
+  const validation = towerValidateConfig(nk, state.draftConfig, { liveConfig: state.liveConfig, checkFloorReduction: true });
+  if (!validation.valid) {
+    return JSON.stringify({ success: false, code: 422, message: "B\u1EA3n nh\xE1p c\xF2n l\u1ED7i c\u1EA5u h\xECnh, kh\xF4ng th\u1EC3 xu\u1EA5t b\u1EA3n.", validation });
+  }
+  const diff = towerDiffConfigs(state.liveConfig, state.draftConfig);
+  const newReleaseId = "tt_rel_" + nk.uuidv4().slice(0, 12);
+  const actor = ctx.userId || "admin";
+  const rows = nk.sqlQuery(
+    `WITH checked AS (
+            SELECT config, revision FROM admin_trial_tower_draft WHERE id = 'default' AND revision = $1 FOR UPDATE
+        ), live_up AS (
+            INSERT INTO game_content_configs (id, payload, active, updated_at)
+            SELECT 'trial_tower', config, TRUE, NOW() FROM checked
+            ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, active = TRUE, updated_at = NOW()
+            RETURNING payload
+        ), rel_ins AS (
+            INSERT INTO admin_trial_tower_releases (release_id, revision, config, diff_summary, reason, published_by, is_rollback)
+            SELECT $2, revision + 1, config, $3::jsonb, $4, $5, FALSE FROM checked
+            RETURNING release_id, revision, published_at::text AS published_at
+        ), draft_up AS (
+            UPDATE admin_trial_tower_draft
+            SET revision = revision + 1, base_release_id = $2, updated_by = $5, updated_at = NOW()
+            WHERE id = 'default' AND EXISTS (SELECT 1 FROM checked)
+            RETURNING revision
+        )
+        SELECT rel_ins.release_id, draft_up.revision, rel_ins.published_at FROM rel_ins, draft_up`,
+    [expectedRevision, newReleaseId, JSON.stringify(diff), reason, actor]
+  );
+  if (!rows.length) {
+    return JSON.stringify({ success: false, code: 409, message: "B\u1EA3n nh\xE1p \u0111\xE3 thay \u0111\u1ED5i \u0111\u1ED3ng th\u1EDDi. H\xE3y t\u1EA3i l\u1EA1i." });
+  }
+  if (typeof c277InvalidateCatalogCache === "function") c277InvalidateCatalogCache();
+  let contentReleaseId = "";
+  if (typeof publishContentRelease === "function") {
+    try {
+      contentReleaseId = publishContentRelease(nk).release_id;
+    } catch (_) {
+    }
+  }
+  logger.info(JSON.stringify({ event: "trial_tower.admin.published", actor, release_id: newReleaseId, content_release_id: contentReleaseId, revision: Number(rows[0].revision), reason }));
+  return JSON.stringify({
+    success: true,
+    release_id: String(rows[0].release_id),
+    content_release_id: contentReleaseId,
+    revision: Number(rows[0].revision),
+    published_at: String(rows[0].published_at),
+    diff,
+    config: state.draftConfig,
+    draft: state.draftConfig
+  });
+}
+function rpcAdminTrialTowerHistory(ctx, _logger, nk, payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  createTrialTowerAdminTables(nk);
+  let req = {};
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+  }
+  const limit = Math.max(1, Math.min(50, Math.floor(Number(req.limit || 20))));
+  const cursorSeq = req.cursor ? Number(req.cursor) : 0;
+  const rows = cursorSeq > 0 ? nk.sqlQuery(
+    `SELECT release_id, seq::text AS seq, revision, diff_summary, reason, published_by,
+                    published_at::text AS published_at, source_release_id, is_rollback,
+                    jsonb_array_length(COALESCE(config->'floors', '[]'::jsonb)) AS floor_count,
+                    COALESCE((config->'combat_rules'->>'damage_multiplier')::double precision, 0.5) AS damage_multiplier
+             FROM admin_trial_tower_releases
+             WHERE seq < $1
+             ORDER BY seq DESC LIMIT $2`,
+    [cursorSeq, limit + 1]
+  ) : nk.sqlQuery(
+    `SELECT release_id, seq::text AS seq, revision, diff_summary, reason, published_by,
+                    published_at::text AS published_at, source_release_id, is_rollback,
+                    jsonb_array_length(COALESCE(config->'floors', '[]'::jsonb)) AS floor_count,
+                    COALESCE((config->'combat_rules'->>'damage_multiplier')::double precision, 0.5) AS damage_multiplier
+             FROM admin_trial_tower_releases
+             ORDER BY seq DESC LIMIT $1`,
+    [limit + 1]
+  );
+  const hasMore = rows.length > limit;
+  const slice = hasMore ? rows.slice(0, limit) : rows;
+  const nextCursor = hasMore && slice.length ? String(slice[slice.length - 1].seq) : null;
+  const entries = slice.map((r) => ({
+    release_id: String(r.release_id),
+    seq: String(r.seq),
+    revision: Number(r.revision || 1),
+    diff_summary: parseJsonb(r.diff_summary) || {},
+    reason: String(r.reason || ""),
+    published_by: String(r.published_by || ""),
+    published_at: String(r.published_at || ""),
+    source_release_id: r.source_release_id ? String(r.source_release_id) : null,
+    is_rollback: Boolean(r.is_rollback),
+    floor_count: Number(r.floor_count || 0),
+    damage_multiplier: Number(r.damage_multiplier || 0.5)
+  }));
+  return JSON.stringify({ success: true, entries, next_cursor: nextCursor });
+}
+function rpcAdminRollbackTrialTower(ctx, logger, nk, payload) {
+  if (!isConfigAdmin(ctx)) throw { message: "Forbidden", code: 7 };
+  let req;
+  try {
+    req = JSON.parse(payload || "{}");
+  } catch (_) {
+    return JSON.stringify({ success: false, code: 400, message: "JSON kh\xF4ng h\u1EE3p l\u1EC7." });
+  }
+  const targetReleaseId = String(req.release_id || "").trim();
+  const expectedRevision = Number(req.expected_revision);
+  const reason = String(req.reason || "").trim().slice(0, 500);
+  if (!targetReleaseId || !Number.isInteger(expectedRevision) || expectedRevision < 1 || !reason) {
+    return JSON.stringify({ success: false, code: 400, message: "C\u1EA7n release_id, expected_revision v\xE0 l\xFD do kh\xF4i ph\u1EE5c." });
+  }
+  const state = towerEnsureDraftRow(nk);
+  if (state.revision !== expectedRevision) {
+    return JSON.stringify({ success: false, code: 409, message: "B\u1EA3n nh\xE1p \u0111\xE3 thay \u0111\u1ED5i. H\xE3y t\u1EA3i l\u1EA1i tr\u01B0\u1EDBc khi kh\xF4i ph\u1EE5c." });
+  }
+  const targetRows = nk.sqlQuery("SELECT config FROM admin_trial_tower_releases WHERE release_id = $1 LIMIT 1", [targetReleaseId]);
+  if (!targetRows.length) {
+    return JSON.stringify({ success: false, code: 404, message: `Kh\xF4ng t\xECm th\u1EA5y phi\xEAn b\u1EA3n '${targetReleaseId}'.` });
+  }
+  const targetConfig = parseJsonb(targetRows[0].config);
+  const validation = towerValidateConfig(nk, targetConfig, { liveConfig: state.liveConfig, checkFloorReduction: true });
+  if (!validation.valid) {
+    return JSON.stringify({ success: false, code: 422, message: "Phi\xEAn b\u1EA3n kh\xF4i ph\u1EE5c kh\xF4ng c\xF2n t\u01B0\u01A1ng th\xEDch v\u1EDBi catalog hi\u1EC7n t\u1EA1i.", validation });
+  }
+  const diff = towerDiffConfigs(state.liveConfig, targetConfig);
+  const newReleaseId = "tt_rb_" + nk.uuidv4().slice(0, 12);
+  const actor = ctx.userId || "admin";
+  const rows = nk.sqlQuery(
+    `WITH checked AS (
+            SELECT revision FROM admin_trial_tower_draft WHERE id = 'default' AND revision = $1 FOR UPDATE
+        ), live_up AS (
+            INSERT INTO game_content_configs (id, payload, active, updated_at)
+            SELECT 'trial_tower', $2::jsonb, TRUE, NOW() FROM checked
+            ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, active = TRUE, updated_at = NOW()
+            RETURNING payload
+        ), rel_ins AS (
+            INSERT INTO admin_trial_tower_releases (release_id, revision, config, diff_summary, reason, published_by, source_release_id, is_rollback)
+            SELECT $3, revision + 1, $2::jsonb, $4::jsonb, $5, $6, $7, TRUE FROM checked
+            RETURNING release_id, revision, published_at::text AS published_at
+        ), draft_up AS (
+            UPDATE admin_trial_tower_draft
+            SET config = $2::jsonb, revision = revision + 1, base_release_id = $3, updated_by = $6, updated_at = NOW()
+            WHERE id = 'default' AND EXISTS (SELECT 1 FROM checked)
+            RETURNING revision
+        )
+        SELECT rel_ins.release_id, draft_up.revision, rel_ins.published_at FROM rel_ins, draft_up`,
+    [expectedRevision, JSON.stringify(targetConfig), newReleaseId, JSON.stringify(diff), reason, actor, targetReleaseId]
+  );
+  if (!rows.length) {
+    return JSON.stringify({ success: false, code: 409, message: "B\u1EA3n nh\xE1p \u0111\xE3 thay \u0111\u1ED5i \u0111\u1ED3ng th\u1EDDi. H\xE3y t\u1EA3i l\u1EA1i." });
+  }
+  if (typeof c277InvalidateCatalogCache === "function") c277InvalidateCatalogCache();
+  let contentReleaseId = "";
+  if (typeof publishContentRelease === "function") {
+    try {
+      contentReleaseId = publishContentRelease(nk).release_id;
+    } catch (_) {
+    }
+  }
+  logger.info(JSON.stringify({ event: "trial_tower.admin.rollback", actor, release_id: newReleaseId, source_release_id: targetReleaseId, reason }));
+  return JSON.stringify({
+    success: true,
+    release_id: String(rows[0].release_id),
+    source_release_id: targetReleaseId,
+    content_release_id: contentReleaseId,
+    revision: Number(rows[0].revision),
+    published_at: String(rows[0].published_at),
+    diff,
+    config: targetConfig,
+    draft: targetConfig
+  });
+}
+
 const I18N_LOCALES = ["vi", "en", "zh"];
 const I18N_DEFAULT_LOCALE = "vi";
 const I18N_SCHEMA_VERSION = 1;
@@ -22797,30 +24194,70 @@ function towerHeroDraftCatalog(nk, heroId, heroLevel, supports, combatLevel = 20
 function trialTowerStatus(ctx, logger, nk, _payload) {
   const fail = (code, message) => JSON.stringify({ success: false, code, message });
   if (!ctx.userId) return fail(401, "Authentication required");
-  const config = readContentConfig(nk, "trial_tower");
-  if (JSON.stringify(config.element_cycle) !== JSON.stringify(["water", "fire", "earth", "wood", "metal"]) || config.floor_count !== 30 || config.daily_tickets !== 2 || config.ticket_cap !== 20 || config.base_stat_multiplier !== 0.7 || config.stat_increase_per_floor !== 0.1 || config.speed_increase_per_floor !== 0.05 || !Array.isArray(config.floors) || config.floors.length !== 30)
+  const live = towerReadLiveConfig(nk);
+  const config = live.config;
+  if (!config || Number(config.schema_version) !== 2 || !config.settings || typeof config.settings.enabled !== "boolean" || !Number.isInteger(Number(config.settings.daily_tickets)) || Number(config.settings.daily_tickets) < 0 || !Number.isInteger(Number(config.settings.ticket_cap)) || Number(config.settings.ticket_cap) < 1 || !Array.isArray(config.floors) || config.floors.length < 1)
     return fail(503, "Th\xE1p ch\u01B0a \u0111\u01B0\u1EE3c c\u1EA5u h\xECnh.");
+  const floorCount = config.floors.length;
+  const dailyTickets = Number(config.settings.daily_tickets);
+  const cfgTicketCap = Number(config.settings.ticket_cap);
   const validRewards = (rewards) => Array.isArray(rewards) && rewards.every((r) => r && typeof r.label === "string" && r.label.trim().length > 0);
-  for (let i = 0; i < config.floors.length; i++) {
+  for (let i = 0; i < floorCount; i++) {
     const f = config.floors[i];
-    if (!f || f.floor !== i + 1 || !validRewards(f.first_rewards) || !validRewards(f.repeat_rewards))
+    const sm = f && f.stat_multipliers;
+    if (!f || Number(f.floor) !== i + 1 || typeof f.hero_id !== "string" || !f.hero_id || !sm || !(Number(sm.hp) > 0) || !(Number(sm.atk) > 0) || !(Number(sm.attack_speed) > 0) || !(Number(f.cooldown_speed_multiplier) > 0) || !validRewards(f.first_rewards) || !validRewards(f.repeat_rewards))
       return fail(503, "C\u1EA5u h\xECnh t\u1EA7ng kh\xF4ng h\u1EE3p l\u1EC7.");
   }
   const now = Date.now();
   const rewardProfileRow = nk.storageRead([{ collection: "player_profiles", key: "main", userId: ctx.userId }])[0];
-  const rewardProfile = rewardProfileRow ? rewardProfileRow.value : {};
+  const rewardProfile = rewardProfileRow ? rewardProfileRow.value : { level: 1 };
+  const heroesById = {};
+  const itemsById = {};
+  const domainKitsByHero = {};
+  try {
+    const hRows = nk.sqlQuery("SELECT * FROM game_heroes ORDER BY id", []);
+    for (const h of hRows) {
+      const p = processHero(Object.assign({}, h));
+      heroesById[String(p.id)] = p;
+    }
+  } catch (_) {
+  }
+  try {
+    const itRows = nk.sqlQuery("SELECT id, display_name, icon_id, rarity FROM game_items", []);
+    for (const it of itRows) itemsById[String(it.id)] = it;
+  } catch (_) {
+  }
+  try {
+    const hdBundle = typeof hdReadBundle === "function" ? hdReadBundle(nk) : null;
+    if (hdBundle && Array.isArray(hdBundle.kits)) {
+      for (const k of hdBundle.kits) domainKitsByHero[k.hero_id] = k;
+    }
+  } catch (_) {
+  }
+  const fallbackElements = {
+    hero_1: "water",
+    hero_2: "fire",
+    hero_3: "earth",
+    hero_4: "wood",
+    hero_5: "metal",
+    hero_6: "metal",
+    hero_7: "earth",
+    hero_8: "wood",
+    hero_9: "fire",
+    hero_10: "water"
+  };
   const day = Math.floor((now + 7 * 36e5) / 864e5);
   const ref = { collection: "player_trial_tower", key: "main", userId: ctx.userId };
   for (let attempt = 0; attempt < 3; attempt++) {
     const rows = nk.storageRead([ref]);
     const previous = rows.length ? rows[0].value : null;
-    const ticketCap = previous && previous.admin_test_ticket_cap === 100 ? 100 : 20;
-    if (previous && (!Number.isInteger(previous.highest_cleared) || previous.highest_cleared < 0 || previous.highest_cleared > 30 || !Number.isInteger(previous.tickets) || previous.tickets < 0 || previous.tickets > ticketCap || !Number.isSafeInteger(previous.last_ticket_day) || previous.last_ticket_day < 0))
+    const ticketCap = previous && previous.admin_test_ticket_cap === 100 ? 100 : cfgTicketCap;
+    if (previous && (!Number.isInteger(previous.highest_cleared) || previous.highest_cleared < 0 || previous.highest_cleared > floorCount || !Number.isInteger(previous.tickets) || previous.tickets < 0 || previous.tickets > ticketCap || !Number.isSafeInteger(previous.last_ticket_day) || previous.last_ticket_day < 0))
       return fail(503, "Ti\u1EBFn \u0111\u1ED9 th\xE1p kh\xF4ng h\u1EE3p l\u1EC7.");
     if (rows.length && !previous) return fail(503, "Ti\u1EBFn \u0111\u1ED9 th\xE1p kh\xF4ng h\u1EE3p l\u1EC7.");
-    const state = previous ? Object.assign({}, previous) : { highest_cleared: 0, tickets: config.daily_tickets, last_ticket_day: day };
+    const state = previous ? Object.assign({}, previous) : { highest_cleared: 0, tickets: dailyTickets, last_ticket_day: day };
     if (previous && day > previous.last_ticket_day) {
-      state.tickets = Math.max(previous.tickets, Math.min(config.ticket_cap, previous.tickets + (day - previous.last_ticket_day) * config.daily_tickets));
+      state.tickets = Math.max(previous.tickets, Math.min(cfgTicketCap, previous.tickets + (day - previous.last_ticket_day) * dailyTickets));
       state.last_ticket_day = day;
     }
     if (!previous || state.last_ticket_day !== previous.last_ticket_day) {
@@ -22843,17 +24280,41 @@ function trialTowerStatus(ctx, logger, nk, _payload) {
         return fail(409, "Ti\u1EBFn \u0111\u1ED9 \u0111ang \u0111\u01B0\u1EE3c c\u1EADp nh\u1EADt. H\xE3y th\u1EED l\u1EA1i.");
       }
     }
+    const combatRules = Object.assign({ damage_multiplier: 0.5 }, towerObj(config.combat_rules));
+    const profileLvl = Number(rewardProfile && rewardProfile.level || 1);
+    const maxULvl = typeof progressionMaxUserLevel === "function" ? progressionMaxUserLevel(nk) : 99;
+    const cachedNextExp = Number.isInteger(profileLvl) && profileLvl >= 1 && profileLvl <= maxULvl ? progressionNextUserExp(nk, profileLvl) : void 0;
     return JSON.stringify({ success: true, snapshot: {
-      floors: config.floors.map((f) => Object.assign({}, f, {
-        demon_element: config.element_cycle[(f.floor - 1) % 5],
-        first_rewards: towerRewardEntries(nk, f.first_rewards, rewardProfile, f.floor),
-        repeat_rewards: towerRewardEntries(nk, f.repeat_rewards, rewardProfile, f.floor),
-        stat_multiplier: Math.round((config.base_stat_multiplier + (f.floor - 1) * config.stat_increase_per_floor) * 1e4) / 1e4,
-        speed_multiplier: Math.round((config.base_stat_multiplier + (f.floor - 1) * config.speed_increase_per_floor) * 1e4) / 1e4
-      })),
+      schema_version: 2,
+      floor_count: floorCount,
+      release_id: live.releaseId,
+      settings: config.settings,
+      combat_rules: combatRules,
+      floors: config.floors.map((f) => {
+        const h = heroesById[String(f.hero_id)];
+        const demonElement = h && h.element ? String(h.element) : fallbackElements[String(f.hero_id)] || "neutral";
+        const demonHeroName = h && h.display_name ? String(h.display_name) : String(f.hero_id);
+        const demonStartingSkills = h ? cpArray(h.starting_skills).map((s) => typeof s === "string" ? s : String(s.skill_id || s.id || "")) : [];
+        const demonSkillPool = h ? cpArray(h.skill_pool).map((s) => typeof s === "string" ? s : String(s.skill_id || s.id || "")) : [];
+        const kit = domainKitsByHero[String(f.hero_id)];
+        const sm = towerObj(f.stat_multipliers);
+        return Object.assign({}, f, {
+          demon_hero_id: String(f.hero_id),
+          demon_hero_name: demonHeroName,
+          demon_element: demonElement,
+          demon_starting_skills: demonStartingSkills,
+          demon_skill_pool: demonSkillPool,
+          domain_kit_name: kit ? String(kit.display_name) : "",
+          domain_id: kit ? String(kit.domain_id) : "",
+          first_rewards: towerResolveRewards(nk, f.first_rewards, rewardProfile, f.floor, config.reward_rules, itemsById, cachedNextExp),
+          repeat_rewards: towerResolveRewards(nk, f.repeat_rewards, rewardProfile, f.floor, config.reward_rules, itemsById, cachedNextExp),
+          stat_multiplier: towerRound4(Number(sm.hp || 1)),
+          speed_multiplier: towerRound4(Number(sm.attack_speed || 1))
+        });
+      }),
       highest_cleared: state.highest_cleared,
       tickets: state.tickets,
-      daily_tickets: config.daily_tickets,
+      daily_tickets: dailyTickets,
       ticket_cap: ticketCap,
       server_time: Math.floor(now / 1e3),
       next_ticket_at: Math.floor(((Math.max(day, state.last_ticket_day) + 1) * 864e5 - 7 * 36e5) / 1e3)
@@ -22870,7 +24331,7 @@ function startTrialTower(ctx, logger, nk, payload) {
   } catch (_e) {
     return fail("INVALID_REQUEST", "Invalid JSON");
   }
-  if (!req || typeof req !== "object" || Array.isArray(req) || !Number.isInteger(req.floor) || req.floor < 1 || req.floor > 30 || typeof req.hero_id !== "string" || typeof req.request_id !== "string" || !/^[a-zA-Z0-9_-]{8,128}$/.test(req.request_id)) return fail("INVALID_REQUEST", "Y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7.");
+  if (!req || typeof req !== "object" || Array.isArray(req) || !Number.isInteger(req.floor) || req.floor < 1 || typeof req.hero_id !== "string" || typeof req.request_id !== "string" || !/^[a-zA-Z0-9_-]{8,128}$/.test(req.request_id)) return fail("INVALID_REQUEST", "Y\xEAu c\u1EA7u kh\xF4ng h\u1EE3p l\u1EC7.");
   let operation;
   try {
     operation = towerBegin(
@@ -22888,11 +24349,18 @@ function startTrialTower(ctx, logger, nk, payload) {
   }
   const status = JSON.parse(trialTowerStatus(ctx, logger, nk, "{}"));
   if (!status.success) return JSON.stringify(status);
+  const live = towerReadLiveConfig(nk);
+  const config = live.config;
+  if (!config || !Array.isArray(config.floors)) return fail("CONFIG_INVALID", "Ch\u01B0a c\u1EA5u h\xECnh T\xE2m Ma Th\xE1p.");
+  if (config.settings && config.settings.enabled === false) return fail("TOWER_DISABLED", "T\xE2m Ma Th\xE1p \u0111ang t\u1EA1m \u0111\xF3ng.");
+  if (req.floor > config.floors.length) return fail("INVALID_REQUEST", "T\u1EA7ng kh\xF4ng h\u1EE3p l\u1EC7.");
   if (req.floor > status.snapshot.highest_cleared + 1) return fail("FLOOR_LOCKED", "Ch\u01B0a m\u1EDF t\u1EA7ng n\xE0y.");
-  const config = readContentConfig(nk, "trial_tower"), rules = config.combat_rules, arena = config.arena;
+  const floorDef = towerResolveFloor(config, req.floor);
+  if (!floorDef) return fail("CONFIG_INVALID", "Kh\xF4ng t\xECm th\u1EA5y c\u1EA5u h\xECnh t\u1EA7ng.");
+  const rules = config.combat_rules, arena = config.arena;
   if (!arena || !Array.isArray(arena.world_size) || arena.world_size.length !== 2 || arena.world_size.some((v) => !Number.isFinite(v) || v > 1e4) || arena.world_size[0] < 720 || arena.world_size[1] < 1280 || !Number.isFinite(arena.edge_margin) || arena.edge_margin <= 0 || arena.edge_margin >= Math.min(...arena.world_size) / 4 || !Number.isFinite(arena.spawn_gap) || arena.spawn_gap <= 0 || arena.spawn_gap >= arena.world_size[1] - 2 * arena.edge_margin)
     return fail("CONFIG_INVALID", "Ch\u01B0a c\u1EA5u h\xECnh \u0111\u1EA5u tr\u01B0\u1EDDng th\xE1p.");
-  if (!rules || rules.frenzy_after_sec !== void 0 && (!Number.isFinite(rules.frenzy_after_sec) || rules.frenzy_after_sec < 0) || rules.frenzy_atk_per_sec !== void 0 && !(rules.frenzy_atk_per_sec >= 0) || rules.frenzy_resist_per_sec !== void 0 && !(rules.frenzy_resist_per_sec >= 0) || rules.frenzy_resist_cap !== void 0 && !(rules.frenzy_resist_cap >= 0 && rules.frenzy_resist_cap <= 100) || rules.frenzy_control_resist_per_sec !== void 0 && !(rules.frenzy_control_resist_per_sec >= 0) || rules.damage_multiplier !== void 0 && (!Number.isFinite(rules.damage_multiplier) || rules.damage_multiplier <= 0 || rules.damage_multiplier > 1))
+  if (!rules || rules.frenzy_after_sec !== void 0 && (!Number.isFinite(rules.frenzy_after_sec) || rules.frenzy_after_sec < 0) || rules.frenzy_atk_per_sec !== void 0 && !(rules.frenzy_atk_per_sec >= 0) || rules.frenzy_resist_per_sec !== void 0 && !(rules.frenzy_resist_per_sec >= 0) || rules.frenzy_resist_cap !== void 0 && !(rules.frenzy_resist_cap >= 0 && rules.frenzy_resist_cap <= 100) || rules.frenzy_control_resist_per_sec !== void 0 && !(rules.frenzy_control_resist_per_sec >= 0) || (!Number.isFinite(Number(rules.damage_multiplier)) || Number(rules.damage_multiplier) <= 0 || Number(rules.damage_multiplier) > 1))
     return fail("CONFIG_INVALID", "Ch\u01B0a c\u1EA5u h\xECnh tr\u1EADn th\xE1p.");
   const refs = [
     { collection: "player_profiles", key: "main", userId: ctx.userId },
@@ -22926,15 +24394,16 @@ function startTrialTower(ctx, logger, nk, payload) {
   if (!towerRow || Number(towerRow.value.tickets || 0) < 1) return fail("NO_TOWER_ENTRIES", "Kh\xF4ng c\xF2n l\u01B0\u1EE3t v\xE0o th\xE1p.");
   const catalog = readCombatPowerCatalog(nk), hero = catalog.heroes.find((v) => v.id === req.hero_id), state = cpArray(h.value.heroes).find((v) => v.hero_id === req.hero_id);
   if (!hero || !state || state.owned !== true) return fail("HERO_NOT_OWNED", "B\u1EA1n ch\u01B0a s\u1EDF h\u1EEFu nh\xE2n v\u1EADt n\xE0y.");
-  const level = Math.max(1, Math.min(progressionMaxHeroLevel(nk), Number(state.level) || 1));
+  const maxHeroLvl = progressionMaxHeroLevel(nk);
+  const level = Math.max(1, Math.min(maxHeroLvl, Number(state.level) || 1));
   const storedAttributes = cpObject(state.current_attribute);
-  const demonAttributes = Object.assign({}, hero.balance_x === void 0 && Object.keys(storedAttributes).length ? storedAttributes : progressionHeroAttributes(nk, req.hero_id, level));
+  const playerBaseAttributes = Object.assign({}, hero.balance_x === void 0 && Object.keys(storedAttributes).length ? storedAttributes : progressionHeroAttributes(nk, req.hero_id, level));
   const heroElementProfile = { affinities: Object.assign({}, cpObject(profile.element_affinities)), levels: Object.assign({}, cpObject(profile.elements)) };
   const zeroRoots = {};
   for (const key of Object.keys(heroElementProfile.affinities).concat(Object.keys(heroElementProfile.levels))) zeroRoots[key] = 0;
   const demonElementProfile = { affinities: Object.assign({}, heroElementProfile.affinities), levels: zeroRoots };
   const attrsBase = cpApplyEquipment(
-    demonAttributes,
+    playerBaseAttributes,
     cpEquipped(cpArray(inv && inv.value.items), catalog.items),
     catalog.progression.combat_power,
     catalog.progression.element_combat
@@ -22943,64 +24412,107 @@ function startTrialTower(ctx, logger, nk, payload) {
   const domainSnap = typeof hdBattleSnapshot === "function" ? hdBattleSnapshot(nk, ctx.userId, profile, req.hero_id, level) : {};
   const attrsMrd = typeof mrdApplyStatsToAttributes === "function" && Object.keys(cpObject(meridianSnap.stats)).length ? mrdApplyStatsToAttributes(attrsBase, cpObject(meridianSnap.stats), catalog.progression.element_combat, catalog.progression.combat_power) : attrsBase;
   const attrs = typeof hdApplyStatsToAttributes === "function" && Object.keys(cpObject(domainSnap.self_stats)).length ? hdApplyStatsToAttributes(attrsMrd, cpObject(domainSnap.self_stats), catalog.progression.element_combat, catalog.progression.combat_power) : attrsMrd;
-  Object.assign(attrs, thanLuanStats(profile, thanLuanConfig(nk)));
+  let playerTlCfg = null;
+  try {
+    playerTlCfg = thanLuanConfig(nk);
+  } catch (_) {
+    playerTlCfg = null;
+  }
+  const playerTlSnap = playerTlCfg ? thanLuanBattleSnapshot(profile, playerTlCfg) : {};
+  Object.assign(attrs, playerTlCfg ? thanLuanStats(profile, playerTlCfg) : {});
   if (!(attrs.hp > 0) || !(attrs.atk > 0) || Object.keys(attrs).some((k) => !Number.isFinite(attrs[k]))) return fail("CONFIG_INVALID", "Ch\u1EC9 s\u1ED1 nh\xE2n v\u1EADt kh\xF4ng h\u1EE3p l\u1EC7.");
   const prep = config.preparation;
-  if (!prep || prep.combat_level !== 20 || prep.upgrade_count !== 19 || prep.countdown_sec !== 5 || !Array.isArray(prep.supports) || prep.supports.length < 5 || prep.supports.some((c) => !towerSupportValid(c)))
+  const combatLevel = Number(prep && prep.combat_level);
+  const upgradeCount = Number(prep && prep.upgrade_count);
+  const countdownSec = Number(prep && prep.countdown_sec);
+  if (!prep || !Number.isInteger(combatLevel) || combatLevel < 1 || !Number.isInteger(upgradeCount) || upgradeCount < 1 || !Number.isFinite(countdownSec) || countdownSec < 0 || !Array.isArray(prep.supports) || prep.supports.length < 5 || prep.supports.some((c) => !towerSupportValid(c)))
     return fail("CONFIG_INVALID", "Ch\u01B0a c\u1EA5u h\xECnh chu\u1EA9n b\u1ECB th\xE1p.");
-  const draftCatalog = towerHeroDraftCatalog(nk, req.hero_id, level, prep.supports);
+  const draftCatalog = towerHeroDraftCatalog(nk, req.hero_id, level, prep.supports, combatLevel);
   const skills = {};
   const starting = cpArray(hero.starting_skills).map((s) => typeof s === "string" ? s : s.skill_id || s.id).find((id) => draftCatalog.some((c) => c.skill_id === id));
   if (starting) skills[starting] = 1;
   if (!Object.keys(skills).length) return fail("CONFIG_INVALID", "Ch\u01B0a c\u1EA5u h\xECnh k\u1EF9 n\u0103ng.");
-  const demonElement = config.element_cycle[(req.floor - 1) % 5];
-  const demonHero = catalog.heroes.filter((v) => v.element === demonElement).sort((a, b) => String(a.id).localeCompare(String(b.id)))[0];
-  if (!demonHero) return fail("CONFIG_INVALID", "Tower training element is not configured.");
-  const demonDraftCatalog = towerHeroDraftCatalog(nk, demonHero.id, level, prep.supports);
-  const demonSkills = {};
-  const demonStarting = cpArray(demonHero.starting_skills).map((s) => typeof s === "string" ? s : s.skill_id || s.id).find((id) => demonDraftCatalog.some((c) => c.skill_id === id));
-  if (!demonStarting) return fail("CONFIG_INVALID", "Tower training skills are not configured.");
-  demonSkills[demonStarting] = 1;
+  const demonHero = catalog.heroes.find((v) => v.id === floorDef.hero_id);
+  if (!demonHero) return fail("CONFIG_INVALID", "Kh\xF4ng t\xECm th\u1EA5y hero T\xE2m Ma c\u1EE7a t\u1EA7ng.");
+  const demonElement = String(demonHero.element || "neutral");
   const originalAffinity = demonElementProfile.affinities[hero.element] || 0;
   demonElementProfile.affinities[hero.element] = demonElementProfile.affinities[demonElement] || 0;
   demonElementProfile.affinities[demonElement] = originalAffinity;
+  let demonHeroLevelRes;
+  let demonTlRes;
+  let demonDomainRes;
+  let demonAttrBuild;
+  try {
+    demonHeroLevelRes = towerResolveHeroLevel(nk, floorDef, level, maxHeroLvl);
+    demonTlRes = towerResolveThanLuan(nk, floorDef, profile, playerTlCfg);
+    demonDomainRes = towerResolveDomain(nk, floorDef, demonHero.id, req.hero_id, level, profile, demonElementProfile.affinities);
+    demonAttrBuild = towerBuildDemonAttributes(nk, floorDef, demonHero, demonHeroLevelRes.resolved_level, demonTlRes, demonDomainRes, catalog, maxHeroLvl);
+  } catch (resolveErr) {
+    return fail("CONFIG_INVALID", "Kh\xF4ng th\u1EC3 kh\u1EDFi t\u1EA1o ch\u1EC9 s\u1ED1 T\xE2m Ma: " + String(resolveErr));
+  }
+  const demonDraftCatalog = towerHeroDraftCatalog(nk, demonHero.id, demonHeroLevelRes.resolved_level, prep.supports, combatLevel);
+  const demonSkills = {};
+  const demonStarting = cpArray(demonHero.starting_skills).map((s) => typeof s === "string" ? s : s.skill_id || s.id).find((id) => demonDraftCatalog.some((c) => c.skill_id === id));
+  if (!demonStarting) return fail("CONFIG_INVALID", "T\xE2m Ma thi\u1EBFu k\u1EF9 n\u0103ng kh\u1EDFi \u0111\u1EA7u h\u1EE3p l\u1EC7.");
+  demonSkills[demonStarting] = 1;
   const issued = talismanCreateStageRun(nk, ctx.userId, "stage_trial_tower", "floor_" + req.floor, req.hero_id);
-  const demonBaseDomainAmpPct = req.floor >= 21 ? Math.min(90, 30 + (req.floor - 21) * 6) : 0;
-  const demonElementAffinity = Math.max(0, Math.min(400, Number(demonElementProfile.affinities[demonElement] || 0)));
-  const demonDomainAmpPct = typeof hdComputeEffectiveDomainAmp === "function" ? hdComputeEffectiveDomainAmp(demonBaseDomainAmpPct, demonElementAffinity) : demonBaseDomainAmpPct > 0 ? Math.round(demonBaseDomainAmpPct * (1 + demonElementAffinity / 500) * 1e4) / 1e4 : 0;
-  const run = Object.assign(issued.run, __spreadProps(__spreadValues({
+  const demonDomainAmpPct = Number(demonDomainRes.snapshot.effective_domain_amp_pct || 0);
+  const demonBaseDomainAmpPct = Number(demonDomainRes.snapshot.domain_amp_pct || 0);
+  const frozenRules = Object.assign({ damage_multiplier: 0.5 }, rules);
+  const sm = towerObj(floorDef.stat_multipliers);
+  const run = Object.assign(issued.run, __spreadProps(__spreadValues(__spreadValues({
+    schema_version: 2,
+    release_id: live.releaseId,
+    tower_release_id: live.releaseId,
     charge_entry_on_win: true,
     request_id: req.request_id,
     floor: req.floor,
     hero_id: req.hero_id,
     skill_levels: skills,
     server_exp_multiplier_bps: progressionServerExpBps(nk),
-    attributes: attrs,
+    attributes: towerRoundAttributes4(attrs),
     than_luan: Object.assign({}, profile.than_luan),
+    than_luan_snapshot: playerTlSnap,
     meridian_snapshot: meridianSnap,
     domain_snapshot: domainSnap,
+    demon_hero_id: demonHero.id,
+    demon_hero_name: String(demonHero.display_name || demonHero.id),
+    demon_hero_level: demonHeroLevelRes.resolved_level,
+    demon_than_luan_level: demonTlRes.resolved_level,
+    demon_domain_level: demonDomainRes.resolved_level,
+    demon_than_luan_snapshot: demonTlRes.snapshot,
+    demon_domain_snapshot: demonDomainRes.snapshot,
     demon_domain_amp_pct: demonDomainAmpPct,
     demon_base_domain_amp_pct: demonBaseDomainAmpPct,
-    stat_multiplier: status.snapshot.floors[req.floor - 1].stat_multiplier,
-    speed_multiplier: status.snapshot.floors[req.floor - 1].speed_multiplier,
-    combat_rules: Object.assign({ damage_multiplier: 0.5 }, rules)
+    demon_attributes: demonAttrBuild.final_attributes,
+    demon_attributes_precomputed: true,
+    stat_multipliers: sm,
+    cooldown_speed_multiplier: Number(floorDef.cooldown_speed_multiplier || 1),
+    stat_multiplier: towerRound4(Number(sm.hp || 1)),
+    speed_multiplier: towerRound4(Number(sm.attack_speed || 1)),
+    combat_rules: frozenRules,
+    reward_rules: Object.assign({}, towerObj(config.reward_rules)),
+    frozen_first_rewards: JSON.parse(JSON.stringify(floorDef.first_rewards || [])),
+    frozen_repeat_rewards: JSON.parse(JSON.stringify(floorDef.repeat_rewards || []))
   }, hero.balance_x !== void 0 ? { hero_growth_input: __spreadValues({
     balance_x: cpArray(hero.balance_x),
     level_up_stats: cpObject(hero.level_up_stats)
-  }, Number(hero.formula_version) === 2 ? { formula_version: 2, balance_stats: cpObject(hero.balance_stats), combat_rates: cpObject(hero.combat_rates) } : {}) } : {}), {
-    demon_attributes: demonAttributes,
+  }, Number(hero.formula_version) === 2 ? { formula_version: 2, balance_stats: cpObject(hero.balance_stats), combat_rates: cpObject(hero.combat_rates) } : {}) } : {}), demonHero.balance_x !== void 0 ? { demon_hero_growth_input: __spreadValues({
+    balance_x: cpArray(demonHero.balance_x),
+    level_up_stats: cpObject(demonHero.level_up_stats)
+  }, Number(demonHero.formula_version) === 2 ? { formula_version: 2, balance_stats: cpObject(demonHero.balance_stats), combat_rates: cpObject(demonHero.combat_rates) } : {}) } : {}), {
     hero_element_profile: heroElementProfile,
     demon_element_profile: demonElementProfile,
     demon_element: demonElement,
     demon_skill_levels: demonSkills,
     demon_draft_catalog: demonDraftCatalog,
     phase: "preparing",
-    combat_level: 20,
-    upgrade_count: 19,
-    countdown_sec: 5,
+    combat_level: combatLevel,
+    upgrade_count: upgradeCount,
+    countdown_sec: countdownSec,
     draft_catalog: draftCatalog,
     skill_unlock_version: 5,
-    card_category_weights: cardOfferWeights(readCombatPowerCatalog(nk).progression),
+    card_category_weights: cardOfferWeights(catalog.progression),
     arena
   }));
   profile.activity = { type: "combat", activity_id: run.run_id };
@@ -23043,8 +24555,8 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
   } catch (_e) {
     return fail("INVALID_REQUEST", "Invalid JSON");
   }
-  if (!req || typeof req.run_id !== "string" || !Array.isArray(req.picks) || req.picks.length !== 19 || req.picks.some((p) => typeof p !== "string"))
-    return fail("INVALID_BUILD", "C\u1EA7n ch\u1ECDn \u0111\u1EE7 19 n\xE2ng c\u1EA5p.");
+  if (!req || typeof req.run_id !== "string" || !Array.isArray(req.picks) || req.picks.some((p) => typeof p !== "string"))
+    return fail("INVALID_BUILD", "Y\xEAu c\u1EA7u n\xE2ng c\u1EA5p kh\xF4ng h\u1EE3p l\u1EC7.");
   let operation;
   try {
     operation = towerBegin(ctx, nk, "tower_prepare", "tower_prepare_" + req.run_id, { run_id: req.run_id, picks: req.picks });
@@ -23057,6 +24569,10 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
   const ref = { collection: "player_stage_runs", key: "active", userId: ctx.userId }, rows = nk.storageRead([ref]);
   const row = rows[0], run = row && cpObject(row.value);
   if (!run || run.run_id !== req.run_id || run.stage_id !== "stage_trial_tower" || run.status !== "active") return fail("RUN_MISMATCH", "Tr\u1EADn kh\xF4ng h\u1EE3p l\u1EC7.");
+  const requiredPicks = Number.isInteger(Number(run.upgrade_count)) && Number(run.upgrade_count) >= 1 ? Number(run.upgrade_count) : 19;
+  const countdownMs = Math.max(0, Math.round((Number.isFinite(Number(run.countdown_sec)) ? Number(run.countdown_sec) : 5) * 1e3));
+  if (req.picks.length !== requiredPicks)
+    return fail("INVALID_BUILD", `C\u1EA7n ch\u1ECDn \u0111\u1EE7 ${requiredPicks} n\xE2ng c\u1EA5p.`);
   if (Date.now() > run.expires_at_ms) return fail("RUN_EXPIRED", "Tr\u1EADn \u0111\xE3 h\u1EBFt h\u1EA1n.");
   if (run.skill_unlock_version !== 5 || !run.demon_draft_catalog || !run.demon_skill_levels) return fail("RUN_RULES_CHANGED", "Lu\u1EADt k\u1EF9 n\u0103ng \u0111\xE3 thay \u0111\u1ED5i. H\xE3y v\u1EC1 th\xE1p \u0111\u1EC3 t\u1EA1o tr\u1EADn m\u1EDBi.");
   const slimPrepare = req.response_version === 2;
@@ -23076,7 +24592,7 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
     towerDraftApply(c, levels);
   }
   const aiLevels = Object.assign({}, run.demon_skill_levels), aiPicks = [];
-  for (let i = 0; i < 19; i++) {
+  for (let i = 0; i < requiredPicks; i++) {
     const pool = run.demon_draft_catalog.filter((c) => towerDraftLegal(c, aiLevels));
     const offer = rollWeightedCardOffer(pool, cardOfferWeights(run), Math.random);
     if (!offer.length) return fail("CONFIG_INVALID", "Kh\xF4ng \u0111\u1EE7 n\xE2ng c\u1EA5p cho T\xE2m Ma.");
@@ -23087,7 +24603,7 @@ function prepareTrialTower(ctx, _logger, nk, payload) {
   run.player_picks = req.picks;
   run.demon_picks = aiPicks;
   run.phase = "countdown";
-  run.combat_started_at_ms = Date.now() + 5e3;
+  run.combat_started_at_ms = Date.now() + countdownMs;
   const prepareResp = buildPrepareResponse(run);
   try {
     const out = towerWrite(ctx, nk, operation, [__spreadProps(__spreadValues({}, ref), { value: run, version: row.version, permissionRead: 0, permissionWrite: 0 })], prepareResp);
@@ -23130,7 +24646,7 @@ function finishTrialTower(ctx, logger, nk, payload, refreshDaily = true) {
   if (!r || !t || !p) return fail("RUN_MISSING", "Kh\xF4ng t\xECm th\u1EA5y tr\u1EADn.");
   const run = cpObject(r.value), tower = cpObject(t.value), profile = cpObject(p.value);
   if (run.run_id !== req.run_id || run.stage_id !== "stage_trial_tower") return fail("RUN_MISMATCH", "Tr\u1EADn kh\xF4ng h\u1EE3p l\u1EC7.");
-  if (run.status === "settled") return run.result === req.result ? JSON.stringify({ success: true, duplicate: true, result: run.result, highest_cleared: tower.highest_cleared, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== void 0 }) : fail("RESULT_CONFLICT", "Tr\u1EADn \u0111\xE3 k\u1EBFt th\xFAc.");
+  if (run.status === "settled") return run.result === req.result ? JSON.stringify({ success: true, duplicate: true, result: run.result, highest_cleared: tower.highest_cleared, tickets: tower.tickets, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== void 0 }) : fail("RESULT_CONFLICT", "Tr\u1EADn \u0111\xE3 k\u1EBFt th\xFAc.");
   if (run.status !== "active") return fail("RUN_CLOSED", "Tr\u1EADn \u0111\xE3 k\u1EBFt th\xFAc.");
   if (!combatSettlementItemsReady(nk, ctx.userId, run, req.result === "abandon")) return fail("ITEM_RESULT_REJECTED", "C\u1EA7n \u0111\u1ED1i so\xE1t t\xFAi v\u1EADt ph\u1EA9m tr\u01B0\u1EDBc khi k\u1EBFt to\xE1n.");
   if (req.result !== "abandon") {
@@ -23159,10 +24675,19 @@ function finishTrialTower(ctx, logger, nk, payload, refreshDaily = true) {
     if (!inv || !heroRow) return fail("PROFILE_INCOMPLETE", "Thi\u1EBFu d\u1EEF li\u1EC7u ph\u1EA7n th\u01B0\u1EDFng.");
     const inventory = cpObject(inv.value), heroes = cpObject(heroRow.value), hero = cpArray(heroes.heroes).find((h) => h.hero_id === run.hero_id && h.owned === true);
     if (!hero) return fail("HERO_NOT_OWNED", "Kh\xF4ng t\xECm th\u1EA5y t\u01B0\u1EDBng.");
-    const floorDefinition = readContentConfig(nk, "trial_tower").floors[run.floor - 1];
+    const isFirstClear = run.floor > tower.highest_cleared;
+    let rawRewards = isFirstClear ? Array.isArray(run.frozen_first_rewards) ? run.frozen_first_rewards : null : Array.isArray(run.frozen_repeat_rewards) ? run.frozen_repeat_rewards : null;
+    let rewardRules = run.reward_rules || null;
+    if (!rawRewards) {
+      const frozenCfg = (run.tower_release_id ? towerReadReleaseConfig(nk, String(run.tower_release_id)) : null) || towerReadLiveConfig(nk).config;
+      const floorDefinition = frozenCfg ? towerResolveFloor(frozenCfg, run.floor) : null;
+      if (!floorDefinition) return fail("REWARD_CONFIG_INVALID", "C\u1EA5u h\xECnh th\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7.");
+      rawRewards = isFirstClear ? floorDefinition.first_rewards : floorDefinition.repeat_rewards;
+      rewardRules = rewardRules || frozenCfg.reward_rules;
+    }
     let rewards;
     try {
-      rewards = towerRewardEntries(nk, run.floor > tower.highest_cleared ? floorDefinition.first_rewards : floorDefinition.repeat_rewards, profile, run.floor);
+      rewards = towerResolveRewards(nk, rawRewards, profile, run.floor, rewardRules);
     } catch (_e) {
       return fail("REWARD_CONFIG_INVALID", "C\u1EA5u h\xECnh th\u01B0\u1EDFng kh\xF4ng h\u1EE3p l\u1EC7.");
     }
@@ -23210,7 +24735,7 @@ function finishTrialTower(ctx, logger, nk, payload, refreshDaily = true) {
   run.settled_at_ms = Date.now();
   if ((profile.activity || {}).activity_id === run.run_id) delete profile.activity;
   const slimSettlement = req.settlement_response_version === 2;
-  const response = slimSettlement ? { success: true, settlement_response_version: 2, result: req.result, highest_cleared: tower.highest_cleared, tickets: tower.tickets, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== void 0 } : Object.assign({ success: true, result: req.result, highest_cleared: tower.highest_cleared, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== void 0, profile }, rewardState);
+  const response = slimSettlement ? { success: true, settlement_response_version: 2, result: req.result, highest_cleared: tower.highest_cleared, tickets: tower.tickets, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== void 0 } : Object.assign({ success: true, result: req.result, highest_cleared: tower.highest_cleared, tickets: tower.tickets, rewards: run.tower_rewards || [], rewards_granted: run.tower_rewards !== void 0, profile }, rewardState);
   try {
     return towerWrite(ctx, nk, operation, [
       __spreadProps(__spreadValues({}, refs[0]), { value: run, version: r.version, permissionRead: 0, permissionWrite: 0 }),
@@ -31987,7 +33512,8 @@ function towerSweepValidateConfig(c) {
   if (!c || c.version !== 1 || typeof c.enabled !== "boolean" || !Number.isSafeInteger(c.round_duration_ms) || c.round_duration_ms < 1e3 || !Number.isSafeInteger(c.max_rounds) || c.max_rounds < 1 || c.max_rounds > 100 || c.stamina_cost !== 2 || c.entry_cost !== 1 || c.ticket_cost !== 1 || !c.boss_ticket_rates || ["normal", "epic", "legend"].some((k) => !Number.isFinite(c.boss_ticket_rates[k]) || c.boss_ticket_rates[k] < 0 || c.boss_ticket_rates[k] > 1)) throw Error("TOWER_SWEEP_CONFIG_INVALID");
   return c;
 }
-function towerRewardEntries(nk, rewards, profile, floor) {
+function towerRewardEntries(nk, rewards, profile, floor, rewardRules) {
+  if (typeof towerResolveRewards === "function") return towerResolveRewards(nk, rewards, profile, floor, rewardRules);
   if (!Array.isArray(rewards)) throw Error("TOWER_REWARD_INVALID");
   return rewards.map((r) => {
     if (!r || ["exp", "gold", "gems", "item"].indexOf(r.kind) < 0) throw Error("TOWER_REWARD_INVALID");
@@ -32000,16 +33526,26 @@ function towerRewardEntries(nk, rewards, profile, floor) {
 function towerSweepPreview(nk, s, req) {
   const c = towerSweepConfig(nk), floor = Number(req.floor);
   if (!c.enabled) throw Error("SWEEP_DISABLED");
-  const tower = readContentConfig(nk, "trial_tower");
-  if (!Number.isInteger(floor) || floor < 1 || floor > Number(tower.floor_count) || !s.t || floor > Number(s.tower.highest_cleared)) throw Error("FLOOR_NOT_CLEARED");
+  const live = typeof towerReadLiveConfig === "function" ? towerReadLiveConfig(nk) : { config: readContentConfig(nk, "trial_tower"), releaseId: "" };
+  const tower = live.config;
+  if (!tower || !Array.isArray(tower.floors)) throw Error("TOWER_CONFIG_INVALID");
+  if (tower.settings && tower.settings.enabled === false) throw Error("TOWER_DISABLED");
+  const floorCount = tower.floors.length;
+  if (!Number.isInteger(floor) || floor < 1 || floor > floorCount || !s.t || floor > Number(s.tower.highest_cleared)) throw Error("FLOOR_NOT_CLEARED");
   if (!(s.heroes.heroes || []).some((h) => h.hero_id === req.hero_id && h.owned === true)) throw Error("HERO_NOT_OWNED");
-  const definition = tower.floors[floor - 1];
-  const entries = towerRewardEntries(nk, definition.repeat_rewards, s.profile, floor);
+  const definition = typeof towerResolveFloor === "function" ? towerResolveFloor(tower, floor) : tower.floors[floor - 1];
+  if (!definition) throw Error("FLOOR_NOT_FOUND");
+  const rewardRules = tower.reward_rules || null;
+  const entries = towerRewardEntries(nk, definition.repeat_rewards, s.profile, floor, rewardRules);
   const items = entries.filter((r) => r.kind !== "exp").map((r) => ({ item_id: r.kind === "item" ? r.item_id : void 0, resource_id: r.kind === "item" ? void 0 : r.kind, quantity: r.amount, drop_rate: 1 }));
+  const expEntries = definition.repeat_rewards.filter((r) => r && r.kind === "exp");
   const held = sweepActive(s.profile) ? s.profile.sweep : null;
   return {
     sweep_type: "tower",
     floor,
+    tower_release_id: live.releaseId || "",
+    reward_rules: rewardRules,
+    exp_entries: expEntries,
     ticket_item_id: TOWER_SWEEP_TICKET,
     stamina_cost: 2,
     entry_cost: 1,
@@ -32373,7 +33909,7 @@ function sweepNotify(nk, userId, session, logger) {
   }
 }
 function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 10, atomicState = null, ctx) {
-  var _a, _b;
+  var _a, _b, _c;
   let regenCap;
   const s = atomicState || sweepRead(nk, userId, nowMs);
   const maxRounds = atomicState ? 100 : Math.min(10, Math.max(1, limit));
@@ -32439,7 +33975,7 @@ function sweepProcess(nk, userId, logger, nowMs = Date.now(), limit = 10, atomic
     const heroes = s.heroes.heroes || [], hero = heroes.find((h) => h.hero_id === session.hero_id && h.owned === true);
     if (!hero) throw new Error("HERO_NOT_OWNED");
     progressionMigrate(nk, s.profile, heroes);
-    const baseExp = towerMode ? Math.ceil(progressionNextUserExp(nk, Number(s.profile.level || 1)) * 5e-3 * Number(s.profile.level || 1) * Number(session.floor) / 100 / 5e3) * 5e3 : session.config_snapshot.exp;
+    const baseExp = towerMode ? Array.isArray((_c = session.config_snapshot) == null ? void 0 : _c.exp_entries) && session.config_snapshot.exp_entries.length && typeof towerResolveRewards === "function" ? towerResolveRewards(nk, session.config_snapshot.exp_entries, s.profile, Number(session.floor), session.config_snapshot.reward_rules).reduce((n, r) => n + Number(r.amount || 0), 0) : Math.ceil(progressionNextUserExp(nk, Number(s.profile.level || 1)) * 5e-3 * Number(s.profile.level || 1) * Number(session.floor) / 100 / 5e3) * 5e3 : session.config_snapshot.exp;
     const exp = progressionServerExp(
       nk,
       Math.floor(baseExp * modifiers.exp),
@@ -36370,6 +37906,63 @@ function rpcAdminHeroUpdate(ctx, logger, nk, payload) {
     logger.error("admin_hero_update failed: %s", String(e));
     return portalError(503, "Kh\xF4ng th\u1EC3 l\u01B0u th\xF4ng s\u1ED1 anh h\xF9ng.");
   }
+}
+function rpcAdminSkillPolicySave(ctx, logger, nk, payload) {
+  if (!ctx.userId || !isConfigAdmin(ctx)) return portalError(403, "Forbidden");
+  let req;
+  try {
+    req = JSON.parse(payload);
+  } catch (_) {
+    return portalError(400, "Invalid JSON");
+  }
+  if (!req || !/^hero_[0-9]+_skill_[1-4]$/.test(req.id) || !Number.isInteger(req.level)) return portalError(400, "Invalid skill");
+  const rows = nk.sqlQuery("SELECT id,levels,description,metadata FROM game_skills WHERE id=$1", [req.id]);
+  if (!rows.length) return portalError(404, "Unknown skill");
+  const row = rows[0], levels = parseJsonb(row.levels), meta = parseJsonb(row.metadata);
+  const previous = JSON.stringify(levels);
+  const tier = levels.filter((x) => x.level === req.level)[0];
+  if (!tier || !tier.policy_note || tier.policy_note.vi !== req.expected_note) return portalError(409, "D\u1EEF li\u1EC7u \u0111\xE3 \u0111\u1ED5i. Vui l\xF2ng t\u1EA3i l\u1EA1i.");
+  const labels = {
+    impact_stun_duration: ["Cho\xE1ng khi sen n\u1EDF", "Bloom stun"],
+    shatter_freeze_duration: ["\u0110\xF3ng b\u0103ng khi k\xEDnh v\u1EE1", "Shatter freeze"],
+    mark_first_stun: ["Cho\xE1ng quy\u1EC1n 4", "Punch 4 stun"],
+    mark_last_stun: ["Cho\xE1ng quy\u1EC1n 20", "Punch 20 stun"],
+    union_stun: ["Cho\xE1ng h\u1EE3p tr\u1EADn", "Union stun"],
+    quake_stun: ["Cho\xE1ng \u0111\u1ECBa ch\u1EA5n", "Quake stun"]
+  };
+  const vi = [], en = [];
+  if (tier.pierce_policy && !tier.shield_note) {
+    if (req.pierce_policy !== "normal" && req.pierce_policy !== "unblockable") return portalError(400, "Invalid pierce policy");
+    tier.pierce_policy = req.pierce_policy;
+    vi.push(tier.pierce_policy === "normal" ? "C\xF3 th\u1EC3 b\u1ECB khi\xEAn ch\u1EB7n." : "Xuy\xEAn khi\xEAn ch\u1EB7n \u0111\xF2n.");
+    en.push(tier.pierce_policy === "normal" ? "Blockable." : "Bypasses projectile shields.");
+  }
+  for (const key of Object.keys(tier.effect_policies || {})) {
+    const e = req.effect_policies && req.effect_policies[key];
+    if (!labels[key] || !e || typeof e.chance !== "number" || !(e.chance >= 0 && e.chance <= 1) || typeof e.uncleansable !== "boolean" || ["normal", "unresistable"].indexOf(e.resistance_policy) < 0) return portalError(400, "Invalid policy");
+    const policy = { chance: e.chance, uncleansable: e.uncleansable, resistance_policy: e.resistance_policy };
+    tier.effect_policies[key] = policy;
+    if (key === "impact_stun_duration") {
+      for (const effect of tier.effects || []) if (effect.id === "holy_stun") Object.assign(effect, policy);
+    }
+    const pct = " " + Number((e.chance * 100).toFixed(4)) + "%";
+    vi.push(labels[key][0] + pct + (e.resistance_policy === "normal" ? ", c\xF3 th\u1EC3 kh\xE1ng" : ", kh\xF4ng th\u1EC3 kh\xE1ng") + (e.uncleansable ? ", kh\xF4ng th\u1EC3 thanh t\u1EA9y." : "."));
+    en.push(labels[key][1] + pct + (e.resistance_policy === "normal" ? ", resistible" : ", irresistible") + (e.uncleansable ? ", cannot be cleansed." : "."));
+  }
+  const old = tier.policy_note;
+  const next = { vi: vi.join(" "), en: en.join(" ") };
+  const strip = (text) => String(text || "").replace(old.vi, "").replace(old.en, "").trim();
+  tier.ui_description_rows = tier.ui_description_rows.filter((x) => x !== old.vi).concat(next.vi);
+  tier.description_rows = tier.description_rows.filter((x) => x !== old.en).concat(next.en);
+  tier.policy_note = next;
+  const result = nk.sqlQuery(
+    `UPDATE game_skills SET levels=$2::jsonb,description=$3,metadata=jsonb_set(metadata,'{ui_description}',to_jsonb($4::text)),updated_at=now()
+        WHERE id=$1 AND levels=$5::jsonb AND description=$6 AND metadata=$7::jsonb RETURNING id`,
+    [req.id, JSON.stringify(levels), strip(row.description), strip(meta.ui_description), previous, row.description, JSON.stringify(meta)]
+  );
+  if (!result.length) return portalError(409, "D\u1EEF li\u1EC7u \u0111\xE3 \u0111\u1ED5i. Vui l\xF2ng t\u1EA3i l\u1EA1i.");
+  logger.info("C378 draft %s level %s by %s", req.id, String(req.level), ctx.userId);
+  return JSON.stringify({ success: true, note: next.vi });
 }
 
 function parseJsonbSafe(val, fallback = {}) {
@@ -41383,6 +42976,9 @@ function linkedRpc_health_heartbeat(ctx, logger, nk, payload) {
 function diagnosticRpc_admin_hero_balance_x_save(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_hero_balance_x_save", rpcAdminHeroBalanceSave)(ctx, logger, nk, payload);
 }
+function diagnosticRpc_admin_skill_policy_save(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_skill_policy_save", rpcAdminSkillPolicySave)(ctx, logger, nk, payload);
+}
 function diagnosticRpc_admin_hero_update(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_hero_update", rpcAdminHeroUpdate)(ctx, logger, nk, payload);
 }
@@ -42421,6 +44017,7 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("admin_log_health_summary", diagnosticRpc_admin_log_health_summary);
   initializer.registerRpc("admin_portal_catalog_get", diagnosticRpc_admin_portal_catalog_get);
   initializer.registerRpc("admin_hero_balance_x_save", diagnosticRpc_admin_hero_balance_x_save);
+  initializer.registerRpc("admin_skill_policy_save", diagnosticRpc_admin_skill_policy_save);
   initializer.registerRpc("admin_hero_update", diagnosticRpc_admin_hero_update);
   initializer.registerRpc("admin_order_list", diagnosticRpc_admin_order_list);
   initializer.registerRpc("admin_order_get", diagnosticRpc_admin_order_get);
@@ -42653,6 +44250,13 @@ function InitModule(ctx, logger, nk, initializer) {
   initializer.registerRpc("start_trial_tower", linkedRpc_start_trial_tower);
   initializer.registerRpc("prepare_trial_tower", linkedRpc_prepare_trial_tower);
   initializer.registerRpc("finish_trial_tower", linkedRpc_finish_trial_tower);
+  initializer.registerRpc("admin_get_trial_tower", diagnosticRpc_admin_get_trial_tower);
+  initializer.registerRpc("admin_save_trial_tower", diagnosticRpc_admin_save_trial_tower);
+  initializer.registerRpc("admin_validate_trial_tower", diagnosticRpc_admin_validate_trial_tower);
+  initializer.registerRpc("admin_preview_trial_tower", diagnosticRpc_admin_preview_trial_tower);
+  initializer.registerRpc("admin_publish_trial_tower", diagnosticRpc_admin_publish_trial_tower);
+  initializer.registerRpc("admin_trial_tower_history", diagnosticRpc_admin_trial_tower_history);
+  initializer.registerRpc("admin_rollback_trial_tower", diagnosticRpc_admin_rollback_trial_tower);
   initializer.registerRpc("get_monetization_status", linkedRpc_get_monetization_status);
   initializer.registerRpc("get_daily_pack_status", linkedRpc_get_daily_pack_status);
   initializer.registerRpc("claim_daily_pack", linkedRpc_claim_daily_pack);
@@ -42809,6 +44413,27 @@ function diagnosticRpc_admin_ruins_get(ctx, logger, nk, payload) {
 }
 function diagnosticRpc_admin_ruins_publish(ctx, logger, nk, payload) {
   return withRpcDiagnostics("admin_ruins_publish", rpcAdminRuinsPublish)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_get_trial_tower(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_get_trial_tower", rpcAdminGetTrialTower)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_save_trial_tower(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_save_trial_tower", rpcAdminSaveTrialTower)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_validate_trial_tower(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_validate_trial_tower", rpcAdminValidateTrialTower)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_preview_trial_tower(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_preview_trial_tower", rpcAdminPreviewTrialTower)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_publish_trial_tower(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_publish_trial_tower", rpcAdminPublishTrialTower)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_trial_tower_history(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_trial_tower_history", rpcAdminTrialTowerHistory)(ctx, logger, nk, payload);
+}
+function diagnosticRpc_admin_rollback_trial_tower(ctx, logger, nk, payload) {
+  return withRpcDiagnostics("admin_rollback_trial_tower", rpcAdminRollbackTrialTower)(ctx, logger, nk, payload);
 }
 function publicRpc_get_lang_manifest(ctx, logger, nk, payload) {
   return withRpcDiagnostics("get_lang_manifest", rpcGetLangManifest)(ctx, logger, c277WithStaticCatalog(nk), payload);

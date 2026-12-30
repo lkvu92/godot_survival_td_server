@@ -1,36 +1,40 @@
 {
-  "started_at": "2026-12-29T15:01:43.441562+00:00",
+  "started_at": "2026-12-30T08:32:06.067718+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
-    "migrate": "OK",
+    "migrate": "OK (idempotent)",
+    "runtime_role_probes": {
+      "compliance_consent_log": "OK",
+      "future_partition_grants": true
+    },
     "diff_schema": {
       "ok": true,
       "summary": {
         "tables": {
-          "ref": 212,
-          "target": 212,
+          "ref": 214,
+          "target": 214,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "columns": {
-          "ref": 1742,
-          "target": 1742,
+          "ref": 1758,
+          "target": 1758,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "constraints": {
-          "ref": 737,
-          "target": 737,
+          "ref": 740,
+          "target": 740,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "indexes": {
-          "ref": 371,
-          "target": 371,
+          "ref": 374,
+          "target": 374,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -56,6 +60,13 @@
           "extra": 0,
           "changed": 0
         },
+        "grants": {
+          "ref": 885,
+          "target": 887,
+          "missing": 0,
+          "extra": 2,
+          "changed": 0
+        },
         "extensions": {
           "ref": 2,
           "target": 2,
@@ -77,16 +88,20 @@
         "enemy_catalog_active": 1,
         "enemy_catalog_revision": 1,
         "content_release_count": 1,
-        "content_release_active": "rel_1_1_3153755a",
+        "content_release_active": "rel_1_1_214506e8",
         "framework_version": "1",
         "runtime_version": "1",
         "release_content_version": "1",
         "static_catalog_version": 1,
+        "trial_tower_releases_count": 1,
+        "trial_tower_release_id": "rel_1_1_214506e8",
+        "trial_tower_draft_revision": 1,
+        "trial_tower_draft_base": "rel_1_1_214506e8",
         "gift_codes_count": 2,
         "test_gift_codes_count": 0
       },
       "catalog_tables_checked": 49,
-      "excluded_tables_checked": 149
+      "excluded_tables_checked": 150
     },
     "nakama_start": "OK",
     "bootstrap_rpc_payloads": {
@@ -94,10 +109,14 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-29T15:03:36.303552+00:00",
+        "anchor_utc": "2026-12-30T08:34:12.047101+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-29",
+        "anchor_vn_date": "2026-12-30",
         "weekly_period_id": null,
+        "runtime_partitions": {
+          "created": [],
+          "anchor_utc": "2026-12-30T08:34:12.058956+00:00"
+        },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
         "per_server_events_aligned": 0,
@@ -107,10 +126,14 @@
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-29T15:03:36.402762+00:00",
+        "anchor_utc": "2026-12-30T08:34:12.154585+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-29",
+        "anchor_vn_date": "2026-12-30",
         "weekly_period_id": 1798416000,
+        "runtime_partitions": {
+          "created": [],
+          "anchor_utc": "2026-12-30T08:34:12.154585+00:00"
+        },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
         "per_server_events_aligned": 0,
@@ -128,7 +151,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-29T15:03:36.303552+00:00"
+        "opens_at": "2026-12-30T08:34:12.047101+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -179,60 +202,66 @@
       "tiered_test_accounts": {
         "test.lv1@lkvustudio.com": {
           "level": 1,
-          "gold": 100000000,
+          "gold": 50000000,
           "gems": 1000000,
           "vip": 9,
           "heroes_count": 10,
-          "stackables_1000_count": 102,
-          "talismans_count": 30
+          "heroes_all_max_for_user": true,
+          "upgrade_materials_10000_count": 60,
+          "other_stackables_1000_count": 42,
+          "talismans_count": 30,
+          "dirty_keys": []
         },
         "test.lv99@lkvustudio.com": {
           "level": 99,
-          "gold": 100000000,
+          "gold": 50000000,
           "gems": 1000000,
           "vip": 9,
           "heroes_count": 10,
-          "stackables_1000_count": 102,
-          "talismans_count": 30
+          "heroes_all_max_for_user": true,
+          "upgrade_materials_10000_count": 60,
+          "other_stackables_1000_count": 42,
+          "talismans_count": 30,
+          "dirty_keys": []
         }
       },
       "get_config_bootstrap": {
         "http": 200,
         "status": "ok",
         "config_version": 1,
-        "release_id": "rel_1_1_3153755a"
+        "release_id": "rel_1_1_214506e8"
       },
       "load_player_profile": {
         "http": 200,
         "has_profile": true,
         "heroes_count": 10,
         "config_version": 1,
-        "daily_rewards_date": "2026-12-29"
+        "daily_rewards_date": "2026-12-30"
       },
       "daily_checkin_status": {
         "http": 200,
         "success": true,
         "active": true,
-        "vn_today": "2026-12-29",
+        "vn_today": "2026-12-30",
         "campaign_id": "server_month_1_v1",
         "today_day": 1,
-        "started_at_vn": "2026-12-29T00:00:00+07:00",
+        "started_at_vn": "2026-12-30T00:00:00+07:00",
         "duration_days": 30,
-        "ends_at_vn": "2027-01-28T00:00:00+07:00"
+        "ends_at_vn": "2027-01-29T00:00:00+07:00"
       },
       "event_list": {
         "http": 200,
         "success": true,
         "active_count": 4,
-        "upcoming_count": 0,
+        "upcoming_count": 1,
         "config_version": 1,
         "active_events": [
           {
             "event_id": "daily_assigned_stage",
-            "starts_at_ms": 1798477200000,
-            "ends_at_ms": 1798563600000,
-            "starts_vn": "2026-12-29 00:00",
-            "ends_vn": "2026-12-30 00:00"
+            "starts_at_ms": 1798563600000,
+            "ends_at_ms": 1798650000000,
+            "starts_vn": "2026-12-30 00:00",
+            "ends_vn": "2026-12-31 00:00"
           },
           {
             "event_id": "weekly_adventurer_v1",
@@ -256,10 +285,15 @@
             "ends_vn": "2027-01-04 00:00"
           }
         ],
-        "upcoming_events": []
+        "upcoming_events": [
+          {
+            "event_id": "weekly_rune_hunt_v1",
+            "starts_vn": "2026-12-31 00:00"
+          }
+        ]
       }
     }
   },
   "ok": true,
-  "finished_at": "2026-12-29T15:03:40.257138+00:00"
+  "finished_at": "2026-12-30T08:34:16.845693+00:00"
 }

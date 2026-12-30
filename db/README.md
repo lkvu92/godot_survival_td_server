@@ -45,6 +45,7 @@ Khi trích xuất `01_game_catalog.sql` bằng `snapshot-init`, CLI chỉ lấy 
 | `public.enemy_catalog_releases` | 1 dòng active mới nhất → `version = 1`, reset sequence `enemy_catalog_releases_version_seq` = `1`. |
 | `public.enemy_catalog_state` | `id = 1`, `revision = 1`, `active_release = 1`. |
 | `public.remote_config_releases` | 1 dòng mới nhất → `config_version = 1`. |
+| `public.admin_trial_tower_releases` / `draft` | 1 dòng release v1 (`release_id = 'rel_1_1_<sha8>'`, `seq = 1`, `revision = 1`) + 1 draft đồng bộ `base_release_id`. |
 | `log_economy.content_release` | 1 dòng active → `release_id = 'rel_1_1_<manifest_sha256[:8]>'`, `config_version = 1`, `content_version = '1'`. |
 | `log_economy.content_release_active` | Trỏ `id = 1` → `rel_1_1_<manifest_sha256[:8]>`. |
 | `log_economy.content_release_entity` / `stage` / `blob` | Chỉ giữ thực thể, ải và blob thuộc release active. |
@@ -68,7 +69,7 @@ Trên Linux/CI: dùng `./server/tools/db.sh <command> ...`
 | `adopt-baseline` | Đánh dấu `0001`–`0003` đã áp dụng trên DB **đang chạy** và tự động chạy tiếp `0004+` | `db.ps1 adopt-baseline --container <pg> --db <db>` |
 | `snapshot-init` | Trích xuất lại `01_game_catalog.sql`, `02_users_admin.sql`, `03_users_test.sql`, `checksums.json` | `db.ps1 snapshot-init --source-container ttl-data-dev-postgres-1 --source-db nakama` |
 | `seed` | Nạp init data (+ `--with-test-users` cho Dev/Staging/CI), tự verify `version = 1` | `db.ps1 seed --container <pg> --db <db> [--with-test-users]` |
-| `diff-schema` | So sánh 100% bảng, cột, kiểu, default, constraint, index, view, function, trigger, extension | `db.ps1 diff-schema --ref-container ttl-data-dev-postgres-1 --ref-db nakama --target-container <pg> --target-db <db>` |
+| `diff-schema` | So sánh 100% bảng, cột, kiểu, default, constraint, index, view, function (gồm cả hash thân hàm), trigger, role grants, extension | `db.ps1 diff-schema --ref-container ttl-data-dev-postgres-1 --ref-db nakama --target-container <pg> --target-db <db>` |
 | `diff-data` | Đối soát row count & hash nội dung catalog, `version = 1`, và 0 dòng ở bảng loại trừ | `db.ps1 diff-data --ref-container ttl-data-dev-postgres-1 --ref-db nakama --target-container <pg> --target-db <db>` |
 | `verify-e2e` | Tự dựng Docker Postgres + Nakama mới (`ttl_game_runtime`) → `migrate` → `diff-schema` → `seed` → `diff-data` → `admin_server_create` → `admin_server_enable` → test RPC gameplay → dọn container | `db.ps1 verify-e2e` |
 
@@ -117,10 +118,12 @@ Trên Linux/CI: dùng `./server/tools/db.sh <command> ...`
    - `admin_server_enable` (release chính thức)
 
    Cả hai RPC đều **Atomic & Fail-Closed** qua `public.admin_create_server_atomic(...)` / `public.admin_enable_server_atomic(...)` → `public.bootstrap_game_server(...)`:
-   - Nếu DB chưa áp dụng migration `0004_server_bootstrap_fn.sql`, API từ chối ngay với **`503 SERVER_BOOTSTRAP_MIGRATION_MISSING`** (không bao giờ tạo server rỗng hay mở `status = 'open'`).
+   - Nếu DB chưa áp dụng migration `0004_server_bootstrap_fn.sql` (và các bản cập nhật `0012` / `0015`), API từ chối ngay với **`503 SERVER_BOOTSTRAP_MIGRATION_MISSING`** (không bao giờ tạo server rỗng hay mở `status = 'open'`).
+   - Tự gọi `log_economy.ensure_runtime_partitions(NOW())` (`SECURITY DEFINER`, tự truyền quyền từ bảng cha xuống partition con mới) để bảo đảm máy chủ mở ở bất kỳ thời điểm tương lai nào đều sẵn sàng partition ghi nhận economy/telemetry.
    - Mọi lỗi thiếu `dict_scope`, đủ `7` bảng `leaderboard`, `thien_dao_boss_instances` (khi có config `thien_dao`), hoặc `server_weekly_periods` (khi `open` và có bảng thưởng enabled) đều **rollback toàn bộ transaction**.
    - Căn chỉnh các `public.game_event_campaigns` theo `server_id` về `00:00:00+07:00` ngày release server.
    - Điểm danh `daily_checkin` dùng `start_mode = 'server_opened'`, tự tính `open_day = 1` từ bản ghi `server_operation_audit` (`action = 'enable'`) / `opens_at`.
+   - Khi chạy ở Dev/Staging có nạp `03_users_test.sql`, tự cấp phát 11 tài khoản test phân cấp (`test_lv1`..`test_lv99`: đủ cấp theo tên, mở đủ 10 hero max cấp theo user, VIP 9, `50.000.000` gold, `1.000.000` gem, `10.000` mỗi loại đá/nguyên liệu/mảnh/bùa nâng cấp Linh căn – Khai khiếu – Thần luân – Lĩnh vực – Pháp bảo, `1.000` các vật phẩm tiêu hao khác và đủ `30` pháp bảo hoàn chỉnh). Trên Production bảng mẫu rỗng nên bỏ qua tự động (`0` dòng).
 
 ### D. Khi nâng cấp DB đang chạy (Local Dev / Staging / Production có sẵn)
 Trước khi triển khai bản Nakama runtime mới có phụ thuộc vào migration `0004+`, **bắt buộc** áp dụng:

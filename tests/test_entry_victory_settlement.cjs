@@ -15,7 +15,7 @@ const scope = {
     readContentConfig: () => ({floors:[{first_rewards:[], repeat_rewards:[]}]}),
     ruinsWeeklyBountyWrite: () => null,
 };
-for (const name of ["inventory_rpc", "progression_rpc"]) {
+for (const name of ["trial_tower_v2", "inventory_rpc", "progression_rpc"]) {
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../nakama/data/modules/build", name + ".js"), "utf8"), scope);
 }
 Object.assign(scope, {

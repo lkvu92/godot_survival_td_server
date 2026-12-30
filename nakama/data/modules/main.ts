@@ -351,6 +351,9 @@ function linkedRpc_health_heartbeat(ctx: nkruntime.Context, logger: nkruntime.Lo
 function diagnosticRpc_admin_hero_balance_x_save(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     return withRpcDiagnostics("admin_hero_balance_x_save", rpcAdminHeroBalanceSave)(ctx,logger,nk,payload);
 }
+function diagnosticRpc_admin_skill_policy_save(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
+    return withRpcDiagnostics("admin_skill_policy_save", rpcAdminSkillPolicySave)(ctx,logger,nk,payload);
+}
 function diagnosticRpc_admin_hero_update(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     return withRpcDiagnostics("admin_hero_update", rpcAdminHeroUpdate)(ctx,logger,nk,payload);
 }
@@ -1510,6 +1513,7 @@ function InitModule(
     initializer.registerRpc("admin_log_health_summary", diagnosticRpc_admin_log_health_summary);
     initializer.registerRpc("admin_portal_catalog_get", diagnosticRpc_admin_portal_catalog_get);
     initializer.registerRpc("admin_hero_balance_x_save", diagnosticRpc_admin_hero_balance_x_save);
+    initializer.registerRpc("admin_skill_policy_save", diagnosticRpc_admin_skill_policy_save);
     initializer.registerRpc("admin_hero_update", diagnosticRpc_admin_hero_update);
     initializer.registerRpc("admin_order_list", diagnosticRpc_admin_order_list);
     initializer.registerRpc("admin_order_get", diagnosticRpc_admin_order_get);
@@ -1744,6 +1748,13 @@ function InitModule(
     initializer.registerRpc("start_trial_tower", linkedRpc_start_trial_tower);
     initializer.registerRpc("prepare_trial_tower", linkedRpc_prepare_trial_tower);
     initializer.registerRpc("finish_trial_tower", linkedRpc_finish_trial_tower);
+    initializer.registerRpc("admin_get_trial_tower", diagnosticRpc_admin_get_trial_tower);
+    initializer.registerRpc("admin_save_trial_tower", diagnosticRpc_admin_save_trial_tower);
+    initializer.registerRpc("admin_validate_trial_tower", diagnosticRpc_admin_validate_trial_tower);
+    initializer.registerRpc("admin_preview_trial_tower", diagnosticRpc_admin_preview_trial_tower);
+    initializer.registerRpc("admin_publish_trial_tower", diagnosticRpc_admin_publish_trial_tower);
+    initializer.registerRpc("admin_trial_tower_history", diagnosticRpc_admin_trial_tower_history);
+    initializer.registerRpc("admin_rollback_trial_tower", diagnosticRpc_admin_rollback_trial_tower);
     initializer.registerRpc("get_monetization_status", linkedRpc_get_monetization_status);
     initializer.registerRpc("get_daily_pack_status", linkedRpc_get_daily_pack_status);
     initializer.registerRpc("claim_daily_pack", linkedRpc_claim_daily_pack);
@@ -1873,6 +1884,27 @@ function diagnosticRpc_admin_ruins_get(ctx:nkruntime.Context, logger:nkruntime.L
 
 function diagnosticRpc_admin_ruins_publish(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
     return withRpcDiagnostics("admin_ruins_publish", rpcAdminRuinsPublish)(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_get_trial_tower(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_get_trial_tower", rpcAdminGetTrialTower)(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_save_trial_tower(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_save_trial_tower", rpcAdminSaveTrialTower)(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_validate_trial_tower(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_validate_trial_tower", rpcAdminValidateTrialTower)(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_preview_trial_tower(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_preview_trial_tower", rpcAdminPreviewTrialTower)(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_publish_trial_tower(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_publish_trial_tower", rpcAdminPublishTrialTower)(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_trial_tower_history(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_trial_tower_history", rpcAdminTrialTowerHistory)(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_rollback_trial_tower(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_rollback_trial_tower", rpcAdminRollbackTrialTower)(ctx,logger,nk,payload);
 }
 
 // C367: Named wrappers for Localization RPCs (required by verify_runtime.cjs).
