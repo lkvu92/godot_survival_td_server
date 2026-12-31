@@ -568,7 +568,7 @@ const talismanCast: nkruntime.RpcFunction = (ctx, _logger, nk, payload): string 
     }
     if (run.mode === "ruins" && (run.phase !== "countdown" || !Number.isFinite(run.combat_started_at_ms)
         || now < run.combat_started_at_ms)) {
-        return JSON.stringify({ success: false, message: "Di tích chưa bắt đầu chiến đấu." });
+        return JSON.stringify({ success: false, error_code: "RUINS_NOT_IN_COMBAT", message: "Di tích chưa bắt đầu chiến đấu." });
     }
     // Passive talismans are initialized once from this run snapshot by the
     // client. They are not casts and can never consume sequence, uses or
@@ -748,16 +748,16 @@ function talentProcessAction(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:s
     if(!creating && (!process||process.id!==req.process_id))return JSON.stringify({success:false,code:'PROCESS_STALE'});
     if(!creating && ['confirmed','cancelled'].indexOf(req.decision)<0)return fail('INVALID_PROFILE_COMMAND');
     if((creating||req.decision==='confirmed') && ((run&&run.value.status==='active'&&Number(run.value.expires_at_ms)>Date.now())
-        ||(profile.breakthrough&&profile.breakthrough.in_tribulation)))return fail('Không thể tẩy thiên phú khi đang trong trận hoặc Thiên Kiếp');
+        ||(profile.breakthrough&&profile.breakthrough.in_tribulation)))return JSON.stringify({success:false,error_code:'TALENT_LOCKED_IN_COMBAT',message:'Không thể tẩy thiên phú khi đang trong trận hoặc Thiên Kiếp'});
     const response:any={success:true};
     const writes:any[]=[];
     if(creating){
         const catalog=nk.sqlQuery("SELECT attributes FROM game_items WHERE id=$1",["spirit_root_reset"]);
-        if(!catalog.length||talismanJsonObject(catalog[0].attributes).use_action!=='reroll_talent')return fail('Tẩy Linh Quả chưa được cấu hình');
+        if(!catalog.length||talismanJsonObject(catalog[0].attributes).use_action!=='reroll_talent')return JSON.stringify({success:false,error_code:'TALENT_ITEM_NOT_CONFIGURED',message:'Tẩy Linh Quả chưa được cấu hình'});
         const rows=nk.sqlQuery("SELECT value FROM game_config WHERE key = 'progression'",[]);
         const config=rows.length?talismanJsonObject(talismanJsonObject(rows[0].value).consumables).reroll:null;
-        if(!config||!Number.isFinite(config.main_growth)||!Number.isFinite(config.secondary_growth))return fail('Thiếu cấu hình tăng trưởng thiên phú');
-        if(!talismanRemoveItems(items,'spirit_root_reset',1))return fail('Không đủ Tẩy Linh Quả');
+        if(!config||!Number.isFinite(config.main_growth)||!Number.isFinite(config.secondary_growth))return JSON.stringify({success:false,error_code:'TALENT_CONFIG_MISSING',message:'Thiếu cấu hình tăng trưởng thiên phú'});
+        if(!talismanRemoveItems(items,'spirit_root_reset',1))return JSON.stringify({success:false,error_code:'INSUFFICIENT_TALENT_FRUIT',message:'Không đủ Tẩy Linh Quả'});
         process={id:nk.uuidv4(),area_type:'inventory',target_id:'player',process_type:'talent_reroll',status:'pending',
             new_value:cultivationRollProfile(),metadata:{attempts:1,
             growth:{main_growth:config.main_growth,secondary_growth:config.secondary_growth}}};
@@ -863,6 +863,8 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 		}
 	}
 	const handledRequestIds: string[] = Array.isArray(inventoryValue._talisman_request_ids) ? inventoryValue._talisman_request_ids : [];
+	let inventoryGemSpent = 0;
+	const inventoryPrevGems = Number(resources.gems || 0);
 	if ((action === "craft" || action === "buy_fragment") && requestId && handledRequestIds.indexOf(requestId) >= 0) {
 		return JSON.stringify({ success: true, duplicate: true, inventory: items, resources });
 	}
@@ -901,11 +903,17 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 		if (!Number.isSafeInteger(totalPrice) || totalPrice <= 0 || !Number.isSafeInteger(totalGrantQuantity) || totalGrantQuantity <= 0) return JSON.stringify({ success: false, message: "Số lượng mua vượt giới hạn an toàn" });
 		const balance = Number(resources[currency] || 0);
 		if (!Number.isSafeInteger(balance) || balance < 0) return JSON.stringify({success:false,message:"Số dư không hợp lệ; vui lòng đồng bộ lại hồ sơ"});
+		if (currency === "gems" && totalPrice > 0 && typeof refundCheckGemSpendAllowed === "function") {
+			const sc = characterContext(nk);
+			const check = refundCheckGemSpendAllowed(nk, ctx.userId, sc ? sc.serverId : "", sc ? sc.generation : 0);
+			if (!check.allowed && check.errorJson) return check.errorJson;
+		}
 		if (balance < totalPrice) return JSON.stringify({ success: false, message: currency === "gold" ? "Không đủ Vàng" : "Không đủ Đá Quý" });
 		if (!serverGrantInventoryItem(nk, items, requestedItemId, totalGrantQuantity)) {
 			return JSON.stringify({ success: false, message: "Không thể cấp vật phẩm" });
 		}
 		resources[currency] = balance - totalPrice;
+		if (currency === "gems") inventoryGemSpent += totalPrice;
 		purchaseChanges.push({type:'resource',id:currency,delta:-totalPrice,balance_after:resources[currency]},
 			{type:'item',id:requestedItemId,delta:totalGrantQuantity,balance_after:talismanItemQuantity(items,requestedItemId)});
 		receipts.push({ request_id: requestId, item_id: requestedItemId, currency, quantity: purchaseQuantity });
@@ -915,9 +923,15 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 		const quantity = Math.max(1, Math.floor(Number(req.quantity || 1)));
 		if (talismanId < 26 || talismanId > 30) return JSON.stringify({ success: false, message: "Chỉ mảnh Pháp Bảo cao cấp mới bán bằng Ngọc" });
 		const cost = 100 * quantity;
+		if (cost > 0 && typeof refundCheckGemSpendAllowed === "function") {
+			const sc = characterContext(nk);
+			const check = refundCheckGemSpendAllowed(nk, ctx.userId, sc ? sc.serverId : "", sc ? sc.generation : 0);
+			if (!check.allowed && check.errorJson) return check.errorJson;
+		}
 		if (Number(resources.gems || 0) < cost) return JSON.stringify({ success: false, message: "Không đủ Ngọc" });
-		if (!serverGrantInventoryItem(nk, items, `talisman_fragment_${talismanId}`, quantity)) return JSON.stringify({ success: false, message: "Không thể cấp mảnh Pháp Bảo" });
+		if (!serverGrantInventoryItem(nk, items, `talisman_fragment_${talismanId}`, quantity)) return JSON.stringify({ success: false, error_code: "INVENTORY_GRANT_FAILED", message: "Không thể cấp mảnh Pháp Bảo" });
 		resources.gems = Number(resources.gems || 0) - cost;
+		inventoryGemSpent += cost;
 		if (requestId) handledRequestIds.push(requestId);
     } else if (action === "quote_craft" || action === "craft") {
         if (target) return JSON.stringify({ success: false, message: "Bạn đã sở hữu Pháp Bảo này" });
@@ -1020,31 +1034,31 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 			if (quote.maxed === true) return JSON.stringify({ success: false, message: "Pháp Bảo đã đạt cấp tối đa", quote });
 			if (quote.error) return JSON.stringify({ success: false, message: String(quote.error) });
 			if (Number(resources.gold || 0) < Number(quote.gold_cost || 0)) {
-				return JSON.stringify({ success: false, message: `Không đủ Vàng (cần ${quote.gold_cost})`, quote });
+				return JSON.stringify({ success: false, error_code: "INSUFFICIENT_GOLD", error_params: { gold: Number(quote.gold_cost || 0) }, message: `Không đủ Vàng (cần ${quote.gold_cost})`, quote });
 			}
 			if (Array.isArray(quote.materials) && quote.materials.length > 0) {
 				for (const mat of quote.materials) {
 					if (Number(mat.owned || 0) < Number(mat.quantity || 0)) {
-						return JSON.stringify({ success: false, message: `Thiếu nguyên liệu: ${mat.item_id} (cần ${mat.quantity})`, quote });
+						return JSON.stringify({ success: false, error_code: "MISSING_MATERIAL_QTY", error_params: { item_id: String(mat.item_id), qty: Number(mat.quantity) }, message: `Thiếu nguyên liệu: ${mat.item_id} (cần ${mat.quantity})`, quote });
 					}
 				}
 			} else {
 				if (Number(quote.material_owned || 0) < Number(quote.material_quantity || 0)) {
-					return JSON.stringify({ success: false, message: `Thiếu nguyên liệu: ${quote.material_id} (cần ${quote.material_quantity})`, quote });
+					return JSON.stringify({ success: false, error_code: "MISSING_MATERIAL_QTY", error_params: { item_id: String(quote.material_id), qty: Number(quote.material_quantity) }, message: `Thiếu nguyên liệu: ${quote.material_id} (cần ${quote.material_quantity})`, quote });
 				}
 				const fragmentQuantity = Number(quote.fragment_quantity || 0);
 				const fragmentId = `talisman_fragment_${talismanId}`;
 				if (fragmentQuantity > 0 && talismanItemQuantity(items, fragmentId) < fragmentQuantity) {
-					return JSON.stringify({ success: false, message: `Thiếu mảnh Pháp Bảo: ${fragmentId} (cần ${fragmentQuantity})`, quote });
+					return JSON.stringify({ success: false, error_code: "MISSING_TALISMAN_FRAGMENT", error_params: { item_id: fragmentId, qty: fragmentQuantity }, message: `Thiếu mảnh Pháp Bảo: ${fragmentId} (cần ${fragmentQuantity})`, quote });
 				}
 			}
 			if (useCharm && talismanItemQuantity(items, TALISMAN_ENHANCE_CHARM_ID) < 1) {
-				return JSON.stringify({ success: false, message: "Không đủ Bùa Cường Hóa Pháp Bảo", quote });
+				return JSON.stringify({ success: false, error_code: "INSUFFICIENT_ENHANCE_CHARM", message: "Không đủ Bùa Cường Hóa Pháp Bảo", quote });
 			}
 			if (Array.isArray(quote.materials) && quote.materials.length > 0) {
 				for (const mat of quote.materials) {
 					if (!talismanRemoveItems(items, String(mat.item_id), Number(mat.quantity))) {
-						return JSON.stringify({ success: false, message: `Trừ nguyên liệu thất bại: ${mat.item_id}`, quote });
+						return JSON.stringify({ success: false, error_code: "CONSUME_MATERIAL_FAILED", error_params: { item_id: String(mat.item_id) }, message: `Trừ nguyên liệu thất bại: ${mat.item_id}`, quote });
 					}
 				}
 			} else {
@@ -1087,14 +1101,20 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
             const costPerPoint = Math.max(0, Number(attrs.repair_cost_per_point || 50));
             let goldCost = (maxDurability - durability) * costPerPoint;
             if (durability <= 0) goldCost = maxDurability * costPerPoint * Math.max(1, Number(talismanConfig(nk).severe_break_gold_multiplier || 2));
-            if (Number(resources.gold || 0) < goldCost) return JSON.stringify({ success: false, message: `Không đủ Vàng (cần ${goldCost})` });
+            if (Number(resources.gold || 0) < goldCost) return JSON.stringify({ success: false, error_code: "INSUFFICIENT_GOLD", error_params: { gold: goldCost }, message: `Không đủ Vàng (cần ${goldCost})` });
             if (durability <= 0) {
                 const repairItemId = String(attrs.severe_repair_item_id || "");
                 const repairItemQuantity = Math.max(0, Math.floor(Number(attrs.severe_repair_item_quantity || 0)));
                 if (!(repairItemId && repairItemQuantity > 0 && talismanRemoveItems(items, repairItemId, repairItemQuantity))) {
                     const gemCost = Math.max(0, Math.floor(Number(talismanConfig(nk).severe_break_gem_cost || 10)));
-                    if (Number(resources.gems || 0) < gemCost) return JSON.stringify({ success: false, message: `Không đủ Ngọc (cần ${gemCost})` });
+                    if (gemCost > 0 && typeof refundCheckGemSpendAllowed === "function") {
+                        const sc = characterContext(nk);
+                        const check = refundCheckGemSpendAllowed(nk, ctx.userId, sc ? sc.serverId : "", sc ? sc.generation : 0);
+                        if (!check.allowed && check.errorJson) return check.errorJson;
+                    }
+                    if (Number(resources.gems || 0) < gemCost) return JSON.stringify({ success: false, error_code: "INSUFFICIENT_GEMS", error_params: { gems: gemCost }, message: `Không đủ Ngọc (cần ${gemCost})` });
                     resources.gems = Number(resources.gems || 0) - gemCost;
+                    inventoryGemSpent += gemCost;
                 }
             }
             resources.gold = Number(resources.gold || 0) - goldCost;
@@ -1143,6 +1163,16 @@ const talismanAction: nkruntime.RpcFunction = (ctx, _logger, nk, payload): strin
 	if (action === "upgrade" && upgradeSucceeded && !atomicEventProgress) {
 		eventRecord(nk, ctx.userId, "talisman_enhance", 1, { talisman_id: talismanId },
 			requestId || `${talismanId}:${Number(target ? target.level : 0)}`);
+	}
+	if (inventoryGemSpent > 0 && typeof refundRecordGemSpend === "function") {
+		try {
+			const parsed = JSON.parse(committedResponse);
+			if (parsed && parsed.success !== false) {
+				const sc = characterContext(nk);
+				const opId = operation ? `talisman_action:${operation.requestId}` : `talisman_action:${action}:${requestId || Date.now()}`;
+				refundRecordGemSpend(nk, { operationId: opId, userId: ctx.userId, serverId: sc ? sc.serverId : "", generation: sc ? sc.generation : 0, amount: inventoryGemSpent, source: "talisman_action", actor: "player", priorRealBalance: inventoryPrevGems });
+			}
+		} catch (_rfErr) {}
 	}
 	return committedResponse;
 };

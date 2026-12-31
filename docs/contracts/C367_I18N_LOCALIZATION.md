@@ -1,9 +1,9 @@
 # C367 — Multi-Language Localization System (`vi / en / zh`)
 
 - **Contract ID:** `C367_I18N_LOCALIZATION`
-- **Version:** `1.0.0`
+- **Version:** `1.1.0`
 - **Status:** `IN_PROGRESS`
-- **Updated:** `2026-12-22`
+- **Updated:** `2026-12-31`
 
 ## 1. Scope & Goals
 Thiết lập hệ thống đa ngôn ngữ (`vi` mặc định, `en`, `zh`) chuẩn production theo kiến trúc:
@@ -73,11 +73,26 @@ lang_published_bundles (
 
 ## 5. Client API (`Loc` Autoload)
 - `Loc.t(module_name: String, key: String, params: Dictionary = {}) -> String`
+- `Loc.t_text(vi_text: String) -> String`
+- `Loc.t_catalog(module_name: String, entity_id: String, field: String, fallback_vi: String = "") -> String`
+- `Loc.t_rpc_error(res: Variant, fallback_module: String = "", fallback_key: String = "", fallback_params: Dictionary = {}) -> String`
 - `Loc.has_key(module_name: String, key: String) -> bool`
 - `Loc.get_locale() -> String`
 - `Loc.set_locale(locale: String) -> void` (emits `language_changed(locale)`)
 - `Loc.sync_with_server_async(core_only: bool = false) -> Dictionary`
 - Fallback chain: `current_locale -> "vi" -> ("[module.key]" debug / key release)`.
+
+## 5.1. RPC Error Localization Contract (`v1.1.0`)
+- Error responses từ các player-facing RPC bổ sung cặp field **tương thích ngược**:
+  - `error_code?: string` (`SNAKE_CASE`, ví dụ `INSUFFICIENT_GOLD`, `MISSING_MATERIAL_QTY`, `TOWER_PICKS_REQUIRED`).
+  - `error_params?: Record<string, string | number>` (map phẳng khớp với named placeholder `{param}` trong `error.json`, cấm `%s`).
+  - Giữ nguyên `code`, `reason`, `message` (tiếng Việt) hiện hữu để không phá vỡ client cũ hoặc luồng kiểm tra mã HTTP/logic.
+- Quy ước key trong module `error`: ưu tiên `rpc_<error_code_lowercase>`, sau đó `<error_code_lowercase>`.
+- Thứ tự giải mã của `Loc.t_rpc_error(res, fallback_module, fallback_key, fallback_params)`:
+  1. Trích mã lỗi: `error_code` → `reason` → `code` (chỉ khi là chuỗi không phải số nguyên).
+  2. Nếu tồn tại `error.rpc_<code_lower>` hoặc `error.<code_lower>`, format bằng `error_params` (kết hợp các field phổ biến top-level như `retry_after`, `seconds`, `required_level`, `current_level`, `level`, `count`, `amount`, `current`, `gold`, `gems`, `qty`, `item_id` và tự resolve `item` từ `t_catalog("item", item_id, "name", item_id)`).
+  3. Fallback sang `Loc.t_text(message/error)` nếu chuỗi không rỗng.
+  4. Fallback sang `Loc.t(fallback_module, fallback_key, fallback_params)`.
 
 ## 6. Online-Only & APK Default Rule
 - Bản `res://localization/` chỉ chứa chuỗi văn bản giao diện (presentation manifest), tuyệt đối không chứa dữ liệu gameplay balance hay override offline.
@@ -87,3 +102,4 @@ lang_published_bundles (
 | Version | Date | Description |
 |---|---|---|
 | `1.0.0` | `2026-12-22` | Khởi tạo contract C367: schema 3 bảng, 2 public HTTP RPC, 7 admin RPC, client `Loc` autoload và APK default fallback. |
+| `1.1.0` | `2026-12-31` | Bổ sung RPC Error Localization Contract (`error_code` + `error_params`, tương thích ngược `code`/`reason`/`message`) và client helper `Loc.t_rpc_error()`. |

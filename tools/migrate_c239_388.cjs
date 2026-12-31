@@ -41,6 +41,7 @@ const seed = require('../data/progression.json').enemy_framework.species;
 const profiles = require('../data/c310_stat_engine_v2_profiles.json').characters;
 const data = require('../data/stages.json');
 const changes = [], characters = {};
+const arc6Formation = new Map();
 const rows = new Map(next.catalog.map(r=>[r.id,r]));
 const slots = new Map(next.stage_entry.filter(r=>r.active).map(r=>[
     [r.data.stage_id,r.data.wave_index,r.data.entry_index].join(':'),r]));
@@ -55,6 +56,7 @@ for(let arc=1;arc<=6;arc++) {
     assert.equal(stages.length,10);
     const ids=new Set();
     for(const stage of stages) {
+        if(arc===6) arc6Formation.set(stage.id,stage.waves);
         assert(!before.metadata.campaign_stages?.[stage.id],'Stage Designer owns '+stage.id);
         stage.waves.forEach((wave,i)=>wave.entries.forEach((entry,j)=>{
             if(entry.boss) return;
@@ -67,7 +69,7 @@ for(let arc=1;arc<=6;arc++) {
             value.level=entry.level;
             for(const mode of ['epic','legend']) value.difficulty_overrides[mode].level=entry.difficulty_overrides[mode].level;
             if(arc===6) {
-                for(const key of ['presentation_id','spawn_role','skills','random_elements','loadout_template_id','difficulty_overrides']) {
+                for(const key of ['presentation_id','spawn_role','formation_lead_seconds','skills','random_elements','loadout_template_id','difficulty_overrides']) {
                     if(key in entry) value[key]=entry[key];
                     else delete value[key];
                 }
@@ -108,7 +110,13 @@ target.waves.forEach((wave,i)=>{
     wave.entries.forEach((entry,j)=>{
         const was=old.entries[j];
         if(was.boss) return assert(equal(was,entry));
-        for(const key of ['count','interval','exp','start_delay','formation_lead_seconds','boss'])
+        const formation = arc6Formation.get(wave.stage_id)?.[wave.wave_index]?.entries[j];
+        if(arc6Formation.has(wave.stage_id)) {
+            assert(formation && !formation.boss);
+            assert.equal(entry.spawn_role,formation.spawn_role);
+        }
+        assert.equal(entry.formation_lead_seconds,formation ? formation.formation_lead_seconds : was.formation_lead_seconds);
+        for(const key of ['count','interval','exp','start_delay','boss'])
             assert.equal(entry[key],was[key]);
     });
 });

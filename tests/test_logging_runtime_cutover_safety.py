@@ -45,7 +45,11 @@ class RuntimeCutoverSafetyTests(unittest.TestCase):
     def test_sql_entrypoint_allowlist_tracks_runtime_calls_exactly(self):
         names=set()
         for path in (ROOT/'nakama/data/modules').glob('*.ts'):
-            names.update(re.findall(r'log_economy\.([a-z_]+)\(',path.read_text(encoding='utf-8')))
+            # INSERT INTO schema.table(columns) is a table reference, not a function.
+            source=re.sub(r'(?i)INSERT\s+INTO\s+log_economy\.[a-z_]+\s*\(', '(', path.read_text(encoding='utf-8'))
+            names.update(re.findall(r'log_economy\.([a-z_]+)\(',source))
+        self.assertNotIn('apply_operation_with_rule',names)
+        self.assertIn('commit_refund_projection',names)
         grants=(ROOT/'migrations/277_runtime_role.sql').read_text()
         declaration=grants.split('names text[]:=ARRAY[',1)[1].split('];',1)[0]
         self.assertEqual(names,set(re.findall(r"'([a-z_]+)'",declaration)))

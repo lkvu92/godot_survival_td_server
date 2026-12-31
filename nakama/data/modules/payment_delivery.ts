@@ -4,7 +4,7 @@ function pdError(code:number,reason:string):string {
       NO_RECOVERABLE_RECEIPT:'Chưa có receipt có thể phục hồi. Người chơi cần đồng bộ giao dịch từ Google Play.',
       DELIVERY_IN_PROGRESS:'Đơn đang được worker xử lý.',INCONSISTENT_DELIVERY:'Dấu giao và ledger chưa khớp; cần đối soát.',NOT_RETRYABLE:'Đơn chưa đủ điều kiện chạy lại.',
       JOB_NOT_FOUND:'Không tìm thấy hồ sơ đối soát.',VERIFIER_UNAVAILABLE:'Không thể kết nối dịch vụ xác minh Google Play.'};
-    return JSON.stringify({success:false,code,reason,message:messages[reason]||'Trạng thái xử lý đã thay đổi hoặc cần đối soát. Vui lòng tải lại đơn.'});
+    return JSON.stringify({success:false,code,reason,error_code:reason||'DELIVERY_STATE_CHANGED',message:messages[reason]||'Trạng thái xử lý đã thay đổi hoặc cần đối soát. Vui lòng tải lại đơn.'});
 }
 function pdNewReviewCaseId(nk:nkruntime.Nakama):string {
     return 'REV-'+nk.uuidv4().replace(/-/g,'').slice(0,10).toUpperCase();
@@ -63,6 +63,15 @@ function pdCancelPurchaseOrder(nk:nkruntime.Nakama,job:any,reason:string):void {
 }
 function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,job:any,v:any):any {
     if(!v||!['PENDING','PURCHASED','CANCELED','VOIDED'].includes(v.state)||v.package_name!==job.package_name)throw Error('INVALID_PROVIDER_STATE');
+    // Only Google evidence bound to this checkout can mark an unpaid order as a test.
+    if(v.state!=='PURCHASED' && v.test_purchase===true && v.order_id && v.user_id && v.product_id
+        && (!job.expected_order_id || job.expected_order_id===v.order_id)
+        && (!job.purchase_order_id || job.purchase_order_id===v.order_id)
+        && (!job.expected_user_id || job.expected_user_id===v.user_id)){
+        nk.sqlExec(`UPDATE monetization_purchase_orders SET is_test_purchase=TRUE, accounting_class='sandbox_test', updated_at=NOW()
+            WHERE id=$1 AND user_id=$2 AND store_product_id=$3 AND platform='android'
+              AND status='pending' AND NOT is_test_purchase`,[v.order_id,v.user_id,v.product_id]);
+    }
     if(v.state==='PENDING'){
         if(typeof v.order_id==='string'&&v.order_id&&typeof v.user_id==='string'&&v.user_id){
             const matched=nk.sqlQuery(`SELECT id FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND platform='android' AND status='pending'`,[v.order_id,v.user_id]);
@@ -75,7 +84,18 @@ function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Naka
         return {delivered:false};
     }
     if(v.state==='CANCELED'||v.state==='VOIDED'){
-        nk.sqlQuery('SELECT void_store_purchase($1)',[job.token_hash]);pdCancelPurchaseOrder(nk,job,'payment_revoked');pdFinish(nk,job,'blocked','PAYMENT_REVOKED',v.state);return {delivered:false};
+        nk.sqlQuery('SELECT void_store_purchase($1)',[job.token_hash]);
+        if(typeof refundProcessOrderRevocation==='function'){
+            try{
+                refundProcessOrderRevocation(nk,{
+                    eventKey:'delivery_void:'+job.token_hash+':'+v.state,
+                    source:'delivery_void',
+                    tokenHash:job.token_hash,
+                    googleOrderId:String(v.transaction_id||''),
+                });
+            }catch(_rfErr){/* Tombstone still fences delivery */}
+        }
+        pdCancelPurchaseOrder(nk,job,'payment_revoked');pdFinish(nk,job,'blocked','PAYMENT_REVOKED',v.state);return {delivered:false};
     }
     if(typeof v.order_id!=='string'||typeof v.user_id!=='string'||typeof v.product_id!=='string'||typeof v.transaction_id!=='string'||!v.transaction_id||v.quantity!==1)throw Error('UNSUPPORTED_PROVIDER_BINDING');
     const rows=nk.sqlQuery('SELECT * FROM monetization_purchase_orders WHERE id=$1',[v.order_id]);
@@ -84,7 +104,14 @@ function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Naka
     const mode=monetizationMode(ctx);
     if(mode==='mock'||order.vip_environment!==mode||(mode==='sandbox'&&v.test_purchase!==true))
         throw Error('PURCHASE_ENVIRONMENT_REVIEW_REQUIRED');
-    if(order.user_id!==v.user_id)throw Error('ORDER_USER_MISMATCH');
+    if(order.user_id!==v.user_id){
+        let sameCanonicalOwner=false;
+        try{
+            const resolved=nk.sqlQuery('SELECT public.c271_resolve_current_owner($1) AS o, public.c271_resolve_current_owner($2) AS u',[String(order.user_id),String(v.user_id)])[0];
+            sameCanonicalOwner=Boolean(resolved&&resolved.o&&resolved.o===resolved.u);
+        }catch(_e){sameCanonicalOwner=false;}
+        if(!sameCanonicalOwner)throw Error('ORDER_USER_MISMATCH');
+    }
     if(order.platform!=='android')throw Error('ORDER_PLATFORM_MISMATCH');
     if(String(order.store_product_id||order.product_id)!==v.product_id)throw Error('ORDER_PRODUCT_MISMATCH');
     if(job.product_id&&job.product_id!==v.product_id)throw Error('JOB_PRODUCT_MISMATCH');
@@ -102,8 +129,8 @@ function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Naka
       WHERE token_hash=$1 AND lease_id=$2 AND lease_until>NOW() RETURNING token_hash`,[job.token_hash,job.lease_id,order.id]);
     if(!bound.length)throw Error('STALE_DELIVERY_LEASE');
     const isTestPurchase=Boolean(v.test_purchase);
-    nk.sqlExec(`UPDATE monetization_purchase_orders SET is_test_purchase=$2, accounting_class=$3, updated_at=NOW() WHERE id=$1`,
-      [order.id, isTestPurchase, isTestPurchase ? 'sandbox_test' : 'commercial']);
+    nk.sqlExec(`UPDATE monetization_purchase_orders SET is_test_purchase=$2, accounting_class=$3, verified_quantity=COALESCE(verified_quantity,$4), updated_at=NOW() WHERE id=$1`,
+      [order.id, isTestPurchase, isTestPurchase ? 'sandbox_test' : 'commercial', v.quantity]);
     const proof=pdProof(nk,order,job.token_hash);if(proof.inconsistent)throw Error('INCONSISTENT_DELIVERY');
     // A previously delivered order can finish Google's acknowledgement during maintenance.
     // Admission is required only when repairing or creating delivery effects.
@@ -113,7 +140,7 @@ function pdApply(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Naka
     if(server.error)throw Error('ORIGINAL_SERVER_UNAVAILABLE');
     if(!nk.sqlQuery("SELECT 1 FROM player_characters WHERE account_id=$1::UUID AND server_id=$2 AND generation=$3 AND status='ready'",[scope.accountId,scope.serverId,scope.generation]).length)throw Error('ORIGINAL_CHARACTER_REVIEW_REQUIRED');
     const result=JSON.parse(withActiveAccount(nk,order.user_id,()=>withServerRequest(nk,scope,()=>fulfillVerifiedStoreOrder(workerCtx,logger,characterRuntime(nk,scope),order,
-      {platform:'android',productId:order.product_id,storeProductId:v.product_id,transactionId:v.transaction_id,tokenHash:job.token_hash,seenBefore:false,receiptOwner:order.user_id,mode}))));
+      {platform:'android',productId:order.product_id,storeProductId:v.product_id,transactionId:v.transaction_id,tokenHash:job.token_hash,seenBefore:false,receiptOwner:order.user_id,mode,verifiedQuantity:v.quantity}))));
     if(result.status!=='success'){
         if(typeof recordTelemetryEvent==='function'){
             recordTelemetryEvent(nk,logger,{
@@ -139,6 +166,13 @@ const googlePlayDelivery:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     if((payload||'').length>20000||req.verifier_secret!==ctx.env.MONETIZATION_VERIFIER_SECRET)return pdError(403,'FORBIDDEN');
     const hash=String(req.token_hash||'');
     try {
+        if(req.action==='health'){
+            const stats=nk.sqlQuery(`SELECT count(*) FILTER(WHERE status='review')::int AS review_count,
+              count(*) FILTER(WHERE status<>'review')::int AS outstanding,
+              COALESCE(EXTRACT(EPOCH FROM NOW()-MIN(created_at) FILTER(WHERE payment_state='PURCHASED')),0)::bigint AS oldest_paid_seconds
+              FROM payment_delivery_jobs WHERE status IN ('queued','processing','retry','delivered','review')`)[0];
+            return JSON.stringify({success:true,stats});
+        }
         if(req.action==='lease'){
             const limit=Math.min(20,Math.max(1,Number(req.limit)||5)),lease=nk.uuidv4();
             const jobs=nk.sqlQuery(`WITH due AS (SELECT token_hash FROM payment_delivery_jobs WHERE status IN ('queued','retry','processing','delivered')
@@ -181,8 +215,24 @@ const googlePlayDelivery:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
             if(boundOrderId&&!old.purchase_order_id&&['queued','retry'].includes(old.status)){
                 nk.sqlExec(`UPDATE payment_delivery_jobs SET purchase_order_id=$2,payment_state=CASE WHEN payment_state='UNKNOWN' AND $3='PENDING' THEN 'PENDING' ELSE payment_state END,updated_at=NOW() WHERE token_hash=$1 AND purchase_order_id IS NULL`,[hash,boundOrderId,initialState]);
             }
+            // A fresh provider notification can arrive during a long PENDING backoff.
+            // Wake only idle jobs. The worker still has to verify Google's current state.
+            if(old.status==='retry' && initialState!=='PENDING' && !req.review && !req.revoked){
+                nk.sqlExec(`UPDATE payment_delivery_jobs SET next_attempt_at=NOW(),updated_at=NOW()
+                  WHERE token_hash=$1 AND status='retry' AND next_attempt_at>NOW()
+                    AND (lease_until IS NULL OR lease_until<NOW())`,[hash]);
+            }
             if(req.revoked===true){
                 nk.sqlQuery('SELECT void_store_purchase($1)',[hash]);
+                if(typeof refundProcessOrderRevocation==='function'){
+                    try{
+                        refundProcessOrderRevocation(nk,{
+                            eventKey:'enqueue_void:'+hash,
+                            source:'delivery_void',
+                            tokenHash:hash,
+                        });
+                    }catch(_rfErr){/* Tombstone remains durable */}
+                }
                 nk.sqlExec("UPDATE payment_delivery_jobs SET status='blocked',payment_state='VOIDED',last_error='PAYMENT_REVOKED',lease_id='',lease_until=NULL,revision=revision+1,updated_at=NOW() WHERE token_hash=$1",[hash]);
             }else if(req.review===true){
                 const caseId=pdNewReviewCaseId(nk);
@@ -403,7 +453,7 @@ function pdPreparedResult(nk:nkruntime.Nakama,job:any,req:any,result:any):any {
 function pdTryFallbackRecoverOrder(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,orderId:string):{attempted:boolean;delivered?:boolean;revoked?:boolean;review?:boolean;reason?:string;review_case_id?:string;payment_state?:string} {
     const job=nk.sqlQuery(`SELECT *,(lease_until IS NOT NULL AND lease_until>NOW()) AS leased FROM payment_delivery_jobs
       WHERE purchase_order_id=$1 OR expected_order_id=$1 ORDER BY updated_at DESC LIMIT 1`,[orderId])[0];
-    if(!job||['complete','blocked'].includes(String(job.status))||job.leased===true||!job.encrypted_token)return {attempted:false};
+    if(!job||['complete','blocked','review'].includes(String(job.status))||job.leased===true||!job.encrypted_token)return {attempted:false};
     const secret=String(ctx.env&&ctx.env.MONETIZATION_VERIFIER_SECRET||'');
     if(!secret)return {attempted:false};
     const inspectUrl=String(ctx.env.MONETIZATION_VERIFIER_INSPECT_URL||String(ctx.env.MONETIZATION_VERIFIER_URL||'http://monetization-verifier:8080/google-play/verify').replace(/\/google-play\/verify$/,'/google-play/inspect'));
@@ -418,7 +468,7 @@ function pdTryFallbackRecoverOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
         if(!inspection||inspection.ok!==true)return {attempted:false};
     }catch(_e){return {attempted:false};}
     if(inspection.state==='PENDING'){
-        nk.sqlExec("UPDATE payment_delivery_jobs SET payment_state='PENDING',last_verified_at=NOW(),updated_at=NOW() WHERE token_hash=$1",[job.token_hash]);
+        nk.sqlExec("UPDATE payment_delivery_jobs SET payment_state='PENDING',last_verified_at=NOW(),updated_at=NOW() WHERE token_hash=$1 AND revision=$2 AND status IN ('queued','retry')",[job.token_hash,job.revision]);
         return {attempted:true,delivered:false,payment_state:'PENDING'};
     }
     if(inspection.state==='CANCELED'||inspection.state==='VOIDED'){
@@ -430,7 +480,7 @@ function pdTryFallbackRecoverOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
     if(inspection.state!=='PURCHASED')return {attempted:false};
     const lease=nk.uuidv4();
     const leased=nk.sqlQuery(`UPDATE payment_delivery_jobs SET status='processing',lease_id=$2,lease_until=NOW()+INTERVAL '60 seconds',attempts=attempts+1,revision=revision+1,updated_at=NOW()
-      WHERE token_hash=$1 AND (lease_until IS NULL OR lease_until<NOW()) AND status IN ('queued','retry','review','delivered') RETURNING *`,[job.token_hash,lease]);
+      WHERE token_hash=$1 AND revision=$3 AND (lease_until IS NULL OR lease_until<NOW()) AND status IN ('queued','retry','delivered') RETURNING *`,[job.token_hash,lease,job.revision]);
     if(!leased.length)return {attempted:false};
     try{
         const applied=pdApply(ctx,logger,nk,leased[0],inspection);

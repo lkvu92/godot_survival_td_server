@@ -46,6 +46,10 @@ class Retirement(unittest.TestCase):
             + ["367_attribution_archive_day.sql"] * 2
         ):
             cls.db.execute((ROOT / "migrations" / name).read_text(encoding="utf8"))
+        cls.legacy_retirement = cls.db.execute(
+            "SELECT pg_get_functiondef('log_economy.remember_retired_operation()'::regprocedure) AS ddl"
+        ).fetchone()["ddl"]
+        cold.install_decoded_views(cls.db)
         cls.db.execute("set timezone='UTC';set search_path=log_economy,public")
         cls.today = cls.db.execute("select current_date d").fetchone()["d"]
 

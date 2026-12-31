@@ -15,6 +15,7 @@ DECLARE target text:=current_setting('c277.runtime_role'); r record; f record;
  'session_start_result','settle_profile_session','settle_profile_session_events',
  'settle_profile_session_shadow','start_profile_session','start_profile_session_events',
  'start_profile_session_events_ref','register_campaign_wave_pack',
+ 'commit_player_action','commit_content_release','ensure_telemetry_month','commit_refund_projection','resolve_canonical_owner',
  'scope_admission_state','onboard_profile_resources','transfer_account_economy',
  'create_regulatory_export_job_v2','list_regulatory_export_jobs','download_regulatory_export_job','admin_log_health_summary',
  'thien_dao_stream_claim','thien_dao_stream_ack','thien_dao_announcement_claim','thien_dao_announcement_ack'];
@@ -33,6 +34,11 @@ BEGIN
          OR x NOT IN ('thien_dao_stream_claim','thien_dao_stream_ack'))
     AND (to_regclass('log_economy.thien_dao_announcement_outbox') IS NOT NULL
          OR x NOT IN ('thien_dao_announcement_claim','thien_dao_announcement_ack'))
+    AND (to_regclass('public.player_action_processes') IS NOT NULL OR x <> 'commit_player_action')
+    AND (to_regclass('log_economy.content_release') IS NOT NULL OR x <> 'commit_content_release')
+    AND (to_regclass('log_economy.telemetry_event') IS NOT NULL OR x <> 'ensure_telemetry_month')
+    AND (to_regclass('public.refund_cases') IS NOT NULL OR x <> 'commit_refund_projection')
+    AND (to_regclass('log_economy.owner_alias') IS NOT NULL OR x <> 'resolve_canonical_owner')
     AND NOT EXISTS(
      SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
       WHERE n.nspname='log_economy' AND p.proname=x))

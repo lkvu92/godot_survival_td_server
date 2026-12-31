@@ -14,12 +14,16 @@ class Worker(unittest.TestCase):
         fixture = case()
         db = fixture.db
         q = db.execute
+        # Exercise the legacy compact-keys migration with its original retirement
+        # trigger. The current archive reader also needs the V4 decoded views.
+        q(case.legacy_retirement)
         fixture.seed(130, 3)
         fixture.mark()
         self.assertEqual(fixture.retire(), 3)
         legacy = q(
             "select * from retired_operation_key order by operation_id"
         ).fetchall()
+        self.assertEqual(len(legacy), 3)
         for path in [
             "deployment/log-worker/compact-keys.sql",
             "migrations/373_retention_hold_lock.sql",

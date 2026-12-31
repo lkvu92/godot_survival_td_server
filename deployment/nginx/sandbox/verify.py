@@ -87,6 +87,19 @@ def exercise():
         session.trust_env = False
         session.headers.update({'X-Forwarded-For':'198.51.100.222','X-Real-IP':'198.51.100.223',
                                 'Grpc-Metadata-X-Forwarded-For':'198.51.100.224'})
+        # No primary in this fixture. The backup is the disposable Nakama, never the host.
+        failover = proxy_config(node(peer,'127.0.0.1',True,game_backup=True))
+        assert 'proxy_next_upstream off;' in failover
+        failover = failover.replace('server nakama:7350 resolve;', 'server missing-primary:7350 resolve;')
+        failover = failover.replace('host.docker.internal:8350 resolve backup', 'nakama:7350 resolve backup')
+        assert 'host.docker.internal' not in failover
+        backup_path = temp/'backup.conf'
+        backup_path.write_text(failover,encoding='utf8')
+        backup_proxy = launch('backup-edge','-p','127.0.0.1::8080','-v',
+                              str(backup_path)+':/etc/nginx/nginx.conf:ro','nginx:1.28-alpine')
+        backup_url = 'http://' + run('port',backup_proxy,'8080/tcp',capture=True)
+        eventually(lambda: session.get(backup_url+'/v2/account',timeout=2).status_code == 401)
+        print('PASS sandbox game fallback with primary DNS absent',flush=True)
         for enforce in (False, True):
             policy = dict(POLICY,auth=dict(POLICY['auth'],ip_rps=1,burst=2))
             conf = proxy_config(node(peer,'127.0.0.1',enforce,policy))

@@ -285,15 +285,14 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
             version=md5(version||clock_timestamp()::TEXT),update_time=NOW()
           WHERE collection='player_mail' AND value->>'source_id'='purchase:'||token AND value->>'claimed_at_ms' IS NULL
             AND (value->>'expires_at_ms' IS NULL OR (value->>'expires_at_ms')::bigint > (EXTRACT(EPOCH FROM clock_timestamp())*1000)::bigint)
-        ), entitlements AS (
-          UPDATE player_monetization_entitlements e SET no_ads_expires_at=GREATEST(NOW(),e.no_ads_expires_at-(r.granted_seconds*INTERVAL '1 second')),
-            source='google_play_voided',updated_at=NOW() FROM revoked r
-            WHERE e.user_id=r.user_id AND e.target_server_id=r.target_server_id AND e.target_generation=r.target_generation
         ), queued AS (
           INSERT INTO server_financial_inbox(event_id,event_type,user_id,target_server_id,target_generation,payload,reason)
           SELECT 'void:'||token,'store_void',user_id,target_server_id,target_generation,jsonb_build_object('purchase_id',id),'REVIEW_CONSUMABLE_REVOCATION'
             FROM revoked WHERE target_server_id<>'' ON CONFLICT DO NOTHING
         ) SELECT to_jsonb(r) INTO changed FROM revoked r LIMIT 1;
+        IF COALESCE((changed->>'granted_seconds')::BIGINT,0)>0 THEN
+          PERFORM public.c271_refresh_no_ads(changed->>'user_id',changed->>'target_server_id',(changed->>'target_generation')::INT,token);
+        END IF;
         RETURN changed;
       END $void$;`,[]);
     nk.sqlExec(`CREATE TABLE IF NOT EXISTS payment_financial_records (
@@ -344,5 +343,6 @@ function createMonetizationTables(nk: nkruntime.Nakama, logger: nkruntime.Logger
             FOREIGN KEY (purchase_order_id) REFERENCES monetization_purchase_orders(id) ON DELETE RESTRICT;
         END IF;
       END $fin_fk$;`, []);
+    if (typeof createRefundDebtTables === 'function') createRefundDebtTables(nk, logger);
     logger.info("Monetization tables created/verified.");
 }

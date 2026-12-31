@@ -1,14 +1,16 @@
-import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { google } from "googleapis";
 import { readFileSync } from "node:fs";
 import { buildVerifier, integrityVerifier } from "./integrity.js";
 import { syncFinancialBatch } from "./play_financials.js";
 import { processAdmobCallback, ssvErrorReason, ssvErrorStatus } from "./admob_ssv.js";
-import { recoveryKey, enqueueReceipt, validatePushIdentity, enqueueNotification, recoverBatch, trackPendingPurchase, inspectJob, expireCheckouts } from "./purchase_recovery.js";
+import { verifyDirectPurchase, recoveryKey, enqueueReceipt, validatePushIdentity, enqueueNotification, recoverBatch, trackPendingPurchase, inspectJob, expireCheckouts } from "./purchase_recovery.js";
+import { pollVoidedPurchases, computeBackoffWithJitter, classifyProviderError } from "./refund_reconciliation.js";
 
 import { preparedStore } from './prepared_store.js';
 
+const workerStatus = { lastBatch: 0, lastSweep: 0, lastPush: 0, lastVoidedPoll: 0, voidedPollFailures: 0, lastReviewSlaCheck: 0 };
+const reviewSendEnabled = String(process.env.REVIEW_SEND_ENABLED || "false").toLowerCase() === "true";
 const prepareDelivery=preparedStore(process.env);
 const port = Number(process.env.PORT || 8080);
 const appEnvironment = String(process.env.APP_ENVIRONMENT || "develop").toLowerCase() === "production"
@@ -65,35 +67,9 @@ async function verifyPlayPurchase(body) {
   if ((body.purchase_order_id || body.verification_only === true) && (!expectedPackage || String(body.package_name || "") !== expectedPackage)) return { verified: false };
   const auth = new google.auth.GoogleAuth({ scopes: ["https://www.googleapis.com/auth/androidpublisher"] });
   const publisher = google.androidpublisher({ version: "v3", auth });
-  const result = await publisher.purchases.products.get({
-    packageName: String(body.package_name || ""),
-    productId: String(body.product_id || ""),
-    token: String(body.purchase_token || ""),
-  });
-  const purchase = result.data || {};
-  if (Number(purchase.purchaseState) !== 0 || (purchase.quantity!==undefined&&purchase.quantity!==1)) return { verified: false };
-  // The app sets this to the authenticated Nakama user UUID before launching
-  // Billing. Requiring an exact match prevents a valid token being moved to a
-  // different game account.
-  const expectedUserId = String(body.user_id || "");
-  if (!expectedUserId || String(purchase.obfuscatedExternalAccountId || "") !== expectedUserId) {
-    return { verified: false };
-  }
-  const expectedOrderId = String(body.purchase_order_id || "");
-  if (expectedOrderId && String(purchase.obfuscatedExternalProfileId || "") !== expectedOrderId) return { verified: false };
-
-  // Only the provider-verified account and order may bind the durable receipt.
-  await enqueueReceipt({token:String(body.purchase_token||''),packageName:expectedPackage,productId:String(body.product_id||''),
-    expectedOrderId:String(purchase.obfuscatedExternalProfileId || ''),expectedUserId:String(body.user_id||''),key:recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
-    bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
-  // The recovery worker finalizes with Google only after durable game delivery.
-  return {
-    verified: true,
-    token_hash: createHash("sha256").update(String(body.purchase_token)).digest("hex"),
-    order_id: String(purchase.orderId || ""),
-    purchase_order_id: String(purchase.obfuscatedExternalProfileId || ""),
-    purchase_time_millis: String(purchase.purchaseTimeMillis || ""),
-  };
+  return verifyDirectPurchase({body,expectedPackage,publisher,
+    key:recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
+    bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload,6000)});
 }
 
 async function getAdmobKeys() {
@@ -124,7 +100,7 @@ async function confirmWithNakama(verified) {
   return result;
 }
 
-async function callNakamaVerifierRpc(rpcId, payload) {
+async function callNakamaVerifierRpc(rpcId, payload, timeoutMs=20000) {
   if (!nakamaHttpKey || !verifierSecret) throw new Error("Nakama verifier bridge is not configured");
   const response = await fetch(
     `${nakamaUrl}/v2/rpc/${encodeURIComponent(rpcId)}?http_key=${encodeURIComponent(nakamaHttpKey)}&unwrap=true`,
@@ -132,7 +108,7 @@ async function callNakamaVerifierRpc(rpcId, payload) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...payload, verifier_secret: verifierSecret }),
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(timeoutMs),
     },
   );
   if (!response.ok) throw new Error(`Nakama ${rpcId} failed: ${response.status}`);
@@ -154,9 +130,25 @@ async function processRtdn(request) {
   const envelope = await readJson(request);
   const encoded = String(envelope?.message?.data || "");
   const notification = JSON.parse(Buffer.from(encoded, "base64").toString("utf8") || "{}");
-  const result=await enqueueNotification({notification,packageName:String(process.env.GOOGLE_PLAY_PACKAGE_NAME||''),key:recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
-    bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
-  console.log(JSON.stringify({event:'google_play_rtdn_accepted',notification_type:notification.testNotification?'test':notification.oneTimeProductNotification?'one_time':notification.voidedPurchaseNotification?'voided':'other',queued:result?.queued===true}));
+  const result=await enqueueNotification({
+    notification,
+    packageName:String(process.env.GOOGLE_PLAY_PACKAGE_NAME||''),
+    environment:appEnvironment,
+    key:recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
+    bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload),
+    refundBridge:payload=>callNakamaVerifierRpc('google_play_refund_sync',payload),
+  });
+  workerStatus.lastPush = Date.now();
+  const notifKind = notification.testNotification
+    ? 'test'
+    : notification.pendingRefundReviewNotification
+      ? 'pending_refund_review'
+      : notification.oneTimeProductNotification
+        ? 'one_time'
+        : notification.voidedPurchaseNotification
+          ? 'voided'
+          : 'other';
+  console.log(JSON.stringify({event:'google_play_rtdn_accepted',notification_type:notifKind,queued:Boolean(result?.queued||result?.recorded)}));
   return result;
 }
 
@@ -165,6 +157,30 @@ const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
     route = url.pathname;
+    if (request.method === "GET" && url.pathname === "/health/payments") {
+      if (!authorize(request)) return json(response, 403, {ok:false});
+      const now = Date.now();
+      const recovery = process.env.PURCHASE_RECOVERY_ENABLED === 'true' && now - workerStatus.lastBatch < 150000;
+      const expiry = process.env.CHECKOUT_EXPIRY_SWEEP_ENABLED === 'true' && now - workerStatus.lastSweep < 360000;
+      const pushConfigured = Boolean(process.env.GOOGLE_PUBSUB_AUDIENCE && process.env.GOOGLE_PUBSUB_SERVICE_ACCOUNT_EMAIL);
+      const {stats} = await callNakamaVerifierRpc('google_play_delivery', {action:'health'}, 6000);
+      let refundHealth = null;
+      try {
+        const rh = await callNakamaVerifierRpc('google_play_refund_sync', {action:'health'}, 6000);
+        if (rh?.success) refundHealth = rh.health || null;
+      } catch (_e) { /* Backward-compatible while Nakama upgrades */ }
+      const ok = recovery && expiry && pushConfigured && Number(stats.oldest_paid_seconds) < 600 && !Number(stats.review_count);
+      return json(response, ok ? 200 : 503, {
+        ok,
+        recovery,
+        expiry,
+        pushConfigured,
+        review_send_enabled: reviewSendEnabled,
+        refund_health: refundHealth,
+        ...workerStatus,
+        ...stats,
+      });
+    }
     if (request.method === "GET" && url.pathname === "/health") return json(response, 200, { ok: true });
 
     if (request.method === "POST" && route === "/internal/build-integrity") {
@@ -189,7 +205,7 @@ const server = createServer(async (request, response) => {
         key: recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY),
         packageName: String(process.env.GOOGLE_PLAY_PACKAGE_NAME || ""),
         publisher: google.androidpublisher({ version: "v3", auth }),
-        bridge: payload => callNakamaVerifierRpc("google_play_delivery", payload),
+        bridge: payload => callNakamaVerifierRpc("google_play_delivery", payload, 6000),
       });
       return json(response, 200, result);
     }
@@ -268,26 +284,91 @@ async function runFinancialSync() {
   setTimeout(runFinancialSync, retry * 1000).unref();
 }
 server.listen(port, () => {
-  console.log(`Monetization verifier listening on :${port}`);
+  console.log(`Monetization verifier listening on :${port} (review_send_enabled=${reviewSendEnabled})`);
   setTimeout(runFinancialSync, 5000).unref();
   setTimeout(runRecovery, 1000).unref();
   setTimeout(runCheckoutExpirySweep, 15000).unref();
+  setTimeout(runVoidedPurchasesPoll, 20000).unref();
+  setTimeout(runReviewSlaMonitor, 30000).unref();
 });
 
+async function runVoidedPurchasesPoll() {
+  let nextDelayMs = 15 * 60 * 1000;
+  try {
+    if (process.env.VOIDED_PURCHASES_POLL_ENABLED !== 'true') return;
+    const key = recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY);
+    const packageName = String(process.env.GOOGLE_PLAY_PACKAGE_NAME || '');
+    if (!packageName) return;
+    const auth = new google.auth.GoogleAuth({ scopes: ['https://www.googleapis.com/auth/androidpublisher'] });
+    const result = await pollVoidedPurchases({
+      devStartMs: Number(process.env.DEV_VOIDED_START_MS || 0),
+      packageName,
+      environment: appEnvironment,
+      key,
+      publisher: google.androidpublisher({ version: 'v3', auth }),
+      refundBridge: payload => callNakamaVerifierRpc('google_play_refund_sync', payload, 20000),
+    });
+    workerStatus.lastVoidedPoll = Date.now();
+    workerStatus.voidedPollFailures = 0;
+    if (result.window_gap) {
+      console.warn(JSON.stringify({ event: 'voided_purchases_window_gap_alert', gap: result.window_gap }));
+    }
+  } catch (err) {
+    workerStatus.voidedPollFailures += 1;
+    const cls = classifyProviderError(err);
+    console.warn(JSON.stringify({
+      event: cls.kind === 'permission' ? 'voided_purchases_permission_alert' : 'voided_purchases_poll_retry',
+      error_class: cls.kind,
+      failures: workerStatus.voidedPollFailures,
+    }));
+    nextDelayMs = cls.kind === 'permission'
+      ? 15 * 60 * 1000
+      : computeBackoffWithJitter(workerStatus.voidedPollFailures, 15000, 15 * 60 * 1000);
+  } finally {
+    setTimeout(runVoidedPurchasesPoll, nextDelayMs).unref();
+  }
+}
+
+async function runReviewSlaMonitor() {
+  try {
+    const res = await callNakamaVerifierRpc('google_play_refund_sync', {
+      action: 'evaluate_review_sla',
+      environment: appEnvironment,
+      now_ms: Date.now(),
+    }, 8000);
+    workerStatus.lastReviewSlaCheck = Date.now();
+    if (res?.alerts && (res.alerts.urgent_1h > 0 || res.alerts.warning_6h > 0 || res.alerts.missed_new > 0 || res.alerts.unknown > 0)) {
+      console.warn(JSON.stringify({
+        event: 'chargeback_review_sla_alert',
+        review_send_enabled: reviewSendEnabled,
+        alerts: res.alerts,
+      }));
+    }
+  } catch (_e) {
+    /* Non-fatal monitor tick */
+  } finally {
+    setTimeout(runReviewSlaMonitor, 60000).unref();
+  }
+}
+
 async function runRecovery(){
+  let delay = 10000;
   try{
     if(process.env.PURCHASE_RECOVERY_ENABLED!=='true')return;
     const key=recoveryKey(process.env.PURCHASE_RECOVERY_ENCRYPTION_KEY);
     const auth=new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/androidpublisher']});
-    await recoverBatch({key,prepareDelivery,packageName:String(process.env.GOOGLE_PLAY_PACKAGE_NAME||''),publisher:google.androidpublisher({version:'v3',auth}),bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
+    const batch = await recoverBatch({key,prepareDelivery,packageName:String(process.env.GOOGLE_PLAY_PACKAGE_NAME||''),publisher:google.androidpublisher({version:'v3',auth}),bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
+    workerStatus.lastBatch = Date.now();
+    if (batch.jobs === 5) delay = 1000;
   }catch(err){console.warn('Payment recovery unavailable; durable jobs retained for retry:', err?.message || 'unknown');}
-  finally{setTimeout(runRecovery,10000).unref();}
+  finally{setTimeout(runRecovery,delay).unref();}
 }
 
 async function runCheckoutExpirySweep(){
   try{
     if(process.env.CHECKOUT_EXPIRY_SWEEP_ENABLED!=='true')return;
     await expireCheckouts({limit:100,bridge:payload=>callNakamaVerifierRpc('google_play_delivery',payload)});
+    workerStatus.lastSweep = Date.now();
   }catch(_e){console.warn('Checkout expiry sweep unavailable; retry scheduled.');}
   finally{setTimeout(runCheckoutExpirySweep,300000).unref();}
 }

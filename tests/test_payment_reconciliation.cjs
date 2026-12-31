@@ -17,7 +17,7 @@ if(process.argv.includes('--postgres')){
  INSERT INTO monetization_purchases(request_id,purchase_order_id,purchase_token_hash,status) VALUES('ok','ok','duplicate','granted'),('orphan','missing','duplicate','granted');INSERT INTO store_purchase_voids VALUES('duplicate');
  CREATE TEMP TABLE payment_financial_records(purchase_order_id TEXT,currency TEXT,original_amount NUMERIC(30,9));INSERT INTO payment_financial_records VALUES('ok','VND',19000);
  CREATE TEMP TABLE payment_financial_snapshots(purchase_order_id TEXT,refunded_amount NUMERIC(30,9),provider_event_at TIMESTAMPTZ,synced_at TIMESTAMPTZ);INSERT INTO payment_financial_snapshots VALUES('ok',5000,NOW(),NOW());`;
- const out=cp.execFileSync('docker',['exec','-i','survival_td_local-postgres-1','psql','-U','postgres','-d','nakama','-XAtq','-v','ON_ERROR_STOP=1'],{input:setup+reportSql(policy)+'ROLLBACK;',encoding:'utf8'});
+ const out=cp.execFileSync('docker',['exec','-i',process.env.TEST_PG_CONTAINER||'survival_td_local-postgres-1','psql','-U','postgres','-d','nakama','-XAtq','-v','ON_ERROR_STOP=1'],{input:setup+reportSql(policy)+'ROLLBACK;',encoding:'utf8'});
  const data=JSON.parse(out.trim());
  test('PostgreSQL detects all seeded anomaly classes',()=>assert.deepEqual(data.anomalies,{pending_overdue:1,validated_delivery_overdue:1,fulfilled_without_purchase:1,purchase_without_order:1,duplicate_purchase_token_groups:1,void_not_applied:2,financial_metadata_missing:1}));
  test('totals remain decimal strings grouped by currency',()=>assert.deepEqual(data.financial_totals_by_currency,[{currency:'VND',original_amount:'19000.000000000',refunded_amount:'5000.000000000'}]));

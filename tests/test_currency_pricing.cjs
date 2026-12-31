@@ -17,7 +17,7 @@ for(const id of ['hero_3','hero_4']){const h=heroes.find(h=>h.id===id);assert.eq
 const packs=Object.values(read('packs').packs_by_tab).flat();
 const p=id=>packs.find(p=>p.id===id);
 assert.equal(p('gem_sack').rewards.filter(r=>r.metadata?.condition!=='first_purchase').reduce((s,r)=>s+r.quantity,0),2000);
-assert.equal(p('gem_sack').rewards.reduce((s,r)=>s+r.quantity,0),4000);
+assert.equal(p('gem_sack').rewards.reduce((s,r)=>s+r.quantity,0),2200);
 assert.equal(p('gem_chest').rewards.reduce((s,r)=>s+r.quantity,0),10000);
 assert.equal(p('gold_vault').rewards[0].quantity,2500000);
 const exactDaily={
@@ -27,9 +27,9 @@ const exactDaily={
 for(const [id,expected] of Object.entries(exactDaily)){
  const pack=p(id);
  assert.deepEqual(pack.rewards.map(r=>[r.reward_id,r.quantity]),expected,id+' must match exact requested list without extras');
- assert.equal(pack.duration_days,30);
- assert.equal(pack.pricing_version,250002);
- assert(pack.rewards.every(r=>r.metadata.pricing_version===250002&&r.metadata.daily_pack_days===30));
+ assert.equal(pack.duration_days,7);
+ assert.equal(pack.pricing_version,250003);
+ assert(pack.rewards.every(r=>r.metadata.pricing_version===250003&&r.metadata.daily_pack_days===7));
 }
 assert.equal(p('gold_vault').pricing_version,250002);
 assert.equal(p('gold_vault').rewards[0].metadata.pricing_version,250002);

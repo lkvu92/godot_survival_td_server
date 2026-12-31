@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "check": "node --check src/server.js && node --check src/admob_ssv.js && node --check src/purchase_recovery.js",
+    "review-cli": "node src/refund_review_cli.js",
+    "check": "node --check src/server.js && node --check src/admob_ssv.js && node --check src/purchase_recovery.js && node --check src/refund_reconciliation.js && node --check src/refund_review_cli.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

@@ -69,6 +69,17 @@ function googlePlayFinancialSync(ctx:nkruntime.Context,_logger:nkruntime.Logger,
             const rows=nk.sqlQuery(financialRecordSql(),[orderId,f.google_order_id,f.currency,f.paid_amount,f.tax_amount,f.refunded_amount,f.provider_event_at,f.provider_state,JSON.stringify(f)]);
             if(!rows.length||!rows[0].accepted)return JSON.stringify({success:false,reason:'FINANCIAL_BINDING_OR_AMOUNT_CONFLICT'});
             nk.sqlExec(`INSERT INTO payment_financial_attempts(purchase_order_id,failures) VALUES($1,0) ON CONFLICT(purchase_order_id) DO UPDATE SET last_attempt_at=NOW(),failures=0`,[orderId]);
+            if (typeof refundProcessOrderRevocation === 'function' && (Number(f.refunded_amount) > 0 || f.provider_state === 'REFUNDED')) {
+                try {
+                    refundProcessOrderRevocation(nk, {
+                        eventKey: 'orders_fin:' + orderId + ':' + f.refunded_amount,
+                        source: 'orders_financial',
+                        purchaseOrderId: orderId,
+                        googleOrderId: f.google_order_id,
+                        financialOnlyNoRevoke: true,
+                    });
+                } catch (_rfErr) { /* Keep financial record committed */ }
+            }
             return JSON.stringify({success:true,inserted:Number(rows[0].inserted)});
         }catch(_e){return JSON.stringify({success:false,reason:'FINANCIAL_DATA_REJECTED'});}
     }
@@ -642,6 +653,13 @@ function dailyPackAttachments(rewards: any[]): any[] {
     return attachments;
 }
 
+function growthFundMailBody(rewards: StoreRewardLine[]): string {
+    const gems = rewards.filter(r => r.reward_type === "currency" && r.reward_id === "gems")
+        .reduce((sum, r) => sum + Number(r.quantity), 0);
+    return gems > 0 ? "Đạo hữu hãy nhận " + gems + " Đá Quý hôm nay từ Quỹ Trưởng Thành tại đây."
+        : "Đạo hữu hãy nhận quà hôm nay từ Quỹ Trưởng Thành tại đây.";
+}
+
 function dispatchGrowthFundDueMails(nk: nkruntime.Nakama, userId: string, profile: any, profileVersion: string | undefined, now: number): number {
     const pack = profile && profile.daily_packs ? profile.daily_packs[GROWTH_FUND_ID] : null;
     if (!pack || !Array.isArray(pack.rewards) || !pack.rewards.length) return 0;
@@ -661,7 +679,7 @@ function dispatchGrowthFundDueMails(nk: nkruntime.Nakama, userId: string, profil
             source_id: source,
             source_type: "daily_pack",
             title: "Quỹ Trưởng Thành — Ngày " + (dayIdx + 1) + "/" + totalDays,
-            body: "Đạo hữu hãy nhận 500 Đá Quý hôm nay từ Quỹ Trưởng Thành tại đây.",
+            body: growthFundMailBody(pack.rewards),
             attachments,
         });
         const marker = { collection: "player_mail_deliveries", key: mail.id, userId };
@@ -729,6 +747,8 @@ function collectPurchasedProductIds(nk: nkruntime.Nakama, userId: string, profil
                 [userId, scope.serverId, scope.generation]
             );
             legacy.forEach((r: any) => add(r && r.product_id));
+            if (!legacy.some((r:any) => r.product_id === 'remove_ads_permanent'))
+                delete seen.remove_ads_permanent;
         }
     } catch (_e) {}
     return Object.keys(seen);
@@ -814,6 +834,22 @@ function applyPurchaseStorageRewards(
     const profileObjects = nk.storageRead([{ collection: "player_profiles", key: "main", userId }]);
     if (profileObjects.length === 0) throw new Error("Player profile does not exist");
     const profile = profileObjects[0].value || {};
+    const profileGrants: string[] = Array.isArray(profile._iap_reward_ids)
+        ? profile._iap_reward_ids.map((value: any) => String(value)) : [];
+    const rememberPurchase = (): void => {
+        const firstPurchased: string[] = Array.isArray(profile.first_purchased_iap_products)
+            ? profile.first_purchased_iap_products.map((value: any) => String(value)) : [];
+        if (firstPurchased.indexOf(productId) < 0) firstPurchased.push(productId);
+        profile.first_purchased_iap_products = firstPurchased;
+        if (uniquePurchase || fulfillmentType === "non_consumable") {
+            const owned: string[] = Array.isArray(profile.owned_iap_products)
+                ? profile.owned_iap_products.map((value: any) => String(value)) : [];
+            if (owned.indexOf(productId) < 0) owned.push(productId);
+            profile.owned_iap_products = owned;
+        }
+        profileGrants.push(grantId);
+        profile._iap_reward_ids = profileGrants.slice(-200);
+    };
     const dailyRewards = DAILY_PACK_IDS.indexOf(productId) >= 0
         ? rewards.filter(line => line.metadata && Number(line.metadata.daily_pack_days) > 0) : [];
     const recurring = dailyRewards.length > 0;
@@ -845,7 +881,7 @@ function applyPurchaseStorageRewards(
                 source_id: source,
                 source_type: "daily_pack",
                 title: "Quỹ Trưởng Thành — Ngày 1/" + durationDays,
-                body: "Đạo hữu hãy nhận 500 Đá Quý ngày đầu từ Quỹ Trưởng Thành tại đây.",
+                body: growthFundMailBody(pack.rewards),
                 attachments: dailyPackAttachments(pack.rewards),
             });
             const marker = { collection: "player_mail_deliveries", key: mail.id, userId };
@@ -856,6 +892,7 @@ function applyPurchaseStorageRewards(
             }
         }
         if (!rewards.length) {
+            rememberPurchase();
             nk.storageWrite(writes);
             if (growthFundDay0Mail) mailPush(nk, userId, growthFundDay0Mail.id);
             return { daily_pack: pack, mail: growthFundDay0Mail };
@@ -864,8 +901,6 @@ function applyPurchaseStorageRewards(
             nk.storageWrite(writes.slice(1));
         }
     }
-    const profileGrants: string[] = Array.isArray(profile._iap_reward_ids)
-        ? profile._iap_reward_ids.map((value: any) => String(value)) : [];
     if (profileGrants.indexOf(grantId) < 0) {
         const resources = profile.resources || {};
         rewards.filter(line => line.reward_type === "currency").forEach(line => {
@@ -894,18 +929,7 @@ function applyPurchaseStorageRewards(
             }
         });
         profile.iap_entitlements = entitlements;
-        const firstPurchased: string[] = Array.isArray(profile.first_purchased_iap_products)
-            ? profile.first_purchased_iap_products.map((value: any) => String(value)) : [];
-        if (firstPurchased.indexOf(productId) < 0) firstPurchased.push(productId);
-        profile.first_purchased_iap_products = firstPurchased;
-        if (uniquePurchase || fulfillmentType === "non_consumable") {
-            const owned: string[] = Array.isArray(profile.owned_iap_products)
-                ? profile.owned_iap_products.map((value: any) => String(value)) : [];
-            if (owned.indexOf(productId) < 0) owned.push(productId);
-            profile.owned_iap_products = owned;
-        }
-        profileGrants.push(grantId);
-        profile._iap_reward_ids = profileGrants.slice(-200);
+        rememberPurchase();
         nk.storageWrite([{
             collection: "player_profiles", key: "main", userId, value: profile,
             permissionRead: 1, permissionWrite: 0, version: profileObjects[0].version,
@@ -1003,6 +1027,8 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
     // An iOS request must never enter the Android mock/Google validation path.
     if (orderPlatform === "ios") return monetizationError(501,"App Store payment provider is not configured");
     const productId = String(req.product_id || "");
+    if (productId === 'monthly_card' || productId === 'weekly_card')
+        return monetizationError(409, 'CARD_ENTITLEMENT_UNSUPPORTED');
     const products = nk.sqlQuery("SELECT * FROM game_store_products WHERE product_id = $1 AND active = TRUE", [productId]);
     if (products.length === 0) return monetizationError(404, "Product is unavailable");
     const product = products[0];
@@ -1046,6 +1072,11 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
         (SELECT j.review_code FROM payment_delivery_jobs j WHERE (j.purchase_order_id = monetization_purchase_orders.id OR j.expected_order_id = monetization_purchase_orders.id) ORDER BY j.updated_at DESC LIMIT 1) AS job_review_code
         FROM monetization_purchase_orders
         WHERE user_id = $1 AND product_id = $2 AND target_server_id=$3 AND target_generation=$4 AND status IN ('pending','fulfilled')
+          AND NOT (product_id='remove_ads_permanent' AND status='fulfilled' AND EXISTS(
+              SELECT 1 FROM monetization_purchases vp
+               WHERE vp.user_id=$1 AND vp.target_server_id=$3 AND vp.target_generation=$4
+                 AND vp.product_id=$2 AND vp.status='voided'
+                 AND COALESCE(NULLIF(vp.purchase_order_id,''),vp.request_id)=monetization_purchase_orders.id))
         ORDER BY created_at DESC`;
     const previousArgs = [ctx.userId, productId, target ? target.serverId : "", target ? target.generation : 0];
     const previous = nk.sqlQuery(previousQuery, previousArgs);
@@ -1093,7 +1124,7 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
             && parseJsonb(row.reward_snapshot).every((line: any) => Number((line.metadata || {}).pricing_version || 0) === catalogPricingVersion)));
 
     const activePaid = previous.find((row: any) => isOpenCheckout(row) && row.has_payment_evidence === true);
-    const recoverableOrder = activePaid || previous.find((row: any) => String(row.status) === "pending" && ["queued", "retry", "review", "delivered"].indexOf(String(row.job_status || "")) >= 0);
+    const recoverableOrder = activePaid || previous.find((row: any) => String(row.status) === "pending" && ["queued", "processing", "retry", "review", "delivered"].indexOf(String(row.job_status || "")) >= 0);
     if (recoverableOrder) {
         const fallback = pdTryFallbackRecoverOrder(ctx, _logger, nk, String(recoverableOrder.id));
         if (fallback.delivered === true) {
@@ -1129,7 +1160,7 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
                         : "Giao dịch trước đó cần quản trị viên đối soát trước khi khôi phục.",
                 });
             }
-            if (isOpenCheckout(recoverableOrder) && recoverableOrder.has_payment_evidence === true) {
+            if (recoverableOrder.has_payment_evidence === true || fallback.payment_state === "PENDING") {
                 return JSON.stringify({
                     status: "success",
                     data: {
@@ -1138,7 +1169,7 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
                         platform: String(recoverableOrder.platform || "android"),
                         store_product_id: String(recoverableOrder.store_product_id || productId),
                         fulfillment_type: String(product.fulfillment_type),
-                        checkout_state: "OPEN",
+                        checkout_state: String(recoverableOrder.checkout_state || "OPEN"),
                         payment_state: String(fallback.payment_state || recoverableOrder.job_payment_state || "PENDING"),
                         payment_pending: true,
                     },
@@ -1148,19 +1179,47 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
         }
     }
     const pending = previous.find(isCompatibleOpenCheckout);
+    const refundServerId = target ? target.serverId : "";
+    const refundGeneration = target ? target.generation : 0;
+    const recordOrderTerms = (oid: string, disc: any, acceptedVer?: any): void => {
+        if (!disc) return;
+        try {
+            const acc = Number.isSafeInteger(Number(acceptedVer)) && Number(acceptedVer) > 0 ? Number(acceptedVer) : null;
+            nk.sqlExec(
+                `INSERT INTO public.order_terms_acceptances(purchase_order_id, user_id, target_server_id, target_generation, policy_version, accepted_policy_version, mode, gross_gems, estimated_offset_gems, estimated_net_gems)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+                 ON CONFLICT (purchase_order_id) DO UPDATE SET
+                   accepted_policy_version = COALESCE(EXCLUDED.accepted_policy_version, public.order_terms_acceptances.accepted_policy_version),
+                   gross_gems = EXCLUDED.gross_gems,
+                   estimated_offset_gems = EXCLUDED.estimated_offset_gems,
+                   estimated_net_gems = EXCLUDED.estimated_net_gems,
+                   accepted_at = NOW()`,
+                [oid, ctx.userId, refundServerId, refundGeneration, Number(disc.policy_version || 1), acc, String(disc.mode || 'observe'),
+                    Number(disc.gross_gems || 0), Number(disc.estimated_offset_gems || 0), Number(disc.estimated_net_gems || 0)]
+            );
+        } catch (_tErr) { /* Non-blocking if migration pending */ }
+    };
     if (pending) {
+        const reusedDisclosure = typeof refundComputePackDisclosure === 'function'
+            ? refundComputePackDisclosure(nk, ctx.userId, refundServerId, refundGeneration, productId, parseJsonb(pending.reward_snapshot) || undefined)
+            : null;
+        if (reusedDisclosure && reusedDisclosure.checkout_blocked) {
+            return monetizationError(409, reusedDisclosure.checkout_block_reason || 'Tài khoản đang bị hạn chế mua mới');
+        }
+        recordOrderTerms(String(pending.id), reusedDisclosure, req.accepted_policy_version);
         return JSON.stringify({ status: "success", data: { purchase_order_id: String(pending.id),
-            product_id: productId, platform:String(pending.platform||'android'), store_product_id:String(pending.store_product_id||productId), fulfillment_type: String(product.fulfillment_type), checkout_state: "OPEN" }, idempotent: true });
+            product_id: productId, platform:String(pending.platform||'android'), store_product_id:String(pending.store_product_id||productId), fulfillment_type: String(product.fulfillment_type), checkout_state: "OPEN",
+            ...(reusedDisclosure ? { refund_disclosure: reusedDisclosure } : {}) }, idempotent: true });
     }
     if (Number(product.purchase_limit || 0) > 0) {
         const period = String(product.purchase_limit_period || "").trim().toLowerCase();
         let periodClause = "";
         if (period === "day" || period === "daily") {
-            periodClause = "AND fulfilled_at >= DATE_TRUNC('day', NOW())";
+            periodClause = "AND fulfilled_at >= (DATE_TRUNC('day', NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh') AT TIME ZONE 'Asia/Ho_Chi_Minh')";
         } else if (period === "week" || period === "weekly") {
-            periodClause = "AND fulfilled_at >= DATE_TRUNC('week', NOW())";
+            periodClause = "AND fulfilled_at >= (DATE_TRUNC('week', NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh') AT TIME ZONE 'Asia/Ho_Chi_Minh')";
         } else if (period === "month" || period === "monthly") {
-            periodClause = "AND fulfilled_at >= DATE_TRUNC('month', NOW())";
+            periodClause = "AND fulfilled_at >= (DATE_TRUNC('month', NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh') AT TIME ZONE 'Asia/Ho_Chi_Minh')";
         }
 
         const limitQuery = `SELECT COUNT(*)::INT AS count FROM monetization_purchase_orders
@@ -1188,6 +1247,12 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
         activeBonusPct
     );
     if (rewards.length === 0) return monetizationError(409, "Product has no fulfillment lines");
+    const refundDisclosure = typeof refundComputePackDisclosure === 'function'
+        ? refundComputePackDisclosure(nk, ctx.userId, refundServerId, refundGeneration, productId, rewards)
+        : null;
+    if (refundDisclosure && refundDisclosure.checkout_blocked) {
+        return monetizationError(409, refundDisclosure.checkout_block_reason || 'Tài khoản đang bị hạn chế mua mới');
+    }
     const vip = vipConfig(nk);
     const vipExp = Number(vip && vip.product_exp ? vip.product_exp[productId] : NaN);
     if (!Number.isSafeInteger(vipExp) || vipExp <= 0) return monetizationError(409, "VIP product config is missing; seed vip config before selling this pack");
@@ -1241,9 +1306,11 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
         }
         throw error;
     }
+    recordOrderTerms(orderId, refundDisclosure, req.accepted_policy_version);
     return JSON.stringify({ status: "success", data: { purchase_order_id: orderId, product_id: productId,
         platform:orderPlatform,store_product_id:storeProductId,
-        fulfillment_type: String(product.fulfillment_type), checkout_state: "OPEN", rewards } });
+        fulfillment_type: String(product.fulfillment_type), checkout_state: "OPEN", rewards,
+        ...(refundDisclosure ? { refund_disclosure: refundDisclosure } : {}) } });
 };
 
 const iapGoogleClaim: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
@@ -1276,6 +1343,7 @@ const iapGoogleClaim: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
 
     const mode = monetizationMode(ctx);
     let transactionId = "";
+    let verifiedQuantity: number | undefined = mode === "mock" ? 1 : undefined;
     let purchaseTokenHash = "";
     let seenBefore = false;
     let receiptOwner = ctx.userId;
@@ -1325,18 +1393,30 @@ const iapGoogleClaim: nkruntime.RpcFunction = (ctx, logger, nk, payload) => {
                 const result=nk.httpRequest(String(ctx.env.MONETIZATION_VERIFIER_URL||'http://monetization-verifier:8080/google-play/verify'),
                   'post',{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},JSON.stringify({
                     user_id:receiptOwner,product_id:String(order.store_product_id||productId),purchase_token:validatedToken,
-                    package_name:String(receiptData.packageName||''),purchase_order_id:purchaseOrderId,verification_only:true}),10000);
-                if(result.code!==200||JSON.parse(result.body).verified!==true)throw new Error('Order binding rejected');
-            } catch(_e){return monetizationError(409,'Google receipt does not verify against the original order');}
+                    package_name:String(receiptData.packageName||''),purchase_order_id:purchaseOrderId,verification_only:true}),20000);
+                if(result.code!==200)throw new Error('Verifier unavailable');
+                const verdict=JSON.parse(result.body);
+                if(verdict.verified===false){
+                    const reason=['PAYMENT_REVOKED','ORIGINAL_ORDER_REVIEW_REQUIRED'].includes(verdict.reason)?verdict.reason:'RECEIPT_INVALID';
+                    return JSON.stringify({status:'error',code:409,reason,message:'Google receipt cannot be delivered automatically'});
+                }
+                if(verdict.verified!==true)throw new Error('Incomplete verification');
+                if (verdict.quantity !== 1) return monetizationError(409, "ORIGINAL_ORDER_REVIEW_REQUIRED");
+                verifiedQuantity = verdict.quantity;
+                // P0 fix: persist authoritative Google orderId (GPA.*) instead of raw purchase token.
+                if(typeof verdict.order_id==='string'&&verdict.order_id.trim().length>0){
+                    transactionId=verdict.order_id.trim();
+                }
+            } catch(_e){return JSON.stringify({status:'error',code:503,reason:'VERIFIER_UNAVAILABLE',message:'Verification pending'});}
         }
     }
 
-    return fulfillVerifiedStoreOrder(ctx,logger,nk,order,{platform:'android',productId,storeProductId:String(order.store_product_id||productId),transactionId,tokenHash:purchaseTokenHash,seenBefore,receiptOwner,mode});
+    return fulfillVerifiedStoreOrder(ctx,logger,nk,order,{platform:'android',productId,storeProductId:String(order.store_product_id||productId),transactionId,tokenHash:purchaseTokenHash,seenBefore,receiptOwner,mode,verifiedQuantity});
 };
 
 interface VerifiedStorePurchase {
     platform:'android'|'ios'; productId:string;storeProductId:string;transactionId:string;tokenHash:string;
-    seenBefore:boolean; receiptOwner:string; mode:string;
+    seenBefore:boolean; receiptOwner:string; mode:string; verifiedQuantity?:number;
 }
 
 // Called only with a server-verified envelope. A future Apple verifier shares this
@@ -1384,9 +1464,11 @@ function fulfillVerifiedStoreOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
                 checkout_closed_at=COALESCE(checkout_closed_at, NOW()),
                 checkout_close_reason=CASE WHEN checkout_close_reason='' THEN 'fulfilled' ELSE checkout_close_reason END,
                 transaction_id=$2,
-                purchase_token_hash=$3, validated_at=COALESCE(validated_at, NOW()),
+                purchase_token_hash=$3,
+                verified_quantity=COALESCE(verified_quantity, $4),
+                validated_at=COALESCE(validated_at, NOW()),
                 fulfilled_at=COALESCE(fulfilled_at, NOW()), updated_at=NOW() WHERE id=$1`,
-                [purchaseOrderId, transactionId, grantId]);
+                [purchaseOrderId, transactionId, grantId, verified.verifiedQuantity ?? null]);
             if(target)nk.sqlExec(`UPDATE monetization_purchases SET target_server_id=$2,target_generation=$3
               WHERE request_id=$1 AND purchase_order_id=$1`,[purchaseOrderId,target.serverId,target.generation]);
             const data = buildMonetizationResponse(nk, ctx.userId, mode);
@@ -1436,8 +1518,10 @@ function fulfillVerifiedStoreOrder(ctx:nkruntime.Context,logger:nkruntime.Logger
             checkout_closed_at=COALESCE(checkout_closed_at, NOW()),
             checkout_close_reason=CASE WHEN checkout_close_reason='' THEN 'fulfilled' ELSE checkout_close_reason END,
             transaction_id=$2,
-            purchase_token_hash=$3, validated_at=NOW(), fulfilled_at=NOW(), updated_at=NOW()
-            WHERE id=$1 AND status='pending'`, [purchaseOrderId, transactionId, grantId]);
+            purchase_token_hash=$3,
+            verified_quantity=COALESCE(verified_quantity, $4),
+            validated_at=NOW(), fulfilled_at=NOW(), updated_at=NOW()
+            WHERE id=$1 AND status='pending'`, [purchaseOrderId, transactionId, grantId, verified.verifiedQuantity ?? null]);
         if(target)nk.sqlExec(`UPDATE monetization_purchases SET target_server_id=$2,target_generation=$3
           WHERE request_id=$1 AND purchase_order_id=$1`,[purchaseOrderId,target.serverId,target.generation]);
         if(typeof recordTelemetryEvent==='function'){
@@ -1525,9 +1609,13 @@ const resolvePurchaseOrder:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
             if(!secret)throw new Error('Verifier unavailable');
             const response=nk.httpRequest(String(ctx.env.MONETIZATION_VERIFIER_URL||'http://monetization-verifier:8080/google-play/verify'),
               'post',{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},JSON.stringify({user_id:String(purchase.userId),
-                product_id:String(purchase.productId),purchase_token:token,package_name:String(wire.packageName||''),verification_only:true}),10000);
+                product_id:String(purchase.productId),purchase_token:token,package_name:String(wire.packageName||''),verification_only:true}),20000);
             const verified=JSON.parse(response.body);
-            if(response.code!==200||verified.verified!==true||verified.token_hash!==tokenHash||!verified.purchase_order_id)throw new Error('Original order not verified');
+            if(response.code!==200 || typeof verified.verified!=='boolean')throw new Error('Verifier unavailable');
+            if(!verified.verified||verified.token_hash!==tokenHash||!verified.purchase_order_id)
+                return JSON.stringify({status:'error',code:409,reason:'ORIGINAL_ORDER_REVIEW_REQUIRED',
+                    data:ensureReviewRecorded('ORIGINAL_ORDER_REVIEW_REQUIRED','',String(purchase.productId||'')),
+                    message:'Original purchase destination requires reconciliation'});
             const pending=nk.sqlQuery(`SELECT id AS purchase_order_id,product_id,platform,store_product_id,fulfillment_type,target_server_id,target_generation
               FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2 AND platform='android' AND status IN ('pending','fulfilled')`,[String(verified.purchase_order_id),ctx.userId]);
             if(!pending.length||String(pending[0].store_product_id||pending[0].product_id)!==String(purchase.productId))
@@ -1535,7 +1623,7 @@ const resolvePurchaseOrder:nkruntime.RpcFunction=(ctx,_logger,nk,payload)=>{
                     data:ensureReviewRecorded('ORIGINAL_ORDER_REVIEW_REQUIRED',String(verified.purchase_order_id),String(purchase.productId||'')),
                     message:'The original order must be reconciled before restoring this Google Play purchase.'});
             return JSON.stringify({status:'success',data:pending[0]});
-        } catch(_e){return JSON.stringify({status:'error',code:409,reason:'ORIGINAL_ORDER_REVIEW_REQUIRED',data:ensureReviewRecorded('ORIGINAL_ORDER_REVIEW_REQUIRED','',String(purchase.productId||'')),message:'Original purchase destination requires reconciliation; no new order was created'});}
+        } catch(_e){return JSON.stringify({status:'error',code:503,reason:'VERIFIER_UNAVAILABLE',message:'Original order verification pending'});}
     }
     if(!orders.length)return JSON.stringify({status:'error',code:409,reason:'ORIGINAL_ORDER_REVIEW_REQUIRED',data:ensureReviewRecorded('ORIGINAL_ORDER_REVIEW_REQUIRED','',String(purchase.productId||'')),message:'Original purchase destination requires reconciliation; no new order was created'});
     const order=orders[0];
@@ -1578,7 +1666,7 @@ const iapTrackPendingPurchase: nkruntime.RpcFunction = (ctx, _logger, nk, payloa
                 package_name: pkg,
                 purchase_order_id: requestedOrderId,
             }),
-            10000
+            20000
         );
         if (res.code !== 200) return monetizationError(502, "Could not verify pending purchase with Google Play");
         reply = JSON.parse(res.body || "{}");
@@ -1852,7 +1940,7 @@ function grantRuinsAdTicket(nk: nkruntime.Nakama, userId: string, adSessionId: s
         FROM monetization_ad_rewards WHERE ad_session_id=$1 AND user_id=$2`, [adSessionId, userId]);
     const verifiedMs = Number(rows[0]?.verified_ms || 0);
     if (!['ad', 'no_ads'].includes(String(rows[0]?.delivery_source || '')) || !Number.isFinite(verifiedMs) || verifiedMs <= 0)
-        return {granted:false, message:"Quảng cáo chưa được xác minh."};
+        return {granted:false, error_code:"AD_NOT_VERIFIED", message:"Quảng cáo chưa được xác minh."};
     const weekStart = ruinsWeekStart(verifiedMs);
     const receipt = {collection:"player_item_requests", key:"ruins_ad:"+adSessionId, userId};
     const inventoryRef = {collection:"player_inventory", key:"items", userId};
@@ -1865,13 +1953,13 @@ function grantRuinsAdTicket(nk: nkruntime.Nakama, userId: string, adSessionId: s
         const storage = nk.storageRead([receipt, inventoryRef]);
         if (storage.some(row => row.collection === receipt.collection)) return complete();
         const inventory = storage.find(row => row.collection === inventoryRef.collection);
-        if (!inventory) return {granted:false, status:"verified", message:"Chưa tải được túi đồ."};
+        if (!inventory) return {granted:false, status:"verified", error_code:"INVENTORY_NOT_LOADED", message:"Chưa tải được túi đồ."};
         const items = cpArray(inventory.value.items);
         if (!serverGrantInventoryItem(nk, items, result.reward_id, 1))
-            return {granted:false, status:"verified", message:"Không thể cấp vé Di tích."};
+            return {granted:false, status:"verified", error_code:"RUINS_TICKET_GRANT_FAILED", message:"Không thể cấp vé Di tích."};
         if (!reserveRuinsAdClaim(nk, userId, adSessionId, weekStart)) {
             nk.sqlExec("UPDATE monetization_ad_rewards SET status='rejected' WHERE ad_session_id=$1 AND status='verified'", [adSessionId]);
-            return {granted:false, status:"rejected", message:"Đã hết lượt nhận vé quảng cáo trong tuần."};
+            return {granted:false, status:"rejected", error_code:"RUINS_AD_WEEKLY_LIMIT", message:"Đã hết lượt nhận vé quảng cáo trong tuần."};
         }
         try {
             nk.storageWrite([
@@ -2189,6 +2277,15 @@ const googlePlayRtdnConfirm: nkruntime.RpcFunction = (ctx, _logger, nk, payload)
     if (!tokenHash) return monetizationError(400, "purchase_token_hash is required");
     const revoked=nk.sqlQuery('SELECT void_store_purchase($1) AS purchase',[tokenHash]);
     const row=revoked.length?parseJsonb(revoked[0].purchase):null;
+    if (typeof refundProcessOrderRevocation === 'function') {
+        try {
+            refundProcessOrderRevocation(nk, {
+                eventKey: 'rtdn_confirm:' + tokenHash,
+                source: 'rtdn_void',
+                tokenHash,
+            });
+        } catch (_rfErr) { /* Existing void tombstone remains durable */ }
+    }
     if(!row)return JSON.stringify({status:'success',data:{changed:false,recorded:true}});
     if(ctx.env.MULTI_SERVER_ENABLED==='true') {
         const scoped=row.target_server_id

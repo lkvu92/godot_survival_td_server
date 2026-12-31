@@ -287,7 +287,7 @@ const thienDaoStart:nkruntime.RpcFunction=(ctx,logger,nk,payload)=>{
     const granted=rules.weekly_attempts.base+rules.weekly_attempts.vip_bonus_by_level[vip.level];
     const pendingPouches=nk.storageRead([{collection:'player_combat_items',key:'active',userId:ctx.userId}]);
     if(pendingPouches.length&&pendingPouches[0].value&&pendingPouches[0].value.closed!==true)
-        return JSON.stringify({success:false,code:'POUCH_RECOVERY_REQUIRED',reason:'POUCH_RECOVERY_REQUIRED',message:'Vui lòng đối soát túi vật phẩm trận trước đó.'});
+        return JSON.stringify({success:false,code:'POUCH_RECOVERY_REQUIRED',reason:'POUCH_RECOVERY_REQUIRED',error_code:'THIEN_DAO_INVENTORY_RECONCILE',message:'Vui lòng đối soát túi vật phẩm trận trước đó.'});
     try {
         let build:any=null;
         try{build=thienDaoBuildCombat(nk,ctx.userId,req.hero_id);}
@@ -1467,12 +1467,12 @@ function validatedServer(nk: nkruntime.Nakama, req: any): any {
     if (typeof req.server_id!=='string' || !/^[a-z][a-z0-9_]{0,31}$/.test(req.server_id))
         return {error:serverFailure('SERVER_REQUIRED',400,'Vui lòng chọn máy chủ.')};
     if (!Number.isSafeInteger(req.generation) || req.generation<1)
-        return {error:serverFailure('GENERATION_MISMATCH',409,'Vui lòng chọn lại máy chủ.')};
+        return {error:JSON.stringify({success:false,code:409,reason:'GENERATION_MISMATCH',error_code:'SERVER_REVALIDATE_REQUIRED',message:'Vui lòng chọn lại máy chủ.'})};
     const rows=nk.sqlQuery(`SELECT server_id, display_name, status, generation, revision, allow_new_characters, opens_at<=NOW() AS has_opened FROM game_servers WHERE server_id=$1`,[req.server_id]);
-    if (!rows.length || rows[0].status==='deleted') return {error:serverFailure('SERVER_NOT_FOUND',404,'Máy chủ không tồn tại.')};
+    if (!rows.length || rows[0].status==='deleted') return {error:JSON.stringify({success:false,code:404,reason:'SERVER_NOT_FOUND',error_code:'SERVER_NOT_FOUND',message:'Máy chủ không tồn tại.'})};
     const server=rows[0];
-    if (Number(server.generation)!==req.generation) return {error:serverFailure('GENERATION_MISMATCH',409,'Máy chủ đã thay đổi. Vui lòng chọn lại.')};
-    if (server.status!=='open' || !server.has_opened) return {error:serverFailure('SERVER_UNAVAILABLE',409,'Máy chủ chưa mở hoặc đang bảo trì.')};
+    if (Number(server.generation)!==req.generation) return {error:JSON.stringify({success:false,code:409,reason:'GENERATION_MISMATCH',error_code:'SERVER_CHANGED',message:'Máy chủ đã thay đổi. Vui lòng chọn lại.'})};
+    if (server.status!=='open' || !server.has_opened) return {error:JSON.stringify({success:false,code:409,reason:'SERVER_UNAVAILABLE',error_code:'SERVER_MAINTENANCE',message:'Máy chủ chưa mở hoặc đang bảo trì.'})};
     return server;
 }
 

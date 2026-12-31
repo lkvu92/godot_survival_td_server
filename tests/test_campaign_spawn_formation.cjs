@@ -23,6 +23,25 @@ assert.deepEqual(fixture, before, 'counts, timing and combat modifiers unchanged
 const admin = [{arc_id:'arc_0',waves:[{entries:[{enemy_id:'dummy_boss'}]}]}];
 assert.equal(applySpawnFormation(admin,enemies),0, 'admin untouched');
 assert.throws(()=>applySpawnFormation([{arc_id:'arc_frozen_realm',waves:[{entries:[{enemy_id:'missing'}]}]}],enemies),/Unknown formation enemy: missing/);
+// One surplus damage slot must become a ranger, keeping its own spawn schedule.
+const {compose} = require('../tools/c239_awakened.cjs');
+const species = {}, slots = [];
+for (const [role, spawn_role, count] of [
+  ['damage','fast',815], ['ranger','ranger',711], ['tank','tanker',382], ['medium','fast',636]
+]) {
+  species[role] = {role};
+  for (let i = 0; i < count; i++) slots.push({
+    species_id:role, spawn_role, formation_lead_seconds:LEADS[spawn_role],
+    count:1, start_delay:slots.length, random_elements:{}
+  });
+}
+compose([{order:1, waves:[{entries:slots}]}], species);
+assert.equal(slots.filter(e => e.spawn_role === 'ranger').length, 712);
+slots.forEach((entry, index) => {
+  assert.equal(entry.formation_lead_seconds, LEADS[entry.spawn_role], 'lead follows donor role');
+  assert.equal(entry.start_delay, index, 'delay stays with slot');
+});
+
 const {loadCatalog, buildCatalog, mergeCatalog} = require('../tools/arc6_catalog.cjs');
 const catalog = loadCatalog(`${__dirname}/..`);
 const regenerated = mergeCatalog(catalog, buildCatalog(catalog));

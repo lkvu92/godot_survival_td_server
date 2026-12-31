@@ -5,6 +5,10 @@ const {getWaveExp}=require('../tools/campaign_wave_exp.cjs');
 const root=path.join(__dirname,'..'),catalog=loadCatalog(root),built=buildCatalog(catalog);
 assert.deepEqual(buildCatalog(catalog),built,'deterministic');
 assert.deepEqual(require('./fixtures/calibrated_campaign.cjs')(mergeCatalog(catalog,built),ARC),catalog,'catalog materialized and idempotent');
+const changedRoster = structuredClone(catalog.heroes);
+for (const hero of changedRoster) hero.level_up_stats.hp *= 2;
+assert.deepEqual(buildCatalog({...catalog, heroes:changedRoster}).enemies, built.enemies,
+  'Additive Hero V2 growth must never rescale authored Arc 7 encounter targets');
 const economyEdited=structuredClone(catalog);
 const bossEconomy=economyEdited.stage_levels.find(row=>row.id==='stage_7_05_legend');
 bossEconomy.boss_loot_table.find(row=>row.resource_id==='gold').min_qty+=1;

@@ -1,5 +1,7 @@
 # C271 deployment — 2026-11-06
 
+Historical deployment record. See [the 1.4.2 dev report](C271_REFUND_142.md) for the later refund changes. Production enforcement remains unapproved.
+
 Production runtime, verifier and web admin deployed. External Google acceptance remains open; contract stays IN_PROGRESS.
 
 ## Installed

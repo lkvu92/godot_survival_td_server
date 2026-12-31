@@ -34,7 +34,7 @@ const keepAlive=setInterval(()=>{},1000);
   docker(['run','--rm','--network',network,'--entrypoint','/nakama/nakama','heroiclabs/nakama:3.24.2','migrate','up','--database.address','postgres@'+pg+':5432/nakama']);
   const startNode=(name,nodeId,database='nakama')=>docker(['run','-d','--name',name,'--network',network,'-p','127.0.0.1::7350','--mount','type=bind,src='+path.join(root,'nakama/data')+',dst=/nakama/data,readonly',
     '--entrypoint','/nakama/nakama','heroiclabs/nakama:3.24.2','--name',nodeId,'--database.address','postgres@'+pg+':5432/'+database,
-    '--socket.max_request_size_bytes','8388608','--runtime.path','/nakama/data','--runtime.js_entrypoint','build/index.js','--runtime.env','MULTI_SERVER_ENABLED=true',
+    '--socket.max_request_size_bytes','33554432','--socket.write_timeout_ms','120000','--runtime.path','/nakama/data','--runtime.js_entrypoint','build/index.js','--runtime.env','MULTI_SERVER_ENABLED=true',
     '--runtime.env','CONFIG_ADMIN_USER_ID=00000000-0000-0000-0000-000000000143','--runtime.env','MONETIZATION_MODE=production',
     '--runtime.http_key','c271-test-key','--runtime.env','MONETIZATION_VERIFIER_SECRET=c271-test-secret',
     '--runtime.env','ADMOB_REWARDED_UNIT_ID_DEVELOP=c271-test-unit','--logger.level','WARN']);
@@ -50,6 +50,7 @@ const keepAlive=setInterval(()=>{},1000);
   const uid=claims.uid;assert(/^[a-f0-9-]{36}$/.test(uid));
   const call=async(id,body,origin=base)=>{const response=await http('/v2/rpc/'+id,JSON.stringify({app_version:'999.0.0',config_version:1,...body}),'Bearer '+auth.token,origin);return JSON.parse(response.payload);};
 
+  sql(fs.readFileSync(path.join(root,'migrations/378_c366_profession_skill_scaling.sql'),'utf8'));
   const runSeed=()=>execFileSync('python',['-B',path.join(root,'nakama/seed_all.py')],{encoding:'utf8',timeout:120000,
     env:{...process.env,NAKAMA_URL:base,NAKAMA_SEED_URL:'',NAKAMA_HTTP_KEY:'c271-test-key',NAKAMA_SEED_TIMEOUT:'90'}});
   try {
@@ -65,12 +66,32 @@ const keepAlive=setInterval(()=>{},1000);
     INSERT INTO storage(collection,key,user_id,value,version,read,write) VALUES('player_inventory','s001:g1:items','${uid}','{"items":[]}','fixture',0,0),('player_heroes','s001:g1:states','${uid}','{"heroes":[]}','fixture',0,0); INSERT INTO game_store_products(product_id,pack_id,display_name,active) VALUES('c271pack','c271pack','Test pack',TRUE);`);
   const bridge=async body=>http('/v2/rpc/google_play_delivery?http_key=c271-test-key&unwrap=true',{verifier_secret:'c271-test-secret',...body});
   assert.equal((await bridge({action:'lease'})).success,true);
+  const health=await bridge({action:'health'});
+  assert.equal(health.success,true,JSON.stringify(health));
+  assert.equal(Number(health.stats.review_count),0);
+  assert.equal(Number(health.stats.outstanding),0);
+  assert.equal(Number(health.stats.oldest_paid_seconds),0);
   const noSecret=await http('/v2/rpc/google_play_delivery?http_key=c271-test-key&unwrap=true',{action:'lease'});assert.equal(noSecret.code,403);
   // C309: fail at the transport boundary before the service handler runs.
   await assert.rejects(call('google_play_delivery',{action:'lease',verifier_secret:'c271-test-secret'}),/^Error: HTTP 403: .*Forbidden/);
   const {createHash}=require('crypto');
   const hash=n=>createHash('sha256').update('native-c271-'+n).digest('hex');
   const order=n=>'native-c271-order-'+n;
+  const rollbackSmoke=process.argv.includes('--c379');
+  if(rollbackSmoke){
+    for(const name of ['277_economy.sql','277_storage_bridge.sql','425_c271_multi_asset_debt.sql','426_c379_forced_rollback.sql','427_c271_refund_projection.sql']){
+      sql(fs.readFileSync(path.join(root,'migrations',name),'utf8'));
+    }
+    sql(`INSERT INTO c379.enrollment(owner_id,realm,gen,enabled) VALUES('${uid}','s001',1,true)`);
+  }
+  const verifyAnchors=n=>{
+    const anchorOrder=typeof n==='number'?order(n):n;
+    assert(/^[a-zA-Z0-9:_-]+$/.test(anchorOrder));
+    const captured=JSON.parse(sql(`SELECT json_agg(kind ORDER BY id) FROM c379.snapshots
+      WHERE owner_id='${uid}' AND scope='s001:g1' AND ref='${anchorOrder}' AND seal=c379.snapshot_seal(snapshots)`));
+    assert.deepEqual(captured,['PRE_CHECKOUT','PRE_GRANT'],'one pair per recovered order '+n);
+    assert.equal(sql(`SELECT count(*) FROM c379.capture_errors WHERE ref='${anchorOrder}'`),'0');
+  };
   const make=async(n,status='pending')=>{
     sql(`UPDATE monetization_purchase_orders SET status='expired' WHERE status='pending'; INSERT INTO monetization_purchase_orders(id,user_id,product_id,status,reward_snapshot,fulfillment_type,vip_exp,vip_environment,platform,store_product_id,target_server_id,target_generation)
       VALUES('${order(n)}','${uid}','c271pack','${status}','[{"reward_type":"currency","reward_id":"gems","quantity":100},{"reward_type":"entitlement","reward_id":"no_ads_seconds","quantity":3600}]','consumable',500,'production','android','play.c271pack','s001',1)`);
@@ -102,10 +123,18 @@ const keepAlive=setInterval(()=>{},1000);
   await make(2);const [pending]=await lease();
   assert.equal((await apply(pending,{state:'PENDING',package_name:'vn.fixture.test'})).delivered,false);
   assert.equal(effects(),before,'PENDING has no rewards');
+  assert.equal((await lease()).length,0,'PENDING respects retry backoff');
+  const wake=await bridge({action:'enqueue',token_hash:hash(2),encrypted_token:pending.encrypted_token,package_name:'vn.fixture.test',product_id:'play.c271pack'});
+  assert(wake.queued && !wake.created);
+  const [woken]=await lease();
+  assert.equal(woken.token_hash,hash(2),'fresh RTDN wakes pending job for verification');
+  assert.equal((await apply(woken,{state:'PENDING',package_name:'vn.fixture.test'})).delivered,false);
+  assert.equal(effects(),before,'notification alone cannot grant');
   assert.equal((await call('admin_order_fulfill',{order_id:order(2),reason:'support reviewed'})).code,409,'pending payment cannot be compensated');
   await make(3,'expired');const [expired]=await lease();assert.equal((await apply(expired,verified(3))).review,true);assert.equal(effects(),before);
   await make(4);const [bad]=await lease();assert.equal((await apply(bad,{...verified(4),user_id:'wrong-owner'})).review,true);assert.equal(effects(),before);
-  await make(5);const [canceled]=await lease();await apply(canceled,{state:'CANCELED',package_name:'vn.fixture.test'});assert.equal(effects(),before);
+  await make(5);const [canceled]=await lease();await apply(canceled,{...verified(5),state:'CANCELED',test_purchase:true});assert.equal(effects(),before);
+  assert.equal(sql(`SELECT accounting_class FROM monetization_purchase_orders WHERE id='${order(5)}' AND is_test_purchase`).trim(),'sandbox_test');
   await make(6);const [qty]=await lease();assert.equal((await apply(qty,{...verified(6),quantity:2})).review,true);assert.equal(effects(),before);
   console.log('PASS native PENDING/canceled/expired/wrong owner/multi-quantity: no extra effects; admin cannot bypass pending Google payment');
   // Requeue provider retry atomically with audit; request cannot select new rewards.
@@ -170,6 +199,10 @@ const keepAlive=setInterval(()=>{},1000);
   console.log('PASS committed acknowledgement lost, primary stopped, standby reconciled purchase, grant, mail and no-ads');
   // Reapplying same live lease (e.g. bridge response lost) stays idempotent.
   const parallel=await Promise.all([apply(next,verified(7)),apply(next,verified(7))]);assert(parallel.every(r=>r.delivered),JSON.stringify(parallel));assert.equal(effects(),afterTwo);
+  if(rollbackSmoke){
+    verifyAnchors(7);
+    console.log('PASS C379 worker grant on primary, lost response and replay on standby keep one sealed anchor pair');
+  }
   const inbox=await call('mail_list',{server_id:'s001',generation:1});assert.equal(inbox.success,true,JSON.stringify(inbox));
   const id=inbox.mails.find(m=>m.source_type==='purchase').id;
   const claimsResult=await Promise.all([call('mail_claim',{server_id:'s001',generation:1,id}),call('mail_claim',{server_id:'s001',generation:1,id})]);assert(claimsResult.some(r=>r.success),JSON.stringify(claimsResult));
@@ -334,6 +367,10 @@ const keepAlive=setInterval(()=>{},1000);
   assert.equal(sql(`SELECT SUM(exp) FROM player_vip_credits WHERE user_id='${uid}'`),'1500','immutable VIP snapshot credited once per purchase');
   sql(`DELETE FROM player_vip_credits WHERE purchase_id=(SELECT id FROM monetization_purchases WHERE request_id='${order(8)}')`);
   assert.equal((await apply(repair,verified(8))).delivered,true,'VIP completion repaired before ack');
+  if(rollbackSmoke){
+    verifyAnchors(8);
+    console.log('PASS C379 failed SQL phase, VIP repair, no second PRE_GRANT');
+  }
   assert.equal(sql(`SELECT SUM(exp) FROM player_vip_credits WHERE user_id='${uid}'`),'1500');
   console.log('PASS native committed Storage / failed SQL repair and missing VIP credit repair without repeated mail');
   console.log('PASS native admin queue/audit, parallel reapply, exactly one mail claim, disabled checkout does not block paid recovery');
@@ -458,6 +495,13 @@ const keepAlive=setInterval(()=>{},1000);
 
     // TC01 + TC07: Concurrent create_purchase_order converges on 1 OPEN order, and retry <24h reuses it.
     const cpo=(product_id)=>call('create_purchase_order',{server_id:'s001',generation:1,product_id,platform:'android'});
+    for(const id of ['monthly_card','weekly_card']){
+      sql(`UPDATE game_store_products SET active=true WHERE product_id='${id}'`);
+      const denied=await cpo(id);
+      assert.equal(denied.message,'CARD_ENTITLEMENT_UNSUPPORTED',JSON.stringify(denied));
+      assert.equal(sql(`SELECT count(*) FROM monetization_purchase_orders WHERE product_id='${id}'`),'0');
+    }
+    console.log('PASS unsupported card checkout blocked before payment');
     const concurrent=await Promise.all([cpo('remove_ads_30d'),cpo('remove_ads_30d'),cpo('remove_ads_30d'),cpo('remove_ads_30d')]);
     assert(concurrent.every(r=>r.status==='success'),JSON.stringify(concurrent));
     const openIds=new Set(concurrent.map(r=>r.data.purchase_order_id));
@@ -494,6 +538,12 @@ const keepAlive=setInterval(()=>{},1000);
     assert.equal(retryWhilePending.data.purchase_order_id,secondOpenId,'TC03: must not create second order during Google PENDING');
     assert.equal(retryWhilePending.data.payment_pending,true);
     assert.equal(retryWhilePending.data.payment_state,'PENDING');
+    const history=await call('account_history',{page:1,limit:30,server_id:'s001',generation:1});
+    assert(history.success,JSON.stringify(history));
+    const protectedOrder=history.transactions.find(row=>row.reference==='order:'+secondOpenId);
+    assert.equal(protectedOrder?.recovery_state,'pending',JSON.stringify(protectedOrder));
+    assert(!JSON.stringify(history).includes(pendingTokHash));
+    assert(!JSON.stringify(history).includes('encrypted_token'));
 
     // TC03 (part B) + TC13: Late Google PURCHASED on EXPIRED checkout (firstOpenId) still delivers & adds 30d,
     // and then secondOpenId settling PURCHASED adds another exact 30d!
@@ -524,6 +574,11 @@ const keepAlive=setInterval(()=>{},1000);
     assert.equal((await bridge({action:'finalized',token_hash:pendingTokHash,lease_id:pendJob.lease_id})).success,true);
     const noAdsAfterSecond30d=Number(sql(`SELECT EXTRACT(EPOCH FROM no_ads_expires_at)::BIGINT FROM player_monetization_entitlements WHERE user_id='${uid}'`));
     assert.equal(noAdsAfterSecond30d-noAdsAfterFirst30d,30*86400,'TC13: consecutive 30d pack adds exact 30 days');
+    if(rollbackSmoke){
+      verifyAnchors(firstOpenId);
+      verifyAnchors(secondOpenId);
+      console.log('PASS C379 delayed purchases on expired and pending checkouts, reused order anchors');
+    }
     console.log('PASS TC03 & TC13: PENDING >24h protected from double-charge, late PURCHASED on EXPIRED checkout delivered, consecutive 30d stacked cleanly');
 
     // TC06: Unique purchase (remove_ads_permanent) — 1st paid succeeds, create_purchase_order returns already_fulfilled,

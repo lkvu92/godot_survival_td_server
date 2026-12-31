@@ -1,6 +1,6 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert'),crypto=require('crypto');
 const root=path.join(__dirname,'..'),c=vm.createContext({});
-for(const name of ['server_admin','character_repository','feature_unlocks','mailbox','player_rpc','progression_rpc','resource_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),c);
+for(const name of ['server_admin','character_repository','feature_unlocks','mailbox','player_rpc','progression_rpc','resource_rpc','inventory_rpc','config_rpc'])vm.runInContext(fs.readFileSync(path.join(root,'nakama/data/modules/build',name+'.js'),'utf8'),c);
 const fn=name=>vm.runInContext(name,c),copy=x=>JSON.parse(JSON.stringify(x));
 const storedRepair = {collection:'player_profiles',key:'main',userId:'fixture',version:'v1',
     permissionRead:1,permissionWrite:0,value:{level:10,stamina:20}};
@@ -43,7 +43,10 @@ for(const mutate of [x=>delete x.features.checkin,x=>x.features.elements.require
 let configMissing=false,serial=0,fail=false,pushes=0;
 c.getRemoteConfigValue=(_nk,_module,key)=>key==='feature_unlocks'?(configMissing?null:config):key==='realm_milestones'?realms:{warning_hours:24,retention_days:7};
 const store=new Map(),key=r=>r.userId+'/'+r.collection+'/'+r.key;
-const base={sqlQuery(sql,args){if(sql.includes('sha256'))return [{hash:crypto.createHash('sha256').update(args[0]).digest('hex')}];throw Error(sql);},
+const catalogItems=require('../data/items.json');
+const base={sqlQuery(sql,args){
+ if(sql.includes('SELECT id FROM game_items WHERE id=$1'))return catalogItems.filter(item=>item.id===args[0]).map(({id})=>({id}));
+ if(sql.includes('sha256'))return [{hash:crypto.createHash('sha256').update(args[0]).digest('hex')}];throw Error(sql);},
     storageRead(refs){return refs.map(r=>store.get(key(r))).filter(Boolean).map(copy);},
     storageWrite(writes){const unique=new Set();for(const w of writes){assert(!unique.has(key(w)),'No duplicate keys in a transaction');unique.add(key(w));const old=store.get(key(w));if(w.version==='*'?old:!old||w.version!==old.version)throw Error('CAS conflict');}if(fail){fail=false;throw Error('injected precommit');}return writes.map(w=>{const row={...copy(w),version:'v'+(++serial)};store.set(key(w),row);return copy(row);});},
     notificationSend(){pushes++;throw Error('socket unavailable');}};
@@ -129,8 +132,8 @@ console.log('PASS C225 realm 60/70: proven history required, exactly-once mail')
 let serverTime=1800000000;
 const loadBase=Object.create(base);
 loadBase.sqlQuery=(sql,args)=>{
-    if(sql.includes('EXTRACT(EPOCH FROM NOW())'))return [{now:serverTime}];
-    if(sql.includes('resource_profile_scope'))return [{}];
+    if(sql.includes('FROM public.player_action_processes'))return [];
+    if(sql.includes('EXTRACT(EPOCH FROM NOW())'))return [{now:serverTime,imported:sql.includes('resource_profile_scope')&&loadCtx.env.LOG_ECONOMY_ENABLED==='true'}];
     return base.sqlQuery(sql,args);
 };
 const loadScope=fn('characterRuntime')(loadBase,scope);

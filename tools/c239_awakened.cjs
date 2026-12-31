@@ -82,7 +82,7 @@ function compose(stages,species) {
         for (const {donors,missing} of Object.values(groups)) {
             for(let j=0;j<missing;j++) {
                 const slot = slots.shift(), donor = donors[j%donors.length];
-                for(const key of ['species_id','presentation_id','spawn_role','skills','loadout_template_id','difficulty_overrides']) {
+                for(const key of ['species_id','presentation_id','spawn_role','formation_lead_seconds','skills','loadout_template_id','difficulty_overrides']) {
                     if (key in donor) slot[key] = structuredClone(donor[key]);
                     else delete slot[key];
                 }

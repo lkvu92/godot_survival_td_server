@@ -128,7 +128,7 @@ function complianceStatus(ctx: nkruntime.Context,nk: nkruntime.Nakama,p: any,pla
     const row=nk.sqlQuery(`SELECT * FROM compliance_budget($1::uuid,$2,$3,$4,$5,$6,$7,$8,$9)`,[ctx.userId,p.game_id,day,now,midnight,p.lease_seconds,gameLimit,totalLimit,playing])[0];
     const used=Number(row.used),total=Number(row.total),remaining=Number(row.remaining);
     const allowed=remaining>0;
-    return {success:true,allowed:allowed,is_phone_verified:true,verification_method:v.verification_method,age:age,policy:p,server_time:now,day:day,seconds:used,total_seconds:total,remaining_seconds:Math.max(0,remaining),lease_until:Number(row.until_at),reason:allowed?'':'PLAYTIME_LIMIT',message:allowed?'':'Đạo hữu đã hết thời gian chơi hôm nay. Xin nghỉ ngơi và trở lại vào ngày mai.'};
+    return {success:true,allowed:allowed,is_phone_verified:true,verification_method:v.verification_method,age:age,policy:p,server_time:now,day:day,seconds:used,total_seconds:total,remaining_seconds:Math.max(0,remaining),lease_until:Number(row.until_at),reason:allowed?'':'PLAYTIME_LIMIT',error_code:allowed?'':'COMPLIANCE_PLAYTIME_LIMIT',message:allowed?'':'Đạo hữu đã hết thời gian chơi hôm nay. Xin nghỉ ngơi và trở lại vào ngày mai.'};
 }
 function linkedRpc_compliance_access(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     return accountGuardedRpc('compliance_access',complianceAccess)(ctx,logger,nk,payload);
@@ -190,7 +190,7 @@ function profileUpdateAt(ctx:nkruntime.Context,row:any,now:number):number {
 }
 
 function profileCooldownResponse(now:number,until:number):string {
-    return JSON.stringify({success:false,reason:'PROFILE_UPDATE_COOLDOWN',server_time:now,
+    return JSON.stringify({success:false,reason:'PROFILE_UPDATE_COOLDOWN',error_code:'PROFILE_UPDATE_COOLDOWN',server_time:now,
         profile_update_at:until,retry_at:until,message:'Có thể cập nhật hồ sơ sau 48 giờ kể từ lần xác thực gần nhất.'});
 }
 
@@ -206,7 +206,7 @@ function compliancePromptDue(ctx:nkruntime.Context,nk:nkruntime.Nakama):boolean 
 function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     if(!ctx.userId)return JSON.stringify(complianceFailure('AUTH_REQUIRED','Đạo hữu hãy đăng nhập lại.'));
     let req:any,p:any;
-    try {req=JSON.parse(payload||'{}');if(!req||typeof req!=='object'||Array.isArray(req))throw Error();p=compliancePolicy(nk,ctx);} catch(_e){return JSON.stringify(complianceFailure('POLICY_UNAVAILABLE','Thiết lập xác thực chưa sẵn sàng. Đạo hữu hãy thử lại sau.'));}
+    try {req=JSON.parse(payload||'{}');if(!req||typeof req!=='object'||Array.isArray(req))throw Error();p=compliancePolicy(nk,ctx);} catch(_e){return JSON.stringify(Object.assign(complianceFailure('POLICY_UNAVAILABLE','Thiết lập xác thực chưa sẵn sàng. Đạo hữu hãy thử lại sau.'),{error_code:'AUTH_CONFIG_NOT_READY'}));}
     const action=String(req.action||'status');
     if(action==='defer_profile'){
       const remind_at=Math.floor(Date.now()/1000)+86400;
@@ -252,7 +252,7 @@ function complianceAccess(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkru
       const tosVersion=typeof p.tos_version==='string'&&p.tos_version.trim()?p.tos_version.trim().slice(0,32):'v1.0';
       let privacy:any=null;try{privacy=privacyCapture(ctx,nk,req);}catch(_e){return JSON.stringify(complianceFailure('PRIVACY_CHANGED','Đạo hữu hãy xem lại lựa chọn dữ liệu và xác nhận thông tin cá nhân. Chỉ người đủ tuổi theo chính sách mới được bật mục tùy chọn.'));}
       const limit=otpRateReserve(ctx,nk,p,phone,now);
-      if(limit.retry_at)return JSON.stringify({success:false,allowed:false,reason:'OTP_COOLDOWN',message:'Đạo hữu đã yêu cầu mã gần đây. Hãy chờ trước khi thử lại.',server_time:now,retry_at:limit.retry_at,resend_at:limit.retry_at});
+      if(limit.retry_at)return JSON.stringify({success:false,allowed:false,reason:'OTP_COOLDOWN',error_code:'AUTH_CODE_COOLDOWN',message:'Đạo hữu đã yêu cầu mã gần đây. Hãy chờ trước khi thử lại.',server_time:now,retry_at:limit.retry_at,resend_at:limit.retry_at});
       if(!limit.ok)return JSON.stringify(complianceFailure('OTP_RATE_UNAVAILABLE','Chưa thể kiểm tra giới hạn gửi mã. Đạo hữu hãy thử lại sau.'));
       const value:any={full_name:String(req.full_name).trim(),birth_date:String(req.birth_date),phone_number:phone,guardian_name:guardian?String(req.guardian_name).trim():'',guardian_birth_date:guardianBirthDate,phone_owner:guardian?'guardian':'self',guardian_consent:guardian&&req.guardian_consent===true,guardian_consent_at:guardian?now:null,device_id:deviceId,tos_version:tosVersion,challenge_id:nk.uuidv4(),base_profile_version:current?current.version:'*',base_profile_revision:current?Number(current.value.revision||0):0,expires:now+p.otp_ttl_seconds,resend_at:now+p.otp_resend_seconds,attempts:0,policy_revision:p.revision,provider:p.provider};
       if(privacy)value.privacy=privacy;
@@ -381,14 +381,27 @@ function accountHistoryCte():string {
 function accountHistoryQuery():string {
     return accountHistoryCte()+`
       SELECT reference,product_id,COALESCE((SELECT display_name FROM game_store_products s WHERE s.product_id=history.product_id),product_id) AS product_name,platform,status,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS created_at,to_char(processed_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS processed_at,target_server_id,target_generation,
+      CASE WHEN job.job_status='review' THEN 'review'
+           WHEN job.payment_state='PENDING' THEN 'pending'
+           WHEN job.job_status IN ('queued','retry','processing','delivered') THEN 'recovering'
+           ELSE '' END AS recovery_state,
+      CASE WHEN job.job_status='review' THEN job.review_case_id ELSE '' END AS review_case_id,
       history.is_test_purchase,f.original_amount::text AS paid_amount,f.currency,f.source AS price_source,to_char(f.last_synced_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS financial_synced_at,snap.refunded_amount::text AS refunded_amount
       FROM history LEFT JOIN payment_financial_records f ON f.purchase_order_id=history.financial_order_ref
+      LEFT JOIN LATERAL (
+        SELECT j.status AS job_status,j.payment_state,j.review_case_id
+        FROM payment_delivery_jobs j
+        WHERE history.status='pending' AND (j.purchase_order_id=history.financial_order_ref
+          OR (j.purchase_order_id IS NULL AND j.expected_order_id=history.financial_order_ref))
+          AND (j.expected_user_id='' OR j.expected_user_id=$1::text)
+        ORDER BY j.updated_at DESC LIMIT 1
+      ) job ON TRUE
       LEFT JOIN LATERAL (SELECT refunded_amount FROM payment_financial_snapshots WHERE purchase_order_id=f.purchase_order_id ORDER BY provider_event_at DESC,synced_at DESC LIMIT 1) snap ON TRUE
       WHERE ($2='' OR status=$2) AND ($3='' OR (created_at,reference)<(NULLIF($3,'')::timestamptz,$4))
       ORDER BY created_at DESC,reference DESC LIMIT $5`;
 }
 function linkedRpc_account_history(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
-    return accountGuardedRpc('account_history',accountHistory)(ctx,logger,nk,payload);
+    return accountGuardedRpc('account_history',accountHistory)(ctx,logger,c277WithStaticCatalog(nk,logger),payload);
 }
 function accountHistory(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkruntime.Nakama,payload:string):string {
     if(!ctx.userId)return JSON.stringify({success:false,reason:'AUTH_REQUIRED',message:'Đạo hữu hãy đăng nhập để tra cứu.'});
@@ -411,7 +424,7 @@ function accountHistory(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkrunt
         page=Math.min(req.page,totalPages);
     }
     const rows=nk.sqlQuery(accountHistoryQuery()+(numbered?' OFFSET $6':''),numbered?[ctx.userId,status,'','',limit+1,(page-1)*limit]:[ctx.userId,status,cursor.created_at,cursor.reference,limit+1]);
-    const hasMore=rows.length>limit,transactions=rows.slice(0,limit).map((r:any)=>({reference:r.reference,product_id:r.product_id,product_name:r.product_name,platform:r.platform,status:r.status,created_at:r.created_at,processed_at:r.processed_at||null,target_server_id:r.target_server_id,target_generation:Number(r.target_generation),is_test_purchase:r.is_test_purchase===true,paid_amount:r.paid_amount==null?null:String(r.paid_amount),currency:r.currency||null,price_recorded:r.paid_amount!=null,price_source:r.price_source||null,refunded_amount:r.refunded_amount==null?null:String(r.refunded_amount),financial_synced_at:r.financial_synced_at||null}));
+    const hasMore=rows.length>limit,transactions=rows.slice(0,limit).map((r:any)=>({reference:r.reference,product_id:r.product_id,product_name:r.product_name,platform:r.platform,status:r.status,recovery_state:r.recovery_state||'',review_case_id:r.review_case_id||'',created_at:r.created_at,processed_at:r.processed_at||null,target_server_id:r.target_server_id,target_generation:Number(r.target_generation),is_test_purchase:r.is_test_purchase===true,paid_amount:r.paid_amount==null?null:String(r.paid_amount),currency:r.currency||null,price_recorded:r.paid_amount!=null,price_source:r.price_source||null,refunded_amount:r.refunded_amount==null?null:String(r.refunded_amount),financial_synced_at:r.financial_synced_at||null}));
     const last=transactions[transactions.length-1];
     const stored=nk.storageRead([{collection:'player_profiles',key:'main',userId:ctx.userId},{collection:'player_inventory',key:'items',userId:ctx.userId}]);
     const profile=stored.find((r:any)=>r.collection==='player_profiles'),inventory=stored.find((r:any)=>r.collection==='player_inventory');
@@ -709,6 +722,26 @@ function diagnosticRpc_admin_recovery_job_reverify(ctx: nkruntime.Context, logge
 
 function diagnosticRpc_google_play_delivery(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics("google_play_delivery", googlePlayDelivery)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_google_play_refund_sync(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("google_play_refund_sync", rpcGooglePlayRefundSync)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_refund_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_refund_list", rpcAdminRefundList)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_refund_detail(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_refund_detail", rpcAdminRefundDetail)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_refund_decide(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_refund_decide", rpcAdminRefundDecide)(ctx, logger, nk, payload);
+}
+
+function diagnosticRpc_admin_refund_policy(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
+    return withRpcDiagnostics("admin_refund_policy", rpcAdminRefundPolicy)(ctx, logger, nk, payload);
 }
 
 function diagnosticRpc_admin_ad_reward_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
@@ -1032,6 +1065,12 @@ function diagnosticRpc_support_reopen(ctx: nkruntime.Context, logger: nkruntime.
     return withRpcDiagnostics("support_reopen", rpc_support_reopen)(ctx, logger, nk, payload);
 }
 
+function diagnosticRpc_support_rollback(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("support_rollback", c379Handler(false))(ctx,logger,nk,payload);
+}
+function diagnosticRpc_admin_support_rollback(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, payload:string):string {
+    return withRpcDiagnostics("admin_support_rollback", c379Handler(true))(ctx,logger,nk,payload);
+}
 function diagnosticRpc_admin_support_list(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkruntime.Nakama, payload: string): string {
     return withRpcDiagnostics("admin_support_list", rpc_admin_support_list)(ctx, logger, nk, payload);
 }
@@ -1336,8 +1375,11 @@ function linkedRpc_list_my_characters(c:nkruntime.Context,l:nkruntime.Logger,n:n
 function linkedRpc_enter_server(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('enter_server',enterGameServer)(c,l,n,p);}
 function linkedRpc_create_character(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('create_character',createServerCharacter)(c,l,c277WithStaticCatalog(n),p);}
 function linkedRpc_iap_claim(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('iap_claim',(cc,ll,nn,pp)=>invokeWithVersionGate(cc,ll,nn,pp,iapClaim))(c,l,c277WithStaticCatalog(n,l),p);}
-function linkedRpc_resolve_purchase_order(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('resolve_purchase_order',resolvePurchaseOrder)(c,l,n,p);}
-function linkedRpc_iap_track_pending_purchase(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('iap_track_pending_purchase',iapTrackPendingPurchase)(c,l,n,p);}
+function linkedRpc_resolve_purchase_order(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('resolve_purchase_order',resolvePurchaseOrder)(c,l,c277WithStaticCatalog(n,l),p);}
+function linkedRpc_iap_track_pending_purchase(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('iap_track_pending_purchase',iapTrackPendingPurchase)(c,l,c277WithStaticCatalog(n,l),p);}
+function linkedRpc_get_refund_status(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('get_refund_status',rpcGetRefundStatus)(c,l,c277WithStaticCatalog(n,l),p);}
+function linkedRpc_submit_refund_appeal(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('submit_refund_appeal',rpcSubmitRefundAppeal)(c,l,c277WithStaticCatalog(n,l),p);}
+function linkedRpc_quote_purchase_order_terms(c:nkruntime.Context,l:nkruntime.Logger,n:nkruntime.Nakama,p:string):string{return accountGuardedRpc('quote_purchase_order_terms',rpcQuotePurchaseOrderTerms)(c,l,c277WithStaticCatalog(n,l),p);}
 
 function InitModule(
     ctx: nkruntime.Context,
@@ -1357,6 +1399,8 @@ function InitModule(
     initializer.registerRpc('support_reply', diagnosticRpc_support_reply);
     initializer.registerRpc('support_close', diagnosticRpc_support_close);
     initializer.registerRpc('support_reopen', diagnosticRpc_support_reopen);
+    initializer.registerRpc('admin_support_rollback', diagnosticRpc_admin_support_rollback);
+    initializer.registerRpc('support_rollback', diagnosticRpc_support_rollback);
     initializer.registerRpc('admin_support_list', diagnosticRpc_admin_support_list);
     initializer.registerRpc('admin_support_get', diagnosticRpc_admin_support_get);
     initializer.registerRpc('admin_support_reply', diagnosticRpc_admin_support_reply);
@@ -1767,6 +1811,14 @@ function InitModule(
     // These two callbacks are called by the verifier service, not game clients.
     initializer.registerRpc("admob_ssv_confirm", linkedRpc_admob_ssv_confirm);
     initializer.registerRpc("google_play_rtdn_confirm", linkedRpc_google_play_rtdn_confirm);
+    initializer.registerRpc("google_play_refund_sync", diagnosticRpc_google_play_refund_sync);
+    initializer.registerRpc("admin_refund_list", diagnosticRpc_admin_refund_list);
+    initializer.registerRpc("admin_refund_detail", diagnosticRpc_admin_refund_detail);
+    initializer.registerRpc("admin_refund_decide", diagnosticRpc_admin_refund_decide);
+    initializer.registerRpc("admin_refund_policy", diagnosticRpc_admin_refund_policy);
+    initializer.registerRpc("get_refund_status", linkedRpc_get_refund_status);
+    initializer.registerRpc("submit_refund_appeal", linkedRpc_submit_refund_appeal);
+    initializer.registerRpc("quote_purchase_order_terms", linkedRpc_quote_purchase_order_terms);
 
     // Phase 5: Leaderboards
     if (schemaBootstrap) createLeaderboardRewardTables(nk, logger);

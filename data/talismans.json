@@ -722,7 +722,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Thần kiếm đúc từ hàn ngọc ngàn năm nơi vực sâu Bắc Cực cực kỳ buốt giá.",
-    "skill": "Giáng 4 đợt Đại Băng Kiếm đa điểm mở rộng liên hoàn (tới 400–560px), đẩy lùi, đóng băng sâu 2.5–3.8s và kích nổ Băng Toái.",
+    "skill": "Giáng 4 đợt Đại Băng Kiếm đa điểm mở rộng liên hoàn (tới 400–560px), đẩy lùi, đóng băng sâu 2.5–3.8s và kích nổ Băng Toái. Đóng băng không thể kháng.",
     "stats": {
       "atk": 36,
       "atk_pct": 8.0,
@@ -760,7 +760,7 @@
     "severe_repair_item_quantity": 2,
     "quality": "mid",
     "element": "water",
-    "skill_description": "Giáng 4 đợt Đại Băng Kiếm đa điểm mở rộng liên hoàn (tới 400–560px), đẩy lùi, đóng băng sâu 2.5–3.8s và kích nổ Băng Toái.",
+    "skill_description": "Giáng 4 đợt Đại Băng Kiếm đa điểm mở rộng liên hoàn (tới 400–560px), đẩy lùi, đóng băng sâu 2.5–3.8s và kích nổ Băng Toái. Đóng băng không thể kháng.",
     "skill_name": "Tuyết Lạc Băng Phách Trận"
   },
   {
@@ -920,7 +920,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Kính hộ tâm đúc từ hợp kim bất hoại dát vàng ròng phù chú.",
-    "skill": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
+    "skill": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn. Choáng không thể kháng.",
     "stats": {
       "hp": 620,
       "hp_pct": 10.5,
@@ -958,7 +958,7 @@
     "severe_repair_item_quantity": 2,
     "quality": "mid",
     "element": "earth",
-    "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
+    "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn. Choáng không thể kháng.",
     "skill_name": "Kim Cương Chấn Tâm Kính"
   },
   {
@@ -1170,7 +1170,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Đại ấn ngưng tụ trọng lượng của cả một ngọn núi linh thiêng hùng vĩ.",
-    "skill": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm.",
+    "skill": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm. Choáng không thể kháng.",
     "stats": {
       "hp": 580,
       "hp_pct": 9.5,
@@ -1210,7 +1210,7 @@
     "severe_repair_item_quantity": 2,
     "quality": "mid",
     "element": "earth",
-    "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm.",
+    "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm. Choáng không thể kháng.",
     "skill_name": "Thái Sơn Song Chấn Ấn"
   },
   {
@@ -1274,7 +1274,7 @@
     "max_level": 30,
     "is_equipped": false,
     "description": "Cổ chung nguyên thủy từ thời khai thiên lập địa, trấn giữ cõi tam giới lục đạo.",
-    "skill": "Đông Hoàng Chung rơi xuống tạo Khiên Hỗn Độn 20–32% MaxHP và 3 đợt sóng định trụ gần trọn màn hình (r=560–720px), scale theo DEF% + ATK%.",
+    "skill": "Đông Hoàng Chung rơi xuống tạo Khiên Hỗn Độn 20–32% MaxHP và 3 đợt sóng định trụ gần trọn màn hình (r=560–720px), scale theo DEF% + ATK%. Định trụ không thể kháng.",
     "stats": {
       "hp": 850,
       "hp_pct": 16.0,
@@ -1314,7 +1314,7 @@
     "severe_repair_item_quantity": 2,
     "quality": "high",
     "element": "earth",
-    "skill_description": "Đông Hoàng Chung rơi xuống tạo Khiên Hỗn Độn 20–32% MaxHP và 3 đợt sóng định trụ gần trọn màn hình (r=560–720px), scale theo DEF% + ATK%.",
+    "skill_description": "Đông Hoàng Chung rơi xuống tạo Khiên Hỗn Độn 20–32% MaxHP và 3 đợt sóng định trụ gần trọn màn hình (r=560–720px), scale theo DEF% + ATK%. Định trụ không thể kháng.",
     "skill_name": "Hỗn Độn Trấn Thiên Chung"
   },
   {

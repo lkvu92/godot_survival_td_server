@@ -38,6 +38,7 @@ class Compression(unittest.TestCase):
             q = db.execute
             for name in cold.MIGRATIONS:
                 q((ROOT / "migrations" / name).read_text(encoding="utf8"))
+            cold.install_decoded_views(db)
             q((ROOT / "deployment/log-worker/cold-compression-role.sql").read_text())
             q(
                 """insert into log_economy.resource_operation(operation_id,user_id,scope,source,ref_id,request_hash,op_date,created_at,result,ledger_entry_count,command_hash)

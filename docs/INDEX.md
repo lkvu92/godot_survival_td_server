@@ -57,12 +57,12 @@
 - [C119 v2.0.1 guarded local catalog repair](contracts/C119_CONFIG_SEED_INTEGRITY.md): explicit migration for empty catalogs with existing profile storage; public one-time seed guard unchanged.
 - [C274 v1.2 callback gateway audit](reports/C274_CALLBACK_GATEWAY_AUDIT.md): ingress inventory, fixes, focused tests and provider/key/deployment dependencies.
 - [C276 Controlled DB failback](CONTROLLED_DB_FAILBACK.md): global hold, assisted single-writer handover, pinned restore; provider adapters/live acceptance pending.
-- [C274 Three VPS deployment](contracts/C274_THREE_VPS_DEPLOYMENT.md) v1.3.1 IN_PROGRESS. Covers node deployment, bounded bootstrap fallback, callback ingress and worker lease acquisition and renewal.
+- [C274 Three VPS deployment](contracts/C274_THREE_VPS_DEPLOYMENT.md) v1.3.2 IN_PROGRESS. Covers node deployment, bounded bootstrap fallback, callback ingress and worker lease acquisition and renewal.
 - [Implementation plan đối chiếu mã C274](IMPLEMENTATION_PLAN.md): v1.1.0; hiện trạng ba VPS, commands/data_center mới và roadmap fallback có giới hạn, audit retry/identity trước triển khai; không coi N-node/instant failover là đã có.
 - [C274 implementation evidence](reports/C274_DEPLOYMENT_ACCEPTANCE.md): scoped tests, environment blockers and remaining production acceptance.
 - [C2741.1 bounded fallback evidence](reports/C274_BOUNDED_FALLBACK_ACCEPTANCE.md): configured candidates, transport-only verification, generation/fence checks; Gateway and Godot results, live acceptance pending.
 - [Kế hoạch triển khai ba VPS](THREE_VPS_DEPLOYMENT_PLAN.md): IN_PROGRESS; sv1 ưu tiên, sv2 dự phòng, PostgreSQL/PgBouncer/Redis trên VPS 3, backup S3 và khôi phục DB lên sv2; mã triển khai có, nghiệm thu VPS thật còn pending.
-- C268 v1.1: every hero starts at 100 SPD; wood remains fastest-growing through its existing growth factor. Skill flight stays deferred.
+- C268 v1.2 uses C310 per-hero base SPD and additive growth. Enemy catalogs use SPD points. Skill flight stays deferred.
 - [C268 Canonical SPD engine](contracts/C268_CANONICAL_SPD_ENGINE.md): 100 SPD = 1 attack/sec; factory/basic/CP units first, skill flight deferred.
 - [C316 Hero combo ranges](contracts/C316_HERO_SKILLS_ORIGINAL_REWORK.md) v1.3.0
 - [C267 Hero skill travel SPD](contracts/C267_HERO_SKILL_TRAVEL_SPEED.md): server-authored SPD multiplier for hero projectiles only.
@@ -358,7 +358,7 @@ C197 v1.1.0: fixed golden phantom, 0.5s protection, actual-hit repeat damage and
 
 - C196 v1.3.0: halve Skill1 poison, Skill2 art +30%, Skill4 combat unlock15 and ground vortex below hero.
 
-- [C227 Ordered wave spawning](contracts/C227_ORDERED_WAVE_SPAWNING.md) v1.0.0: USER_VERIFIED_PASS 2026-11-04. Metadata/Arc6 tests PASS; full-suite and deployed revision verification remain open.
+- [C227 Ordered wave spawning](contracts/C227_ORDERED_WAVE_SPAWNING.md) v1.0.1: USER_VERIFIED_PASS 2026-11-04. Metadata/Arc6 tests PASS; full-suite and deployed revision verification remain open.
 
 - [C015 v1.16.0 — Cân bằng Hạ phẩm ID 2–15](contracts/C015_TALISMAN_EQUIPMENT_SYSTEM.md): baseline mới, tích hợp và nghiệm thu lần lượt bốn nhóm; IN_PROGRESS.
 - [C130 Consumable effects](contracts/C130_CONSUMABLE_USE.md) v1.6.0: 5s healing cooldown and shared hero buff icons with actual remaining lifetime.
@@ -475,7 +475,14 @@ C252 1.1.0: job-local admission validation cache and batched stage-wave transpor
 
 # C271 payment delivery recovery
 
-[C271](contracts/C271_PAYMENT_DELIVERY_RECOVERY.md): runtime/worker/admin and original-order review; exact RTDN Push identity and Google acceptance pending (IN_PROGRESS, 2026-11-06). [Operations](PAYMENT_DELIVERY_OPERATIONS.md) · [Deployment](reports/C271_DEPLOYMENT.md).
+[C379 v1.0.0 · Admin Forced Rollback](contracts/C379_ADMIN_FORCED_ROLLBACK.md) · ACTIVE
+
+[Đề xuất Admin Forced Rollback theo ticket](plans/C271_ADMIN_FORCED_ROLLBACK.md) · [Kiểm kê log chỉ đọc](../tools/c271_rollback_coverage_readonly.sql)
+
+[Dev 1.4.2 và bằng chứng kiểm thử](reports/C271_REFUND_142.md) · [Kế hoạch refund](plans/C271_REFUND_DEBT.md) · [Kiểm kê nguồn tiền](plans/C271_NO_ADS_CURRENCY_AUDIT.md) · [Audit trước sửa](reports/C271_NO_ADS_CURRENCY_AUDIT.md)
+
+
+[C271 v1.4.4](contracts/C271_PAYMENT_DELIVERY_RECOVERY.md) covers slow checkout, restart recovery, runtime/worker/admin, original-order review, Phase 0 audit, chargeback `orders.reviewrefund` CLI/outbox, Voided Purchases 15m reconciliation, C277/C404-integrated Gem lot/debt ledger (`observe` default & `enforce`), and player/admin refund appeal & policy workflows (IN_PROGRESS, 2026-12-31). [Operations](PAYMENT_DELIVERY_OPERATIONS.md) · [Deployment](reports/C271_DEPLOYMENT.md) · [Phase 0 Audit](reports/C271_REFUND_PHASE0.md).
 
 C252 1.1.2: production bulk-catalog timeout; remove redundant server JSON round-trip and allow 30 seconds for the client catalog request.
 
@@ -576,4 +583,4 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 
 - [C377_PLAYER_ACTION_PROCESSES 1.1.0](contracts/C377_PLAYER_ACTION_PROCESSES.md)
 
-- [C378_EFFECT_PRIORITY 1.1.0](contracts/C378_EFFECT_PRIORITY.md)
+- [C378_EFFECT_PRIORITY 1.1.1](contracts/C378_EFFECT_PRIORITY.md)

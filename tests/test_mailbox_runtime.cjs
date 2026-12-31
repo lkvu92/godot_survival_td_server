@@ -7,14 +7,15 @@ for(const file of ['character_repository','monetization_rpc','mailbox'])vm.runIn
 const fn=n=>vm.runInContext(n,c),copy=v=>JSON.parse(JSON.stringify(v)),store=new Map();
 const key=r=>r.userId+'/'+r.collection+'/'+r.key;
 let serial=0;
-let craftCost=100;
+let craftCost=100, proofAvailable=true;
 c.parseJsonb=v=>v;
 const base={sqlQuery(sql,args){
  if(sql.includes("SELECT value FROM game_config WHERE key = 'progression'"))return [{value:{talisman_system:{qualities:{mid:{craft_fragments:craftCost}}}}}];
  if(sql.includes("SELECT attributes FROM game_items"))return [{attributes:{quality:'mid'}}];
  if(sql.includes('FROM game_items')&&/^talisman_fragment_(23|24)$/.test(args[0]))return [{id:args[0],stackable:true,max_stack:999999}];
  if(sql.includes('FROM game_items')&&args[0]==='talisman_24')return [{id:args[0],stackable:false,max_stack:1}];
- if(sql.includes('sha256'))return[{hash:crypto.createHash('sha256').update(args[0]).digest('hex')}];
+ if(sql.includes('SELECT o.id,o.is_test_purchase FROM monetization_purchase_orders'))return proofAvailable ? [{id:'order-'+args[0],is_test_purchase:true}] : [];
+    if(sql.includes('sha256'))return[{hash:crypto.createHash('sha256').update(args[0]).digest('hex')}];
  if(sql.includes('FROM game_arcs'))return[{display_name:'Arc Test'}];
  if(sql.includes('FROM game_items'))return args[0]==='ticket'?[{id:'ticket',stackable:true,max_stack:999}]:args[0]==='talisman_23'?[{id:args[0],stackable:false,max_stack:1}]:[];
  if(sql.includes('FROM game_heroes'))return args[0]==='hero_5'?[{id:'hero_5'}]:[];if(sql.includes("FROM storage WHERE collection='player_mail'")&&sql.includes('ORDER BY key LIMIT 26'))return[...store.values()].filter(r=>r.collection==='player_mail'&&r.userId===args[0]&&r.key.startsWith(args[1])&&r.key>args[3]&&!r.value.deleted_at_ms&&(r.value.purge_at_ms===null||r.value.purge_at_ms>args[2])).sort((a,b)=>a.key.localeCompare(b.key)).slice(0,26).map(r=>({key:r.key.slice(args[1].length),value:copy(r.value)}));
@@ -47,6 +48,11 @@ assert.equal(claim(id).already_claimed,true);assert.equal(read('player_profiles'
 const purchase=fn('applyPurchaseMailRewards')(nk,userId,'purchase-hero-mail','first_topup_pack','non_consumable',[{reward_type:'hero',reward_id:'hero_5',quantity:1}]);
 assert(purchase.mail&&purchase.mail.id,'paid hero must be sent through purchase mail');
 assert.equal(read('player_heroes','states').value.heroes[0].owned,false,'hero must remain locked before the mail claim');
+proofAvailable=false;
+const beforeProof=new Map([...store].map(([k,v])=>[k,copy(v)]));
+assert.equal(claim(purchase.mail.id).code,'PURCHASE_REVIEW_REQUIRED');
+assert.deepEqual(store,beforeProof,'Missing proof must leave mail and assets unchanged');
+proofAvailable=true;
 assert.equal(claim(purchase.mail.id).success,true);
 assert.equal(read('player_heroes','states').value.heroes[0].owned,true,'mail claim must grant the purchased hero');
 const expired=deliver({source_id:'expired',expires_at_ms:now}).id;assert.equal(claim(expired).code,'MAIL_EXPIRED');assert.equal(fn('mailMutateOne')(nk,userId,expired,'delete').code,'UNCLAIMED_REWARD');assert.equal(fn('mailPresent')(nk,read('player_mail',expired).value,now).can_delete,false);
@@ -94,7 +100,7 @@ for(const product of packCatalog){
  const granted=fn('applyPurchaseMailRewards')(nk,userId,grantId,product.id,'consumable',product.rewards);
  assert(!granted.mail,'New daily-only bundles must not issue an extra instant bonus mail');
  const entitlement=read('player_profiles','main').value.daily_packs[product.id];
- assert(entitlement.rewards.every(r=>product.rewards.some(p=>p.metadata?.daily_pack_days===30&&p.reward_id===r.reward_id&&p.quantity===r.quantity)));
+ assert(entitlement.rewards.every(r=>product.rewards.some(p=>p.metadata?.daily_pack_days===7&&p.reward_id===r.reward_id&&p.quantity===r.quantity)));
  assert.equal(entitlement.rewards.length,product.id==='daily_deal'?4:7,'All requested reward lines enter the daily entitlement');
  const activated=new Map([...store].map(([k,v])=>[k,copy(v)]));
  assert(fn('applyPurchaseMailRewards')(nk,userId,grantId,product.id,'consumable',product.rewards).idempotent);

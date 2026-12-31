@@ -187,11 +187,11 @@ function rpcGetLangBundle(
 ): string {
     let req: Record<string, unknown> = {};
     try { req = i18nIsObj(JSON.parse(payload || "{}")); }
-    catch (_e) { return JSON.stringify({ success: false, code: 400, message: "JSON không hợp lệ" }); }
+    catch (_e) { return JSON.stringify({ success: false, code: 400, error_code: "INVALID_JSON", message: "JSON không hợp lệ" }); }
 
     const locale = String(req.locale || I18N_DEFAULT_LOCALE).trim().toLowerCase();
     if (!i18nIsValidLocale(locale)) {
-        return JSON.stringify({ success: false, code: 400, message: `Ngôn ngữ không hợp lệ: ${locale}` });
+        return JSON.stringify({ success: false, code: 400, error_code: "INVALID_LOCALE", error_params: { locale }, message: `Ngôn ngữ không hợp lệ: ${locale}` });
     }
 
     let modules: string[] = [];
@@ -199,7 +199,7 @@ function rpcGetLangBundle(
         for (let i = 0; i < req.modules.length; i++) {
             const m = String(req.modules[i] || "").trim().toLowerCase();
             if (!i18nIsValidModule(m)) {
-                return JSON.stringify({ success: false, code: 400, message: `Module không hợp lệ: ${m}` });
+                return JSON.stringify({ success: false, code: 400, error_code: "INVALID_MODULE", error_params: { module: m }, message: `Module không hợp lệ: ${m}` });
             }
             if (modules.indexOf(m) < 0) modules.push(m);
         }

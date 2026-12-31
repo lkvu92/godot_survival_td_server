@@ -88,6 +88,9 @@ const stages = read('stages');
 const levels = read('stage_levels');
 const campaignArcIds = new Set(read('arcs').filter(arc => Number(arc.order) >= 1 && Number(arc.order) <= 7).map(arc => arc.id));
 const enemies = new Map(read('enemies').map(enemy => [enemy.id, enemy]));
+// C239 compose redistributes awakened roles across a whole stage, including opening waves.
+const species = read('progression').enemy_framework.species;
+const awakenedRoles = {damage:0,ranger:0,tank:0,medium:0};
 let stageCount = 0;
 let waveCount = 0;
 let combinations = 0;
@@ -111,7 +114,14 @@ for (const stage of stages.filter(candidate => campaignArcIds.has(candidate.arc_
         assert.ok(Number.isInteger((entry.exp ?? entry.modifiers.exp)) && (entry.exp ?? entry.modifiers.exp) > 0);
         assert.ok(entry.boss || index >= 3 || visualId(entry) !== roles?.rusher, 'rusher gate preserved');
         const isTank = roles ? visualId(entry) === roles.tanker : enemies.get(visualId(entry))?.arc6_role === 'tank';
-        assert.ok(entry.boss || index >= 6 || !isTank, 'tanker gate preserved');
+        if (!entry.boss && stage.id.startsWith('stage_6_') && entry.species_id?.startsWith('a6_awakened_')) {
+          const role = species[entry.species_id].role;
+          assert.ok(Object.hasOwn(awakenedRoles, role));
+          assert.equal(entry.count, 1);
+          if (mode === 'normal') awakenedRoles[role]++;
+        } else {
+          assert.ok(entry.boss || index >= 6 || !isTank, `tanker gate preserved ${stage.id} ${mode} ${index+1} ${visualId(entry)}`);
+        }
         for (let kill = 0; kill < entry.count; kill++) {
           carriedExp += (entry.exp ?? entry.modifiers.exp);
           while (carriedExp >= getWaveExp(level)) { carriedExp -= getWaveExp(level); level++; }
@@ -122,6 +132,7 @@ for (const stage of stages.filter(candidate => campaignArcIds.has(candidate.arc_
     }
   }
 }
+assert.deepEqual(awakenedRoles, {damage:814,ranger:712,tank:382,medium:636});
 assert.equal(legacyStages, 50, 'original five arcs retain their 50 stages');
 assert.equal(legacyWaves, 985, 'original five arcs retain their 985 waves');
 assert.equal(stageCount, 70);

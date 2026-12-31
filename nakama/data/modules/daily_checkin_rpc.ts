@@ -266,9 +266,9 @@ function dailyCheckinClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload
     const accountCreatedAtMs = checkinAccountCreatedAtMs(nk, ctx.userId, now);
     const serverOpenedAtMs = checkinServerOpenedAtMs(nk, accountCreatedAtMs);
     const selected = checkinSelectCampaign(config, now, accountCreatedAtMs, serverOpenedAtMs);
-    if (!selected) return JSON.stringify({ success: false, message: "Hiện không có chiến dịch điểm danh nào đang mở", active: false });
+    if (!selected) return JSON.stringify({ success: false, error_code: "CHECKIN_NO_ACTIVE_CAMPAIGN", message: "Hiện không có chiến dịch điểm danh nào đang mở", active: false });
     if (req.campaign_id && String(req.campaign_id) !== selected.campaign.campaign_id) {
-        return JSON.stringify({ success: false, message: "Chiến dịch điểm danh đã thay đổi; vui lòng tải lại và thử lại" });
+        return JSON.stringify({ success: false, error_code: "CHECKIN_CAMPAIGN_CHANGED", message: "Chiến dịch điểm danh đã thay đổi; vui lòng tải lại và thử lại" });
     }
     if(operation)operation.checkinWindow={starts_at_ms:selected.window.start_ms,ends_at_ms:selected.window.end_ms,
         duration_days:selected.campaign.duration_days,legacy_migration:selected.campaign.start_mode==='account_created'};
@@ -284,12 +284,12 @@ function dailyCheckinClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload
     const authoritativeVip=readVipProgress(nk,ctx.userId,monetizationMode(ctx));
     const status = vipCheckinStatus(nk,checkinStatusFor(state, selected.campaign, selected.window),authoritativeVip.level);
     const requestedDay = Math.floor(Number(req.day || 0));
-    if (requestedDay <= 0 || requestedDay > status.today_day) return JSON.stringify({ success: false, message: "Phần thưởng chưa thể nhận lúc này", state: status });
-    if (status.claimed_days.indexOf(requestedDay) >= 0) return JSON.stringify({ success: false, message: "Phần thưởng đã được nhận", state: status });
+    if (requestedDay <= 0 || requestedDay > status.today_day) return JSON.stringify({ success: false, error_code: "CHECKIN_REWARD_UNAVAILABLE", message: "Phần thưởng chưa thể nhận lúc này", state: status });
+    if (status.claimed_days.indexOf(requestedDay) >= 0) return JSON.stringify({ success: false, error_code: "CHECKIN_ALREADY_CLAIMED", message: "Phần thưởng đã được nhận", state: status });
     let claimMode = "";
     if (requestedDay === status.today_day && status.can_claim_today) claimMode = "free";
     else if (requestedDay === status.earliest_missed_day && status.can_catchup) claimMode = "catchup";
-    else return JSON.stringify({ success: false, message: "Cần nhận bù các ngày bỏ lỡ trước đó", state: status });
+    else return JSON.stringify({ success: false, error_code: "CHECKIN_CATCHUP_ORDER_REQUIRED", message: "Cần nhận bù các ngày bỏ lỡ trước đó", state: status });
     const day = selected.campaign.days.find((entry: any) => Math.floor(Number(entry.day)) === requestedDay);
     if (!day || !Array.isArray(day.grants)) return JSON.stringify({ success: false, message: "Cấu hình phần thưởng không hợp lệ" });
     const profile = profileObject.value || {};
@@ -297,10 +297,80 @@ function dailyCheckinClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload
     const items = Array.isArray(inventoryValue.items) ? inventoryValue.items : [];
     const cost = claimMode === "catchup" ? status.catchup_gem_cost : 0;
     profile.resources = profile.resources || {};
+    const prevGemsCheckin = Number(profile.resources.gems || 0);
+    if (cost > 0 && typeof refundCheckGemSpendAllowed === 'function') {
+        const sc = characterContext(nk);
+        const check = refundCheckGemSpendAllowed(nk, ctx.userId, sc ? sc.serverId : '', sc ? sc.generation : 0);
+        if (!check.allowed && check.errorJson) return check.errorJson;
+    }
     if (Number(profile.resources.gems || 0) < cost) return JSON.stringify({ success: false, message: "Không đủ Ngọc để điểm danh bù", gem_cost: cost, state: status });
     profile.resources.gems = Math.max(0, Number(profile.resources.gems || 0) - cost);
     const grants = checkinApplyGrants(nk, profile, items, vipScaleRewardGrants(nk,day.grants,authoritativeVip.level));
     if (!grants) return JSON.stringify({ success: false, message: "Cấu hình phần thưởng không hợp lệ" });
+    const grantedGems = grants.filter((g: any) => g && g.type === 'resource' && g.id === 'gems').reduce((s: number, g: any) => s + Math.max(0, Number(g.amount || 0)), 0);
+    const grantedGold = grants.filter((g: any) => g && g.type === 'resource' && g.id === 'gold').reduce((s: number, g: any) => s + Math.max(0, Number(g.amount || 0)), 0);
+    const grantedItems: Record<string, number> = {};
+    for (const g of grants) {
+        if (g && g.type === 'item' && g.id && !/^talisman_[1-9][0-9]*$/.test(g.id)) {
+            grantedItems[g.id] = (grantedItems[g.id] || 0) + Math.max(0, Number(g.amount || 0));
+        }
+    }
+    let refundOffsetCheckin = 0;
+    const refundOffsetAssetsCheckin: Array<{ asset_type: string; asset_id: string; offset: number }> = [];
+    if (grantedGems > 0 && typeof refundRecordGemCredit === 'function') {
+        try {
+            const sc = characterContext(nk);
+            const opId = `checkin:${selected.campaign.campaign_id}:${requestedDay}:${ctx.userId}`;
+            const credit = refundRecordGemCredit(nk, {
+                operationId: opId,
+                grantId: opId,
+                userId: ctx.userId,
+                serverId: sc ? sc.serverId : '',
+                generation: sc ? sc.generation : 0,
+                amount: grantedGems,
+                lotKind: 'free',
+                source: 'checkin',
+                actor: 'checkin_claim',
+                priorRealBalance: prevGemsCheckin,
+            });
+            refundOffsetCheckin = credit.offset_amount;
+            if (credit.enforce_deduct > 0) {
+                profile.resources.gems = Math.max(0, Number(profile.resources.gems || 0) - Math.min(Number(profile.resources.gems || 0), credit.enforce_deduct));
+            }
+        } catch (_rfErr) {}
+    }
+    if ((grantedGold > 0 || Object.keys(grantedItems).length > 0) && typeof refundRecordAssetCredit === 'function') {
+        try {
+            const sc = characterContext(nk);
+            const baseOp = `checkin:${selected.campaign.campaign_id}:${requestedDay}:${ctx.userId}`;
+            if (grantedGold > 0) {
+                const gc = refundRecordAssetCredit(nk, {
+                    operationId: `${baseOp}:gold`, userId: ctx.userId,
+                    serverId: sc ? sc.serverId : '', generation: sc ? sc.generation : 0,
+                    assetType: 'currency', assetId: 'gold', amount: grantedGold,
+                    isPaid: false, source: 'checkin', actor: 'checkin_claim',
+                });
+                if (gc.offset_amount > 0) refundOffsetAssetsCheckin.push({ asset_type: 'currency', asset_id: 'gold', offset: gc.offset_amount });
+                if (gc.enforce_deduct > 0) {
+                    profile.resources.gold = Math.max(0, Number(profile.resources.gold || 0) - Math.min(Number(profile.resources.gold || 0), gc.enforce_deduct));
+                }
+            }
+            for (const itemId of Object.keys(grantedItems)) {
+                const qty = grantedItems[itemId];
+                if (qty <= 0) continue;
+                const ic = refundRecordAssetCredit(nk, {
+                    operationId: `${baseOp}:item:${itemId}`, userId: ctx.userId,
+                    serverId: sc ? sc.serverId : '', generation: sc ? sc.generation : 0,
+                    assetType: 'item', assetId: itemId, amount: qty,
+                    isPaid: false, source: 'checkin', actor: 'checkin_claim',
+                });
+                if (ic.offset_amount > 0) refundOffsetAssetsCheckin.push({ asset_type: 'item', asset_id: itemId, offset: ic.offset_amount });
+                if (ic.enforce_deduct > 0 && typeof refundDeductStackableInMemory === 'function') {
+                    refundDeductStackableInMemory(items, itemId, ic.enforce_deduct);
+                }
+            }
+        } catch (_rfErr) {}
+    }
     const claimDate = checkinDayText(checkinLocalDay(now));
     const nextState = { campaign_id: selected.campaign.campaign_id, started_at_ms: selected.window.start_ms,
         claimed_days: status.claimed_days.concat([requestedDay]), last_claim_date: claimDate,
@@ -308,17 +378,36 @@ function dailyCheckinClaimPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload
     inventoryValue.items = items;
     const response={ success: true, day: requestedDay, campaign_id: selected.campaign.campaign_id,
         claim_mode: claimMode, gem_cost: cost, grants, profile, inventory: items,
+        ...(refundOffsetCheckin > 0 ? { refund_offset_gems: refundOffsetCheckin } : {}),
+        ...(refundOffsetAssetsCheckin.length > 0 ? { refund_offset_assets: refundOffsetAssetsCheckin } : {}),
         state: vipCheckinStatus(nk,checkinStatusFor(nextState, selected.campaign, selected.window),authoritativeVip.level) };
-    if(operation)return economyProfileCommit(ctx,nk,operation,profileObject.version,profile,response,[
-        {collection:'player_inventory',expected_version:inventoryObject.version,value:inventoryValue},
-        {collection:'player_daily_checkin',key:stored.key,expected_version:stored.object?stored.object.version:'*',value:nextState}
-    ]);
+    const recordCheckinSpend = (): void => {
+        if (cost > 0 && typeof refundRecordGemSpend === 'function') {
+            try {
+                const sc = characterContext(nk);
+                refundRecordGemSpend(nk, {
+                    operationId: `checkin_catchup:${selected.campaign.campaign_id}:${requestedDay}:${ctx.userId}`,
+                    userId: ctx.userId, serverId: sc ? sc.serverId : '', generation: sc ? sc.generation : 0,
+                    amount: cost, source: 'checkin_catchup', actor: 'player', priorRealBalance: prevGemsCheckin,
+                });
+            } catch (_rfErr) {}
+        }
+    };
+    if(operation){
+        const committed = economyProfileCommit(ctx,nk,operation,profileObject.version,profile,response,[
+            {collection:'player_inventory',expected_version:inventoryObject.version,value:inventoryValue},
+            {collection:'player_daily_checkin',key:stored.key,expected_version:stored.object?stored.object.version:'*',value:nextState}
+        ]);
+        try { if (JSON.parse(committed).success === true) recordCheckinSpend(); } catch (_e) {}
+        return committed;
+    }
     const writes = nk.storageWrite([
         { collection: "player_profiles", key: "main", userId: ctx.userId, value: profile, permissionRead: 1, permissionWrite: 0, version: profileObject.version },
         { collection: "player_inventory", key: "items", userId: ctx.userId, value: inventoryValue, permissionRead: 1, permissionWrite: 0, version: inventoryObject.version },
         { collection: "player_daily_checkin", key: stored.key, userId: ctx.userId, value: nextState, permissionRead: 1, permissionWrite: 0, version: stored.object ? stored.object.version : "*" }
     ]);
     if (writes.length !== 3) return JSON.stringify({ success: false, message: "Không thể lưu phần thưởng điểm danh" });
+    recordCheckinSpend();
     const persisted = nk.storageRead([{ collection: "player_daily_checkin", key: stored.key, userId: ctx.userId }]);
     if (persisted.length !== 1 || !Array.isArray(persisted[0].value.claimed_days)
         || persisted[0].value.claimed_days.indexOf(requestedDay) < 0) {

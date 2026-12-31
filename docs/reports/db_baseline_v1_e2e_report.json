@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-30T11:21:22.107409+00:00",
+  "started_at": "2026-12-31T06:30:22.240486+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -12,43 +12,43 @@
       "ok": true,
       "summary": {
         "tables": {
-          "ref": 214,
-          "target": 214,
+          "ref": 230,
+          "target": 230,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "columns": {
-          "ref": 1758,
-          "target": 1758,
+          "ref": 2038,
+          "target": 2038,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "constraints": {
-          "ref": 740,
-          "target": 740,
+          "ref": 829,
+          "target": 829,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "indexes": {
-          "ref": 374,
-          "target": 374,
+          "ref": 409,
+          "target": 409,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "views": {
-          "ref": 12,
-          "target": 12,
+          "ref": 13,
+          "target": 13,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "functions": {
-          "ref": 257,
-          "target": 257,
+          "ref": 267,
+          "target": 267,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -61,10 +61,10 @@
           "changed": 0
         },
         "grants": {
-          "ref": 885,
-          "target": 887,
+          "ref": 936,
+          "target": 936,
           "missing": 0,
-          "extra": 2,
+          "extra": 0,
           "changed": 0
         },
         "extensions": {
@@ -104,10 +104,12 @@
         "trial_tower_draft_revision": 1,
         "trial_tower_draft_base": "rel_1_1_8ce90dfd",
         "gift_codes_count": 2,
-        "test_gift_codes_count": 0
+        "test_gift_codes_count": 0,
+        "refund_policy_v1_observe": true,
+        "c271_currency_funding_view_exists": true
       },
       "catalog_tables_checked": 48,
-      "excluded_tables_checked": 150
+      "excluded_tables_checked": 165
     },
     "nakama_start": "OK",
     "bootstrap_rpc_payloads": {
@@ -115,13 +117,13 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-30T11:22:59.022123+00:00",
+        "anchor_utc": "2026-12-31T06:31:50.460796+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-30",
+        "anchor_vn_date": "2026-12-31",
         "weekly_period_id": null,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2026-12-30T11:22:59.034411+00:00"
+          "anchor_utc": "2026-12-31T06:31:50.469009+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
@@ -132,13 +134,13 @@
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-30T11:23:00.019262+00:00",
+        "anchor_utc": "2026-12-31T06:31:51.205347+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-30",
+        "anchor_vn_date": "2026-12-31",
         "weekly_period_id": 1798416000,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2026-12-30T11:23:00.019262+00:00"
+          "anchor_utc": "2026-12-31T06:31:51.205347+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
@@ -157,7 +159,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-30T11:22:59.022123+00:00"
+        "opens_at": "2026-12-31T06:31:50.460796+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -242,32 +244,39 @@
         "has_profile": true,
         "heroes_count": 10,
         "config_version": 1,
-        "daily_rewards_date": "2026-12-30"
+        "daily_rewards_date": "2026-12-31"
       },
       "daily_checkin_status": {
         "http": 200,
         "success": true,
         "active": true,
-        "vn_today": "2026-12-30",
+        "vn_today": "2026-12-31",
         "campaign_id": "server_month_1_v1",
         "today_day": 1,
-        "started_at_vn": "2026-12-30T00:00:00+07:00",
+        "started_at_vn": "2026-12-31T00:00:00+07:00",
         "duration_days": 30,
-        "ends_at_vn": "2027-01-29T00:00:00+07:00"
+        "ends_at_vn": "2027-01-30T00:00:00+07:00"
       },
       "event_list": {
         "http": 200,
         "success": true,
-        "active_count": 4,
-        "upcoming_count": 1,
+        "active_count": 5,
+        "upcoming_count": 2,
         "config_version": 1,
         "active_events": [
           {
+            "event_id": "weekly_rune_hunt_v1",
+            "starts_at_ms": 1798650000000,
+            "ends_at_ms": 1798995540000,
+            "starts_vn": "2026-12-31 00:00",
+            "ends_vn": "2027-01-03 23:59"
+          },
+          {
             "event_id": "daily_assigned_stage",
-            "starts_at_ms": 1798563600000,
-            "ends_at_ms": 1798650000000,
-            "starts_vn": "2026-12-30 00:00",
-            "ends_vn": "2026-12-31 00:00"
+            "starts_at_ms": 1798650000000,
+            "ends_at_ms": 1798736400000,
+            "starts_vn": "2026-12-31 00:00",
+            "ends_vn": "2027-01-01 00:00"
           },
           {
             "event_id": "weekly_adventurer_v1",
@@ -293,13 +302,17 @@
         ],
         "upcoming_events": [
           {
-            "event_id": "weekly_rune_hunt_v1",
-            "starts_vn": "2026-12-31 00:00"
+            "event_id": "weekly_element_upgrade_v1",
+            "starts_vn": "2027-01-01 00:00"
+          },
+          {
+            "event_id": "weekly_talisman_enhance_v1",
+            "starts_vn": "2027-01-01 00:00"
           }
         ]
       }
     }
   },
   "ok": true,
-  "finished_at": "2026-12-30T11:23:03.959488+00:00"
+  "finished_at": "2026-12-31T06:31:53.869032+00:00"
 }

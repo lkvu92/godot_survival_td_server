@@ -82,7 +82,7 @@ server {
 '''
 
 
-def node(peer, meter, enforce=False, policy=POLICY):
+def node(peer, meter, enforce=False, policy=POLICY, *, game_backup=False):
     ipaddress.IPv4Address(meter)
     base = render(policy, enforce)
     head, body = base.split('server {', 1)
@@ -97,7 +97,13 @@ def node(peer, meter, enforce=False, policy=POLICY):
         ('ready', '17350', 'readiness:8080'),
         ('payments', '__VERIFIER_PORT__', 'monetization-verifier:8080'),
     ]:
-        head += upstream(key, target)
+        # Only SV1 fronts the fixed sandbox HTTPS tunnel. SV2 never points back.
+        # Keep proxy_next_upstream off: a sent mutation must never be replayed.
+        if key == 'game' and game_backup:
+            head += ('upstream game { zone game 64k; server nakama:7350 resolve; '
+                     'server host.docker.internal:8350 resolve backup; }\n')
+        else:
+            head += upstream(key, target)
         body = body.replace('http://127.0.0.1:' + origin, 'http://' + key)
     body = body.replace('127.0.0.1:__LOOPBACK_PORT__', '8080').replace('__DOMAIN__','sandbox-api.lkvustudio.com')
     body = body.replace('__STATE__','/tmp').replace('/var/log/nginx/ttl-ingress.jsonl',f'syslog:server={meter}:5514,nohostname')

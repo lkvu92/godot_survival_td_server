@@ -109,38 +109,38 @@ function upgradeElementPlan(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:st
         const receipts = nk.storageRead([receiptRef]);
         if (receipts.length) {
             const receipt = parseJsonObject(receipts[0].value);
-            if (receipt.element !== element || receipt.use_charm !== useCharm) return JSON.stringify({success:false,message:"request_id đã dùng cho thao tác khác"});
+            if (receipt.element !== element || receipt.use_charm !== useCharm) return JSON.stringify({success:false,error_code:"REQUEST_ID_CONFLICT",message:"request_id đã dùng cho thao tác khác"});
             return JSON.stringify(Object.assign({},receipt.result,{duplicate:true}));
         }
     }
     let root: SpiritRoot | undefined;
     try { root = srCurrentRoots(nk).find(row => row.id === element); }
-    catch (_) { return JSON.stringify({success:false,message:"Cấu hình linh căn chưa sẵn sàng"}); }
-    if (!root || !root.active) return JSON.stringify({success:false,message:"Linh căn không hợp lệ hoặc đã tắt",root});
+    catch (_) { return JSON.stringify({success:false,error_code:"ELEMENT_CONFIG_NOT_READY",message:"Cấu hình linh căn chưa sẵn sàng"}); }
+    if (!root || !root.active) return JSON.stringify({success:false,error_code:"ELEMENT_INVALID",message:"Linh căn không hợp lệ hoặc đã tắt",root});
     const stored = nk.storageRead([
         {collection:"player_profiles",key:"main",userId:ctx.userId},
         {collection:"player_inventory",key:"items",userId:ctx.userId}
     ]);
     const profileObject = stored.find(entry => entry.collection === "player_profiles");
     const inventoryObject = stored.find(entry => entry.collection === "player_inventory");
-    if (!profileObject || !inventoryObject) return JSON.stringify({success:false,message:"Hồ sơ người chơi chưa đầy đủ",root});
+    if (!profileObject || !inventoryObject) return JSON.stringify({success:false,error_code:"PROFILE_INCOMPLETE",message:"Hồ sơ người chơi chưa đầy đủ",root});
     const profile = parseJsonObject(profileObject.value), inventory = parseJsonObject(inventoryObject.value);
     // Native Storage may expose a host-backed map. Copy own keys into a plain
     // JS data map before defining literal root IDs (including __proto__).
     const elements = Object.assign(Object.create(null),parseJsonObject(profile.elements)), resources = parseJsonObject(profile.resources);
     const level = Number(Object.prototype.hasOwnProperty.call(elements,element)?elements[element]:0);
-    if (!Number.isInteger(level) || level < 0) return JSON.stringify({success:false,message:"Cấp linh căn không hợp lệ",root});
-    if (level >= root.max_level) return JSON.stringify({success:false,message:"Linh căn đã đạt cấp tối đa",root});
+    if (!Number.isInteger(level) || level < 0) return JSON.stringify({success:false,error_code:"ELEMENT_LEVEL_INVALID",message:"Cấp linh căn không hợp lệ",root});
+    if (level >= root.max_level) return JSON.stringify({success:false,error_code:"ELEMENT_MAX_LEVEL",message:"Linh căn đã đạt cấp tối đa",root});
     const target = root.levels[level];
     const materials = target.materials.slice();
     if (useCharm) materials.push({item_id:ELEMENT_ENLIGHTENMENT_CHARM_ID,quantity:"1"});
     const items = Array.isArray(inventory.items) ? inventory.items : [];
     const goldCost = Number(target.gold_cost), gold = Number(resources.gold || 0);
-    if (!Number.isSafeInteger(gold) || gold < goldCost) return JSON.stringify({success:false,message:"Không đủ Vàng",root});
+    if (!Number.isSafeInteger(gold) || gold < goldCost) return JSON.stringify({success:false,error_code:"INSUFFICIENT_GOLD",error_params:{gold:goldCost},message:"Không đủ Vàng",root});
     for (const material of materials) {
         const owned = items.filter(item => item && item.item_id === material.item_id)
             .reduce((sum: number,item: {quantity: number}) => sum + Math.max(0,Number(item.quantity || 0)),0);
-        if (!Number.isSafeInteger(owned) || owned < Number(material.quantity)) return JSON.stringify({success:false,message:"Thiếu nguyên liệu: " + material.item_id,root});
+        if (!Number.isSafeInteger(owned) || owned < Number(material.quantity)) return JSON.stringify({success:false,error_code:"MISSING_MATERIAL_QTY",error_params:{item_id:String(material.item_id),qty:Number(material.quantity)},message:"Thiếu nguyên liệu: " + material.item_id,root});
     }
     resources.gold = gold - goldCost;
     for (const material of materials) {
@@ -199,6 +199,8 @@ function debitResource(profile: any, resourceId: string, amount: number): any {
     if (!Number.isSafeInteger(current) || current < amount) {
         return {
             success: false,
+            error_code: resourceId === "gold" ? "INSUFFICIENT_GOLD_DETAIL" : "INSUFFICIENT_GEMS_DETAIL",
+            error_params: { current, amount },
             message: `Không đủ ${resourceId === "gold" ? "Vàng" : "Ngọc"} (hiện có ${current}, cần ${amount})`
         };
     }
@@ -236,11 +238,31 @@ const spendResource: nkruntime.RpcFunction = (
     }
 
     const profile = stored[0].value;
+    const prevGems = Number(parseJsonObject(profile.resources).gems || 0);
+    if (resourceId === 'gems' && typeof refundCheckGemSpendAllowed === 'function') {
+        const sc = characterContext(nk);
+        const check = refundCheckGemSpendAllowed(nk, ctx.userId, sc ? sc.serverId : '', sc ? sc.generation : 0);
+        if (!check.allowed && check.errorJson) return check.errorJson;
+    }
     const debit = debitResource(profile, resourceId, amount);
     if (!debit.success) return JSON.stringify(operation?Object.assign({},debit,{code:'INSUFFICIENT_RESOURCE'}):debit);
 
+    const recordSpend = (): void => {
+        if (resourceId === 'gems' && typeof refundRecordGemSpend === 'function') {
+            try {
+                const sc = characterContext(nk);
+                const opId = operation ? `spend_resource:${operation.requestId}` : `spend_resource:${Date.now()}:${amount}`;
+                refundRecordGemSpend(nk, { operationId: opId, userId: ctx.userId, serverId: sc ? sc.serverId : '', generation: sc ? sc.generation : 0, amount, source: 'spend_resource', actor: 'player', priorRealBalance: prevGems });
+            } catch (_rfErr) {}
+        }
+    };
+
     if(operation) {
-        try {return economyProfileCommit(ctx,nk,operation,stored[0].version,profile,debit);}
+        try {
+            const committed = economyProfileCommit(ctx,nk,operation,stored[0].version,profile,debit);
+            try { if (JSON.parse(committed).success === true) recordSpend(); } catch (_e) {}
+            return committed;
+        }
         catch(error){return economyProfileError(error);}
     }
 
@@ -250,6 +272,7 @@ const spendResource: nkruntime.RpcFunction = (
         permissionRead: 1, permissionWrite: 0,
         version: stored[0].version
     }]);
+    recordSpend();
     return JSON.stringify(debit);
 };
 
@@ -1763,12 +1786,20 @@ const purchaseStamina: nkruntime.RpcFunction = (
     }
     const currentStamina = staminaClamp(nk, profile.stamina);
     if (currentStamina + staminaAmount > staminaStorageMax(nk))
-        return JSON.stringify({ success: false, message: "Không đủ chỗ chứa thêm " + staminaAmount + " thể lực." });
+        return JSON.stringify({ success: false, error_code: "STAMINA_CAPACITY_EXCEEDED", error_params: { amount: staminaAmount }, message: "Không đủ chỗ chứa thêm " + staminaAmount + " thể lực." });
     const gemCost = prices[purchasesToday];
+    const prevGemsStamina = Number(parseJsonObject(profile.resources).gems || 0);
+    if (gemCost > 0 && typeof refundCheckGemSpendAllowed === 'function') {
+        const sc = characterContext(nk);
+        const check = refundCheckGemSpendAllowed(nk, ctx.userId, sc ? sc.serverId : '', sc ? sc.generation : 0);
+        if (!check.allowed && check.errorJson) return check.errorJson;
+    }
     const debit = debitResource(profile, "gems", gemCost);
     if (!debit.success) {
         return JSON.stringify({
             success: false,
+            error_code: debit.error_code,
+            error_params: debit.error_params,
             message: debit.message,
             gem_cost: gemCost,
             purchases_today: purchasesToday,
@@ -1789,8 +1820,21 @@ const purchaseStamina: nkruntime.RpcFunction = (
         purchases_remaining: prices.length - purchasesToday - 1,
         purchase_day: today
     };
+    const recordStaminaSpend = (): void => {
+        if (gemCost > 0 && typeof refundRecordGemSpend === 'function') {
+            try {
+                const sc = characterContext(nk);
+                const opId = operation ? `purchase_stamina:${operation.requestId}` : `purchase_stamina:${today}:${purchasesToday + 1}`;
+                refundRecordGemSpend(nk, { operationId: opId, userId: ctx.userId, serverId: sc ? sc.serverId : '', generation: sc ? sc.generation : 0, amount: gemCost, source: 'purchase_stamina', actor: 'player', priorRealBalance: prevGemsStamina });
+            } catch (_rfErr) {}
+        }
+    };
     if (operation) {
-        try { return economyProfileCommit(ctx,nk,operation,profileObject.version,profile,response); }
+        try {
+            const committed = economyProfileCommit(ctx,nk,operation,profileObject.version,profile,response);
+            try { if (JSON.parse(committed).success === true) recordStaminaSpend(); } catch (_e) {}
+            return committed;
+        }
         catch (error) { return economyProfileError(error); }
     }
     nk.storageWrite([{
@@ -1798,6 +1842,7 @@ const purchaseStamina: nkruntime.RpcFunction = (
         value: profile, permissionRead: 1, permissionWrite: 0,
         version: profileObject.version
     }]);
+    recordStaminaSpend();
     return JSON.stringify(response);
 };
 
@@ -1871,11 +1916,19 @@ const purchaseHero: nkruntime.RpcFunction = (
     if (!requirementMet) {
         return JSON.stringify({
             success: false,
+            error_code: requiredVip > 0 ? "HERO_UNLOCK_LEVEL_OR_VIP_REQUIRED" : "HERO_UNLOCK_LEVEL_REQUIRED",
+            error_params: requiredVip > 0 ? { level: requiredLevel, vip: requiredVip } : { level: requiredLevel },
             message: `Yêu cầu cấp ${requiredLevel}` +
                 (requiredVip > 0 ? ` hoặc VIP ${requiredVip}` : "")
         });
     }
 
+    const prevGemsHero = Number(parseJsonObject(profile.resources).gems || 0);
+    if (!isFree && currencyId === 'gems' && typeof refundCheckGemSpendAllowed === 'function') {
+        const sc = characterContext(nk);
+        const check = refundCheckGemSpendAllowed(nk, ctx.userId, sc ? sc.serverId : '', sc ? sc.generation : 0);
+        if (!check.allowed && check.errorJson) return check.errorJson;
+    }
     let debit: any = {
         success: true,
         remaining: Number(parseJsonObject(profile.resources)[currencyId] || 0)
@@ -1894,9 +1947,22 @@ const purchaseHero: nkruntime.RpcFunction = (
         cost: isFree ? 0 : cost,
         remaining: debit.remaining
     };
+    const recordHeroSpend = (): void => {
+        if (!isFree && currencyId === 'gems' && typeof refundRecordGemSpend === 'function') {
+            try {
+                const sc = characterContext(nk);
+                const opId = operation ? `purchase_hero:${operation.requestId}` : `purchase_hero:${heroId}:${ctx.userId}`;
+                refundRecordGemSpend(nk, { operationId: opId, userId: ctx.userId, serverId: sc ? sc.serverId : '', generation: sc ? sc.generation : 0, amount: cost, source: 'purchase_hero', actor: 'player', priorRealBalance: prevGemsHero });
+            } catch (_rfErr) {}
+        }
+    };
     if (operation) {
-        try { return economyProfileCommit(ctx,nk,operation,profileObject.version,profile,response,
-            [{collection:'player_heroes',expected_version:heroesObject.version,value:{heroes}}]); }
+        try {
+            const committed = economyProfileCommit(ctx,nk,operation,profileObject.version,profile,response,
+                [{collection:'player_heroes',expected_version:heroesObject.version,value:{heroes}}]);
+            try { if (JSON.parse(committed).success === true) recordHeroSpend(); } catch (_e) {}
+            return committed;
+        }
         catch (error) { return economyProfileError(error); }
     }
 
@@ -1913,6 +1979,7 @@ const purchaseHero: nkruntime.RpcFunction = (
             version: heroesObject.version
         }
     ]);
+    recordHeroSpend();
 
     logger.info("Hero purchased user=%s hero=%s currency=%s cost=%d", ctx.userId, heroId, currencyId, isFree ? 0 : cost);
     return JSON.stringify(response);
@@ -1964,7 +2031,7 @@ function prepareStageStart(ctx:nkruntime.Context,nk:nkruntime.Nakama,payload:str
             const required = Number(rules.required_user_level);
             if (!Number.isSafeInteger(required) || required < 1 || required > progressionMaxUserLevel(nk)) return stageStartReply({success:false,code:"STAGE_CONFIG_INVALID",message:"Cấu hình cấp độ yêu cầu của ải không hợp lệ"});
             const current = Math.max(1,Number(profile.level || 1));
-            if (current < required) return stageStartReply({success:false,code:"STAGE_LEVEL_REQUIRED",required_level:required,current_level:current,message:"Yêu cầu nhân vật đạt cấp " + required});
+            if (current < required) return stageStartReply({success:false,code:"STAGE_LEVEL_REQUIRED",error_code:"STAGE_LEVEL_REQUIRED",error_params:{required_level:required,current_level:current},required_level:required,current_level:current,message:"Yêu cầu nhân vật đạt cấp " + required});
         }
     }
     const sweepBlock = sweepCombatError(profile);

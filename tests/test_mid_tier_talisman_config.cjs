@@ -18,6 +18,7 @@ for (let id = 16; id <= 25; id++) {
   assert.equal(tal.skill_id, skill.id);
   assert.equal(item.attributes.skill_id, skill.id);
   assert.equal(tal.skill, skill.ui_description);
+  assert.equal(tal.skill_description, skill.ui_description);
   assert.equal(item.attributes.skill_description, skill.ui_description);
   assert.equal(item.attributes.skill_name, skill.display_name);
   assert.ok(Array.isArray(skill.ui_description_rows) && skill.ui_description_rows.length > 0);

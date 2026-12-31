@@ -527,6 +527,11 @@ const finishSweep=sweepRpc((ctx:any,logger:any,nk:any,req:any)=>{
         const quote=sweepInstantQuote(session,now);
         if(!Number.isSafeInteger(req.max_cost_gems)||req.max_cost_gems<quote.cost_gems)throw new Error('PRICE_CHANGED');
         const gems=Number((s.profile.resources||{}).gems||0);
+        if(quote.cost_gems>0&&typeof refundCheckGemSpendAllowed==='function'){
+            const sc=characterContext(nk);
+            const check=refundCheckGemSpendAllowed(nk,ctx.userId,sc?sc.serverId:'',sc?sc.generation:0);
+            if(!check.allowed)throw new Error('REFUND_DEBT_SPEND_LOCKED');
+        }
         if(gems<quote.cost_gems)throw new Error('INSUFFICIENT_GEMS');
         s.profile.resources=s.profile.resources||{};
         s.profile.resources.gems=gems-quote.cost_gems;
@@ -538,6 +543,12 @@ const finishSweep=sweepRpc((ctx:any,logger:any,nk:any,req:any)=>{
         } catch(error) {
             if(attempt===0&&sweepFinishVersionConflict(error))continue;
             throw error;
+        }
+        if(quote.cost_gems>0&&typeof refundRecordGemSpend==='function'){
+            try{
+                const sc=characterContext(nk);
+                refundRecordGemSpend(nk,{operationId:`sweep_finish:${session.session_id}`,userId:ctx.userId,serverId:sc?sc.serverId:'',generation:sc?sc.generation:0,amount:quote.cost_gems,source:'sweep_instant_finish',actor:'player',priorRealBalance:gems});
+            }catch(_rfErr){}
         }
         sweepNotify(nk,ctx.userId,s.profile.sweep,logger);
         return sweepResponse(s);

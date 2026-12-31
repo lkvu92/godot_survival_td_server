@@ -251,6 +251,25 @@ try {
   const totalGems = allGfMails.reduce((acc, m) => acc + m.value.attachments[0].amount, 0);
   assert.strictEqual(totalGems, 15000, "Total growth_fund gems must equal 15,000");
   assert.strictEqual(sandbox.dispatchGrowthFundDueMails(mockNk, uid, pAfterBuy, "v4", t0 + 60 * DAY), 0);
+  const bonusUid = "growth_fund_bonus";
+  storage.set(sk("player_profiles", "main", bonusUid), {
+    collection: "player_profiles", key: "main", userId: bonusUid, value: {}, version: "v1",
+  });
+  const bonus = sandbox.applyPackCurrencyBonus(packs.growth_fund.rewards, 10);
+  for (let attempt=0; attempt<2; attempt++) {
+    sandbox.applyPurchaseStorageRewards(mockNk, bonusUid, "grant_bonus", "growth_fund", "consumable", bonus, true);
+  }
+  const saved = storage.get(sk("player_profiles", "main", bonusUid));
+  assert.deepStrictEqual(saved.value.owned_iap_products, ["growth_fund"]);
+  assert.deepStrictEqual(saved.value.first_purchased_iap_products, ["growth_fund"]);
+  assert.deepStrictEqual(saved.value._iap_reward_ids, ["grant_bonus"]);
+  sandbox.dispatchGrowthFundDueMails(mockNk, bonusUid, saved.value, saved.version, saved.value.daily_packs.growth_fund.started_at_ms + 86400000);
+  const mails = [...storage.values()].filter(x=>x.userId===bonusUid && x.collection==="player_mail");
+  assert.strictEqual(mails.length,2);
+  for (const mail of mails) {
+    assert.strictEqual(mail.value.attachments[0].amount,550);
+    assert(mail.value.body.includes("550"));
+  }
   console.log("[PASS] 3. growth_fund: Day 1 instant mail, catch-up, idempotent, capped at 30 mails = 15,000 Gems");
 
   // 2c. privilege_card: activation, stacking with exp_boost_card, expiry, boost input schema

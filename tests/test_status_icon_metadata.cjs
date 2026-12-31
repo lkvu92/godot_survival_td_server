@@ -8,7 +8,7 @@ for (const file of ['config_tables', 'config_rpc', 'seed'])
 let sql = '';
 const seed = vm.runInContext('seedCompileRequest', context);
 const result = JSON.parse(seed({env: {}}, {info() {}, error() {}}, {sqlExec: statement => { sql += statement; }}, JSON.stringify({table: 'effects', rows: effects})));
-assert(result.success && result.inserted === 40, 'Existing seed RPC accepts presentation metadata for every effect');
+assert(result.success && effects.length === 42 && result.inserted === effects.length, 'Existing seed RPC accepts presentation metadata for every effect');
 let supplemental = 0;
 for (const effect of effects) {
   const {id, display_name, description, default_props, ...metadata} = effect;
@@ -19,9 +19,10 @@ for (const effect of effects) {
   if (effect.ui_icon_id) {
     supplemental++;
     assert.equal(effect.ui_icon_id, id, 'Supplemental effects retain their own UI identity');
-    assert.equal(effect.icon_frame, undefined, 'Supplemental effects cannot advertise a conflicting original frame');
+    const fallbackFrames = {confuse:18, max_hp_reduction:17};
+    assert.strictEqual(effect.icon_frame, fallbackFrames[id], 'Only the two documented fallback frames may accompany UI identities');
     assert(sql.includes('"ui_icon_id":"' + id + '"'), 'Seed SQL persists UI metadata: ' + id);
   }
 }
-assert.equal(supplemental, 20);
-console.log('PASS status icon metadata: 40-effect seed/remote serialization, 20 supplemental identities and unchanged gameplay aliases');
+assert.equal(supplemental, 22);
+console.log('PASS status icon metadata: 42-effect seed/remote serialization, 22 supplemental identities and unchanged gameplay aliases');

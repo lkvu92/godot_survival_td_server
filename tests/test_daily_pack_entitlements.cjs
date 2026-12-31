@@ -33,6 +33,7 @@ const nk = {
   },
   notificationSend() {},
   sqlQuery(sql, [id]) {
+    if(sql.includes('SELECT o.id,o.is_test_purchase FROM monetization_purchase_orders'))return [{id:'order-'+id,is_test_purchase:true}];
     if(sql.includes('sha256'))return [{hash:crypto.createHash('sha256').update(id).digest('hex')}];
     if (sql.includes('game_store_platform_products')) return [];
     if (sql.includes('game_store_products')) return [{product_id:id,active:true}];
@@ -66,22 +67,22 @@ assert.equal(invoke(claim,{product_id:'unknown'}).code,400);
 for (const invalid of ['null','[]','{']) assert.equal(JSON.parse(claim(user,{},nk,invalid)).code,400);
 for (const pack of packs) {
   reset(); const start = now;
-  assert.equal(pack.duration_days,30);
-  assert(pack.rewards.some(r => r.metadata.daily_pack_days === 30));
+  assert.equal(pack.duration_days,7);
+  assert(pack.rewards.some(r => r.metadata.daily_pack_days === 7));
   grant(nk,'buyer','receipt-1',pack.id,'consumable',pack.rewards);
   assert.equal(db.player_profiles.value.resources.gems,0,'Purchase activates only; rewards wait for mail claim');
   const activation = clone(db);
   grant(nk,'buyer','receipt-1',pack.id,'consumable',pack.rewards);
   assert.deepEqual(db,activation,'Receipt retry must not extend entitlement');
   assert(readStatus(pack.id).claimable);
-  assert.equal(readStatus(pack.id).expires_at,Math.floor((start+30*DAY)/1000));
+  assert.equal(readStatus(pack.id).expires_at,Math.floor((start+7*DAY)/1000));
   assert.throws(()=>grant(nk,'buyer','receipt-2',pack.id,'consumable',pack.rewards),/already active/);
   assert.equal(invoke(order,{product_id:pack.id}).code,409,'Block active repurchase before Billing');
   conflict=true;
   assert.equal(invoke(claim,{product_id:pack.id}).code,409);
   assert.deepEqual(db,activation,'CAS failure must not partially grant profile/inventory');
   conflict=false;
-  for (let day=0;day<30;day++) {
+  for (let day=0;day<7;day++) {
     now=start+day*DAY;
     const resourcesBefore=clone(db.player_profiles.value.resources),inventoryBefore=clone(db.player_inventory.value.items);
     const result=invoke(claim,{product_id:pack.id}); assert.equal(result.status,'success',JSON.stringify(result)); assert(!result.idempotent);
@@ -96,18 +97,18 @@ for (const pack of packs) {
     now=start+(day+1)*DAY-1;
     assert(!readStatus(pack.id).claimable,'No early claim at next-day boundary');
   }
-  assert.equal(db.player_profiles.value.resources.gems, pack.id==='daily_deal'?1500:3000);
-  assert.equal(db.player_inventory.value.items.find(i=>i.item_id==='campaign_sweep_ticket').quantity,pack.id==='daily_deal'?150:300,'Every requested ticket grant recurs daily');
+  assert.equal(db.player_profiles.value.resources.gems, pack.id==='daily_deal'?350:700);
+  assert.equal(db.player_inventory.value.items.find(i=>i.item_id==='campaign_sweep_ticket').quantity,pack.id==='daily_deal'?35:70,'Every requested ticket grant recurs daily');
   assert.equal(db.player_profiles.value.stamina,30,'Opening reward mail grants bottles without consuming them');
-  assert.equal(quantity('energy_elixir'),pack.id==='daily_deal'?30:60);
-  assert.equal(quantity('energy_elixir_low'),0);assert.equal(mails().length,30,'Exactly one mail for each claimed day');
-  if (pack.id==='daily_deal') assert.equal(db.player_profiles.value.resources.gold,750000);
+  assert.equal(quantity('energy_elixir'),pack.id==='daily_deal'?7:14);
+  assert.equal(quantity('energy_elixir_low'),0);assert.equal(mails().length,7,'Exactly one mail for each claimed day');
+  if (pack.id==='daily_deal') assert.equal(db.player_profiles.value.resources.gold,175000);
   else {
-    assert.equal(db.player_profiles.value.resources.gold,1500000);
-    for (const id of ['talisman_enhance_charm','element_enlightenment_charm','exp_boost_card_10']) assert.equal(db.player_inventory.value.items.find(i=>i.item_id===id).quantity,30);
+    assert.equal(db.player_profiles.value.resources.gold,350000);
+    for (const id of ['talisman_enhance_charm','element_enlightenment_charm','exp_boost_card_10']) assert.equal(db.player_inventory.value.items.find(i=>i.item_id===id).quantity,7);
     assert(!db.player_inventory.value.items.some(i=>i.item_id==='reset_talisman'));
   }
-  now=start+30*DAY;
+  now=start+7*DAY;
   assert(!readStatus(pack.id).active);
   assert.equal(invoke(claim,{product_id:pack.id}).code,409,'Expiry is exclusive');
   grant(nk,'buyer','receipt-renewal',pack.id,'consumable',pack.rewards);
@@ -127,7 +128,7 @@ ctx.parseJsonb = x => typeof x === 'string' ? JSON.parse(x) : x;
 ctx.vipConfig = () => ({product_exp:{daily_deal:100}});
 ctx.monetizationMode = () => 'mock';
 let insertedOrder;const retiredOrders=[];
-const purchaseNk = {...nk, uuidv4:()=> 'monthly-order',
+const purchaseNk = {...nk, uuidv4:()=> 'weekly-order',
   sqlQuery(sql) {
     if (sql.includes('game_store_platform_products')) return [];
     if (sql.includes('game_store_products')) return [{...packs[0], ui:packs[0]}];
@@ -141,20 +142,20 @@ const purchaseNk = {...nk, uuidv4:()=> 'monthly-order',
   }
 };
 const newOrder=JSON.parse(order(user,{},purchaseNk,JSON.stringify({product_id:'daily_deal'})));
-assert.equal(newOrder.data.purchase_order_id,'monthly-order','Do not launch new monthly purchase against old one-time snapshot');
+assert.equal(newOrder.data.purchase_order_id,'weekly-order','Do not launch new weekly purchase against old one-time snapshot');
 assert.deepEqual(retiredOrders,['old-paid-or-unpaid-order'],'Only stale pending checkout slot is retired; its purchased snapshot is not rewritten');
-assert(JSON.parse(insertedOrder[3]).some(r=>r.metadata.daily_pack_days===30));
-assert(JSON.parse(insertedOrder[3]).every(r=>r.metadata.pricing_version===250002));
+assert(JSON.parse(insertedOrder[3]).some(r=>r.metadata.daily_pack_days===7));
+assert(JSON.parse(insertedOrder[3]).every(r=>r.metadata.pricing_version===250003));
 // Old recurring orders also must not be reused for today's lower daily rewards.
 const originalQuery=purchaseNk.sqlQuery;
 purchaseNk.sqlQuery=(sql,args)=>sql.includes('FROM monetization_purchase_orders')
  ? [{id:'old-monthly',status:'pending',reward_snapshot:[{reward_type:'currency',reward_id:'gems',quantity:100,metadata:{daily_pack_days:30}}]}]
  : originalQuery(sql,args);
-assert.equal(JSON.parse(order(user,{},purchaseNk,JSON.stringify({product_id:'daily_deal'}))).data.purchase_order_id,'monthly-order');
+assert.equal(JSON.parse(order(user,{},purchaseNk,JSON.stringify({product_id:'daily_deal'}))).data.purchase_order_id,'weekly-order');
 purchaseNk.sqlQuery=(sql,args)=>sql.includes('FROM monetization_purchase_orders')
- ? [{id:'current-monthly',status:'pending',reward_snapshot:packs[0].rewards}]
+ ? [{id:'current-weekly',status:'pending',reward_snapshot:packs[0].rewards}]
  : originalQuery(sql,args);
-assert.equal(JSON.parse(order(user,{},purchaseNk,JSON.stringify({product_id:'daily_deal'}))).data.purchase_order_id,'current-monthly');
+assert.equal(JSON.parse(order(user,{},purchaseNk,JSON.stringify({product_id:'daily_deal'}))).data.purchase_order_id,'current-weekly');
 // Purchased legacy 30-day snapshots keep their original rewards across catalog changes.
 reset();
 grant(nk,'buyer','old-recurring','daily_deal','consumable',[
@@ -173,4 +174,4 @@ assert.equal(db.player_inventory.value.items.find(i=>i.item_id==='campaign_sweep
 const patch = require('../nakama/build_daily_pack_patch.cjs').sql;
 assert(patch.includes('BEGIN;') && patch.includes('COMMIT;'));
 assert(!/UPDATE (player_|monetization_purchase_orders)/.test(patch),'Patch must not rewrite players or old orders');
-console.log('PASS 30-day packs through mail: activation/replay, 30 deliveries and exactly-once claims, boundaries/expiry, no catch-up, coexistence, atomic delivery/claim CAS, current/legacy snapshots and 15/5 bottles');
+console.log('PASS 7-day and legacy 30-day packs through mail: activation/replay, scheduled deliveries and exactly-once claims, boundaries/expiry, no catch-up, coexistence, atomic delivery/claim CAS, current/legacy snapshots and 15/5 bottles');

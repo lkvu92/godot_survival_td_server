@@ -14,7 +14,8 @@ test('invalid status/cursor/page rejected before querying SQL',()=>{const before
 test('summary contains server resources only',()=>{const r=call({});assert.deepEqual(r.summary.resources,{gold:123,gems:45});assert.equal(r.summary.inventory_entry_count,1);});
 if(process.argv.includes('--postgres')){
  const setup=`BEGIN;CREATE TEMP TABLE game_store_products(product_id TEXT,display_name TEXT);INSERT INTO game_store_products VALUES('pack','Goi thu');
- CREATE TEMP TABLE monetization_purchase_orders(id TEXT,user_id TEXT,product_id TEXT,platform TEXT,status TEXT,created_at TIMESTAMPTZ,target_server_id TEXT,target_generation INT,is_test_purchase BOOLEAN DEFAULT false,vip_environment TEXT);
+ CREATE TEMP TABLE payment_delivery_jobs(purchase_order_id TEXT,expected_order_id TEXT,expected_user_id TEXT,status TEXT,payment_state TEXT,review_case_id TEXT,updated_at TIMESTAMPTZ);
+CREATE TEMP TABLE monetization_purchase_orders(id TEXT,user_id TEXT,product_id TEXT,platform TEXT,status TEXT,created_at TIMESTAMPTZ,target_server_id TEXT,target_generation INT,is_test_purchase BOOLEAN DEFAULT false,vip_environment TEXT,validated_at TIMESTAMPTZ,checkout_closed_at TIMESTAMPTZ,updated_at TIMESTAMPTZ);
  CREATE TEMP TABLE monetization_purchases(id INT,user_id TEXT,request_id TEXT,purchase_order_id TEXT,product_id TEXT,platform TEXT,status TEXT,created_at TIMESTAMPTZ,target_server_id TEXT,target_generation INT);
  INSERT INTO monetization_purchase_orders VALUES('a','owner','pack','android','fulfilled','2026-11-02T00:00:00.000001Z','s001',1),('b','owner','pack','android','pending','2026-11-02T00:00:00.000001Z','s002',2),('secret','victim','pack','android','fulfilled','2026-11-02T01:00:00Z','s003',1);
  INSERT INTO monetization_purchases VALUES(1,'owner','a','a','pack','android','voided','2026-11-02T00:00:00Z','s001',1),(2,'owner','legacy','','pack','android','granted','2026-11-01T00:00:00Z','',0);

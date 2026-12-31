@@ -1,6 +1,6 @@
 # C274 Three VPS deployment and recovery
 
-Version: 1.3.1 | Status: IN_PROGRESS | Updated: 2026-12-20
+Version: 1.3.2 | Status: IN_PROGRESS | Updated: 2026-12-31
 
 See [sandbox ingress](../../deployment/nginx/sandbox/README.md) for start, observation, checks and rollback.
 
@@ -42,6 +42,7 @@ Verifier-to-Nakama, identity-to-Nakama, private verification/Google-proof and sw
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.3.2 | 2026-12-31 | Sandbox only. SV1 game upstream uses SV2 loopback ingress via host.docker.internal:8350 if the primary DNS record is absent. No upstream request replay. SV2 identity and alias ports move to 28283 and 28280. Readiness remains node-specific. |
 | 1.3.1 | 2026-12-20 | Sandbox Docker Nginx on loopback. Preserve game 7350/8350, gateway 8787 and identity 18083/28083. Only trusted Tunnel IP forwarded on HTTP and WS handshake. Observe traffic with bounded local retention. No new public RPC or offline fallback. |
 | 1.3.0 | 2026-12-15 | Optional WORKER_REDIS_USERNAME selects Redis ACL AUTH with REDIS_PASSWORD on all three schedulers. Empty username preserves legacy AUTH. Named authentication requires endpoint and password and never retries as default. No RPC, gameplay or offline changes. |
 | 1.2.3 | 2026-12-15 | On lost initial confirmation, attempt one bounded release with the provisional token. Never dispatch on an ambiguous response. Keep heartbeat failure handling separate because a job can already be in flight. |

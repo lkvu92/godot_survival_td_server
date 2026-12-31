@@ -45,7 +45,7 @@ function beforeDeviceRate(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkrun
 }
 
 function beforeSingleLogin(_ctx: nkruntime.Context, _logger: nkruntime.Logger, nk: nkruntime.Nakama, request: any): any {
-    if(identityRestoreBlocked(nk))throw Error('Máy chủ đang đối soát dữ liệu khôi phục. Đạo hữu vui lòng thử lại sau.');
+    if(identityRestoreBlocked(nk))throw Error('SERVER_RECOVERY_RECONCILING');
     if (request && request.account) {
         request.account.vars = Object.assign({}, request.account.vars || {}, {login_generation:nk.uuidv4()});
     }
@@ -120,7 +120,7 @@ function requireCurrentLogin(ctx: nkruntime.Context, nk: nkruntime.Nakama, build
 }
 
 function buildFailure(reason:string,code:number):string {
-    return JSON.stringify({success:false,status:"error",reason,code,message:"Không xác minh được phiên bản. Vui lòng thử lại."});
+    return JSON.stringify({success:false,status:"error",reason,error_code:"BUILD_VERIFY_FAILED",code,message:"Không xác minh được phiên bản. Vui lòng thử lại."});
 }
 
 const sessionStatus: nkruntime.RpcFunction = (ctx, _logger, nk, payload) => {
@@ -340,15 +340,16 @@ function createAccountLinkTables(nk: nkruntime.Nakama): void {
     END $$`, []);
 }
 
-function withActiveAccount<T>(nk: nkruntime.Nakama, userId: string, action: () => T): T {
+function withActiveAccount<T>(nk: nkruntime.Nakama, userId: string, action: (checkSession: boolean) => T): T {
     if(userId==='00000000-0000-0000-0000-000000000000')throw new Error('Account archived or deleted; sign in again');
     const lease = nk.sqlQuery(`INSERT INTO account_link_state(user_id,active_requests)
         SELECT $1::UUID,1 WHERE EXISTS(SELECT 1 FROM users WHERE id=$1::UUID)
           AND NOT EXISTS(SELECT 1 FROM account_identity_deletions WHERE user_id=$1::UUID AND status<>'cancelled')
         ON CONFLICT(user_id) DO UPDATE SET active_requests=account_link_state.active_requests+1
-        WHERE account_link_state.status='active' RETURNING user_id`, [userId]);
+        WHERE account_link_state.status='active' RETURNING user_id,
+        (to_jsonb(account_link_state)->>'c379_epoch') IS NOT NULL AS recheck_session`, [userId]);
     if (!lease.length) throw new Error("Account archived after linking; sign in again");
-    try { return action(); }
+    try { return action(lease[0].recheck_session === true); }
     finally { nk.sqlExec("UPDATE account_link_state SET active_requests=GREATEST(0,active_requests-1) WHERE user_id=$1::UUID", [userId]); }
 }
 
@@ -389,7 +390,7 @@ function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction, preflight
             if (preflight === true) settlementPoolTimeout(error);
             throw error;
         }
-        if(blocked)return JSON.stringify({success:false,code:503,reason:'ARCHIVE_RESTORE_BLOCKED',message:'Máy chủ đang đối soát dữ liệu khôi phục. Đạo hữu vui lòng thử lại sau.'});
+        if(blocked)return JSON.stringify({success:false,code:503,reason:'ARCHIVE_RESTORE_BLOCKED',error_code:'SERVER_RECOVERY_RECONCILING',message:'Máy chủ đang đối soát dữ liệu khôi phục. Đạo hữu vui lòng thử lại sau.'});
         if (preflight === true) nk = c277WithStaticCatalog(nk, undefined, true);
         else if (typeof preflight === 'function') nk = preflight(nk, logger);
         if (!(nk as any).__c277Catalog && (nk as any).__requestScopedConfigCache !== true) {
@@ -423,7 +424,12 @@ function accountGuardedRpc(id: string, handler: nkruntime.RpcFunction, preflight
             }
         }
         if (!owner) return handler(ctx, logger, nk, payload);
-        try { return withActiveAccount(nk, owner, () => {
+        try { return withActiveAccount(nk, owner, (checkSession) => {
+            // Apply can replace the login after preflight but before the account lease is admitted.
+            if (checkSession && ctx.userId) {
+                const expired = requireCurrentLogin(ctx, nk);
+                if (expired) return expired;
+            }
             if(!ctx.userId){
                 const callbackRuntime:any=Object.create(nk);
                 callbackRuntime.__economyCallbackContext=Object.assign({},ctx,{userId:owner});
@@ -481,7 +487,7 @@ function withRpcDiagnostics(id: string, handler: nkruntime.RpcFunction): nkrunti
             // Access probes return allowed=false so ordinary clients can hide test controls.
             const probe = id === "admin_test_access" || id === "admin_exp_test_access";
             const serviceOnly = id === "account_identity_bridge" || id === "google_play_delivery" ||
-                id === "google_play_financial_sync" || id === "admob_ssv_confirm" || id === "google_play_rtdn_confirm" ||
+                id === "google_play_financial_sync" || id === "google_play_refund_sync" || id === "admob_ssv_confirm" || id === "google_play_rtdn_confirm" ||
                 id === "operator_gift_codes" || id === "operator_config_release";
             const maintenance = id === "seed_game_data" || id === "sync_all_leaderboards" ||
                 id === "mail_tick" || id === "sweep_tick" || id === "weekly_leaderboard_tick";
@@ -500,6 +506,7 @@ function withRpcDiagnostics(id: string, handler: nkruntime.RpcFunction): nkrunti
                     outcome=wait>0?429:503;
                     budget=wait>0?"limit":"unavailable";
                     return JSON.stringify({success:false,code:outcome,reason:wait>0?"RATE_LIMIT":"OVERLOADED",
+                        error_code:"RATE_LIMIT_RETRY_AFTER",error_params:{seconds:wait>0?wait:5},
                         retry_after:wait>0?wait:5,message:"Vui lòng thử lại sau "+(wait>0?wait:5)+" giây."});
                 }
             }
@@ -717,7 +724,7 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
       IF EXISTS(SELECT 1 FROM monetization_purchase_orders o WHERE o.user_id IN(a.id::TEXT,b.id::TEXT) AND o.status='pending'
           AND ((COALESCE(o.checkout_state,'OPEN')='OPEN' AND o.expires_at>NOW()) OR o.validated_at IS NOT NULL
             OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE (j.purchase_order_id=o.id OR j.expected_order_id=o.id) AND j.status IN ('queued','processing','retry','delivered'))))
-        OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE j.expected_user_id IN(a.id::TEXT,b.id::TEXT) AND j.status IN ('queued','processing','retry','delivered'))
+        OR EXISTS(SELECT 1 FROM payment_delivery_jobs j WHERE j.expected_user_id IN(a.id::TEXT,b.id::TEXT) AND (j.status IN ('queued','processing','retry','delivered') OR (j.status='review' AND j.payment_state='PURCHASED' AND NOT EXISTS(SELECT 1 FROM monetization_purchases mp WHERE mp.purchase_token_hash=j.token_hash))))
         OR EXISTS(SELECT 1 FROM monetization_ad_rewards WHERE user_id IN(a.id::TEXT,b.id::TEXT) AND status IN('prepared','verified'))
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_profiles' AND value->'sweep'->>'status' IN ('running','cancelling','blocked'))
         OR EXISTS(SELECT 1 FROM storage WHERE user_id IN(a.id,b.id) AND collection='player_combat_items' AND COALESCE((value->>'closed')::BOOLEAN,FALSE)=FALSE)
@@ -764,6 +771,9 @@ function createMultiAccountLinkFunctions(nk:nkruntime.Nakama):void {
           AND NOT EXISTS(SELECT 1 FROM player_characters other WHERE other.account_id=w.id AND other.server_id=c.server_id);
       UPDATE player_characters SET status='retired' WHERE account_id=l.id;
       PERFORM log_economy.transfer_account_economy(t.id,w.id,l.id);
+      IF to_regclass('public.wallet_state') IS NOT NULL THEN
+        PERFORM public.c271_transfer_account_refund_state(t.id,w.id::TEXT,l.id::TEXT);
+      END IF;
       IF to_regclass('public.c310_season_boss_contribution') IS NOT NULL THEN
         INSERT INTO public.c310_season_boss_contribution(season_id,user_id,total_damage,attempts,updated_at)
           SELECT season_id,w.id,total_damage,attempts,updated_at

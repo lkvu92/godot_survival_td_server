@@ -27,18 +27,18 @@ function createSupportTables(nk:nkruntime.Nakama):void {
  END IF;
  IF operation='create' THEN
    SELECT COUNT(*) INTO count_n FROM support_tickets WHERE owner_id=actor AND created_at>NOW()-INTERVAL '24 hours';
-   IF count_n>=5 OR (SELECT COUNT(*) FROM support_tickets WHERE owner_id=actor AND status NOT IN ('closed','resolved'))>=5 THEN RETURN jsonb_build_object('success',false,'code',429,'message','Đã đạt giới hạn 5 yêu cầu trong ngày hoặc đang mở.'); END IF;
+   IF count_n>=5 OR (SELECT COUNT(*) FROM support_tickets WHERE owner_id=actor AND status NOT IN ('closed','resolved'))>=5 THEN RETURN jsonb_build_object('success',false,'code',429,'error_code','SUPPORT_DAILY_LIMIT','message','Đã đạt giới hạn 5 yêu cầu trong ngày hoặc đang mở.'); END IF;
    INSERT INTO support_tickets(id,owner_id,server_id,generation,character_name,category,title,metadata,public_seq,player_read_seq)
     VALUES(new_id,actor,COALESCE(r->>'server_id',''),COALESCE((r->>'generation')::int,0),COALESCE(r->>'character_name',''),r->>'category',r->>'title',COALESCE(r->'metadata','{}'),1,1) RETURNING * INTO t;
    INSERT INTO support_messages(ticket_id,author_id,author_kind,body) VALUES(t.id,actor,'player',r->>'body');
  ELSE
    SELECT * INTO t FROM support_tickets WHERE id=(r->>'ticket_id')::uuid FOR UPDATE;
-   IF NOT FOUND OR (NOT is_admin AND t.owner_id<>actor) THEN RETURN jsonb_build_object('success',false,'code',404,'message','Không tìm thấy yêu cầu.'); END IF;
-   IF t.version<>(r->>'expected_version')::int THEN RETURN jsonb_build_object('success',false,'code',409,'message','Yêu cầu đã thay đổi. Hãy tải lại trước khi thao tác.'); END IF;
+   IF NOT FOUND OR (NOT is_admin AND t.owner_id<>actor) THEN RETURN jsonb_build_object('success',false,'code',404,'error_code','SUPPORT_NOT_FOUND','message','Không tìm thấy yêu cầu.'); END IF;
+   IF t.version<>(r->>'expected_version')::int THEN RETURN jsonb_build_object('success',false,'code',409,'error_code','SUPPORT_CONFLICT','message','Yêu cầu đã thay đổi. Hãy tải lại trước khi thao tác.'); END IF;
    next_status:=t.status;
    IF operation='reply' THEN
      note:=is_admin AND COALESCE((r->>'internal')::boolean,false);
-     IF t.status='closed' AND NOT note THEN RETURN jsonb_build_object('success',false,'code',409,'message','Yêu cầu đã đóng. Hãy mở lại trước khi trả lời.'); END IF;
+     IF t.status='closed' AND NOT note THEN RETURN jsonb_build_object('success',false,'code',409,'error_code','SUPPORT_CLOSED','message','Yêu cầu đã đóng. Hãy mở lại trước khi trả lời.'); END IF;
      SELECT COUNT(*) INTO count_n FROM support_messages WHERE author_id=actor AND created_at>NOW()-INTERVAL '1 hour';
      IF count_n>=30 THEN RETURN jsonb_build_object('success',false,'code',429,'message','Bạn gửi quá nhanh. Hãy thử lại sau.'); END IF;
      SELECT COUNT(*) INTO count_n FROM support_messages WHERE ticket_id=t.id;

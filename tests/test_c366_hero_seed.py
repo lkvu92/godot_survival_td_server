@@ -27,7 +27,8 @@ class HeroSeed(unittest.TestCase):
         catalog = load("c310_stat_engine_v2_profiles")["skill_scaling"]
         curves = catalog["hero_reference_curves"]
         heroes = load("heroes")
-        self.assertEqual(len(heroes), 5)
+        self.assertEqual(len(heroes), 10)
+        self.assertEqual({hero["id"] for hero in heroes}, set(curves))
         for hero in heroes:
             ref = curves[hero["id"]]
             self.assertEqual(hero["formula_version"], 2)

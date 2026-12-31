@@ -288,6 +288,10 @@ function rpcAdminPackSave(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: 
     const purchaseLimitPeriod = uniquePurchase ? '' : String(req.purchase_limit_period || '').trim().toLowerCase();
     const rewards = Array.isArray(req.rewards) ? req.rewards : [];
 
+    if (active && (['monthly_card','weekly_card'].includes(productId) ||
+        rewards.some(r => r && ['monthly_card_days','weekly_card_days'].includes(r.reward_id))))
+        return JSON.stringify({success:false,code:409,message:'CARD_ENTITLEMENT_UNSUPPORTED'});
+
     // Query existing UI to preserve presentation fields
     const existingRows = nk.sqlQuery('SELECT ui FROM game_store_products WHERE product_id = $1', [productId]);
     const existingUi = existingRows.length ? (parseJsonbSafe(existingRows[0].ui) || {}) : {};
@@ -491,6 +495,9 @@ function rpcAdminPackToggle(ctx: nkruntime.Context, logger: nkruntime.Logger, nk
     if (!productId) return JSON.stringify({ success: false, code: 400, message: 'product_id is required' });
 
     const active = req.active === true || req.active === 'true';
+    if (active && (['monthly_card','weekly_card'].includes(productId) ||
+        nk.sqlQuery("SELECT 1 FROM game_store_product_rewards WHERE product_id=$1 AND reward_id IN ('monthly_card_days','weekly_card_days') LIMIT 1",[productId]).length))
+        return JSON.stringify({success:false,code:409,message:'CARD_ENTITLEMENT_UNSUPPORTED'});
 
     const rows = nk.sqlQuery(`
         UPDATE game_store_products

@@ -856,7 +856,7 @@ function ruinsStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
     const config = readContentConfig(nk, "ruins");
     const invalid = () => {
         logger.warn(JSON.stringify({event: "ruins.status.config_invalid", config_id: "ruins"}));
-        return JSON.stringify({success: false, code: "RUINS_CONFIG_INVALID", message: "Cấu hình Di tích chưa sẵn sàng."});
+        return JSON.stringify({success: false, code: "RUINS_CONFIG_INVALID", error_code: "RUINS_CONFIG_INVALID", message: "Cấu hình Di tích chưa sẵn sàng."});
     };
     const now = Date.now();
     const weekStart = ruinsWeekStart(now);
@@ -869,7 +869,7 @@ function ruinsStatus(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: nkrun
     try { used = ruinsWeeklyAttempts(nk, ctx.userId, weekStart); }
     catch (_) {
         logger.warn(JSON.stringify({event: "ruins.status.weekly_invalid", week_start_ms: weekStart}));
-        return JSON.stringify({success: false, code: "RUINS_WEEKLY_INVALID", message: "Chưa tải được lượt Di tích."});
+        return JSON.stringify({success: false, code: "RUINS_WEEKLY_INVALID", error_code: "RUINS_WEEKLY_INVALID", message: "Chưa tải được lượt Di tích."});
     }
     const activeRunRow = rows.find(row => row.collection === "player_stage_runs");
     const activeRun = activeRunRow?.value;
@@ -1930,7 +1930,7 @@ function startTrialTower(ctx: nkruntime.Context, logger: nkruntime.Logger, nk: n
         demonDomainRes = towerResolveDomain(nk, floorDef, demonHero.id, req.hero_id, level, profile, demonElementProfile.affinities);
         demonAttrBuild = towerBuildDemonAttributes(nk, floorDef, demonHero, demonHeroLevelRes.resolved_level, demonTlRes, demonDomainRes, catalog, maxHeroLvl);
     } catch (resolveErr) {
-        return fail('CONFIG_INVALID', 'Không thể khởi tạo chỉ số Tâm Ma: ' + String(resolveErr));
+        return JSON.stringify({success:false,code:'CONFIG_INVALID',error_code:'TOWER_CONFIG_INVALID',message:'Không thể khởi tạo chỉ số Tâm Ma: ' + String(resolveErr)});
     }
 
     const demonDraftCatalog=towerHeroDraftCatalog(nk,demonHero.id,demonHeroLevelRes.resolved_level,prep.supports,combatLevel);
@@ -2037,7 +2037,7 @@ function prepareTrialTower(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:nkr
     const requiredPicks = Number.isInteger(Number(run.upgrade_count)) && Number(run.upgrade_count) >= 1 ? Number(run.upgrade_count) : 19;
     const countdownMs = Math.max(0, Math.round((Number.isFinite(Number(run.countdown_sec)) ? Number(run.countdown_sec) : 5) * 1000));
     if(req.picks.length!==requiredPicks)
-        return fail('INVALID_BUILD',`Cần chọn đủ ${requiredPicks} nâng cấp.`);
+        return JSON.stringify({success:false,code:'INVALID_BUILD',error_code:'TOWER_PICKS_REQUIRED',error_params:{count:requiredPicks},message:`Cần chọn đủ ${requiredPicks} nâng cấp.`});
     if(Date.now()>run.expires_at_ms)return fail('RUN_EXPIRED','Trận đã hết hạn.');
     if(run.skill_unlock_version!==5||!run.demon_draft_catalog||!run.demon_skill_levels)return fail('RUN_RULES_CHANGED','Luật kỹ năng đã thay đổi. Hãy về tháp để tạo trận mới.');
     const slimPrepare = req.response_version === 2;
@@ -4415,7 +4415,7 @@ function upgradeThanLuanPlan(ctx:nkruntime.Context,_logger:nkruntime.Logger,nk:n
     if(!p||!inv)return fail('PROFILE_INCOMPLETE','Chưa tải đủ nhân vật.');
     const profile=cpObject(p.value), inventory=cpObject(inv.value);
     try{thanLuanReconcile(profile,config);}catch(_e){return fail('STATE_INVALID','Tiến độ Pháp Tắc không hợp lệ.');}
-    if(Number(profile.level||1)<config.unlock_level)return fail('FEATURE_LOCKED',`Pháp Tắc mở ở Lv.${config.unlock_level}.`);
+    if(Number(profile.level||1)<config.unlock_level)return JSON.stringify({success:false,code:'FEATURE_LOCKED',error_code:'THAN_LUAN_LEVEL_REQUIRED',error_params:{level:config.unlock_level},message:`Pháp Tắc mở ở Lv.${config.unlock_level}.`});
     if(receipt){
         if(receipt.value.expected_level!==req.expected_level||receipt.value.expected_revision!==req.expected_revision||receipt.value.use_charm!==req.use_charm)return fail('REQUEST_CONFLICT','Mã yêu cầu đã được dùng.');
         return JSON.stringify(Object.assign(thanLuanResponse(profile,inventory,config),receipt.value.outcome,{duplicate:true}));

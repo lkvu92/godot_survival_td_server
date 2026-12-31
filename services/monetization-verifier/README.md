@@ -42,7 +42,7 @@ The repository's local stack includes this service. From `nakama/`, run
 Read [payment operations](../../docs/PAYMENT_DELIVERY_OPERATIONS.md) before rollout.
 Configure a persistent 32-byte base64 `PURCHASE_RECOVERY_ENCRYPTION_KEY` before
 purchase intake; an absent key fails closed. Keep it with protected DB backups.
-`PURCHASE_RECOVERY_ENABLED=true` runs the leased recovery loop every 10 seconds.
+`PURCHASE_RECOVERY_ENABLED=true` runs the leased recovery loop 10 seconds after each batch, or 1 second after a full batch. `CHECKOUT_EXPIRY_SWEEP_ENABLED=true` schedules stale checkout cleanup. Monitor the authenticated internal `GET /health/payments` separately from liveness. With dependencies installed, run `node payment_health_smoke.mjs` in an isolated container for scheduler and alert coverage.
 Install the matching Nakama runtime before enabling it. Google consume/acknowledge
 is performed after durable delivery, including repair of missing SQL/VIP completion.
 

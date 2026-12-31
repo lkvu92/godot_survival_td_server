@@ -1,0 +1,287 @@
+﻿{
+    "beforeVoid":  {
+                       "active":  true,
+                       "permanent":  true,
+                       "remaining_seconds":  0
+                   },
+    "afterVoid":  {
+                      "active":  true,
+                      "permanent":  false,
+                      "remaining_seconds":  1555200
+                  },
+    "blockedTimed":  "No-ads is already permanent",
+    "problems":  [
+
+                 ],
+    "rows":  [
+                 {
+                     "type":  "purchase",
+                     "gems":  50,
+                     "gold":  25000,
+                     "profile":  {
+                                     "gems":  50,
+                                     "gold":  25000
+                                 },
+                     "wallet":  [
+                                    50,
+                                    0
+                                ],
+                     "lots":  [
+                                  [
+                                      "paid",
+                                      "purchase",
+                                      "mixed-grant",
+                                      0,
+                                      50
+                                  ]
+                              ]
+                 },
+                 {
+                     "type":  "gift_code",
+                     "gems":  40,
+                     "gold":  100,
+                     "profile":  {
+                                     "gems":  90,
+                                     "gold":  25100
+                                 },
+                     "wallet":  [
+                                    50,
+                                    40
+                                ],
+                     "lots":  [
+                                  [
+                                      "paid",
+                                      "purchase",
+                                      "mixed-grant",
+                                      0,
+                                      50
+                                  ],
+                                  [
+                                      "free",
+                                      "gift_code",
+                                      "",
+                                      0,
+                                      40
+                                  ]
+                              ]
+                 },
+                 {
+                     "type":  "daily_pack",
+                     "gems":  100,
+                     "gold":  0,
+                     "profile":  {
+                                     "gems":  190,
+                                     "gold":  25100
+                                 },
+                     "wallet":  [
+                                    150,
+                                    40
+                                ],
+                     "lots":  [
+                                  [
+                                      "paid",
+                                      "purchase",
+                                      "mixed-grant",
+                                      0,
+                                      50
+                                  ],
+                                  [
+                                      "free",
+                                      "gift_code",
+                                      "",
+                                      0,
+                                      40
+                                  ],
+                                  [
+                                      "paid",
+                                      "daily_pack",
+                                      "card",
+                                      1,
+                                      100
+                                  ]
+                              ]
+                 },
+                 {
+                     "type":  "daily_pack",
+                     "gems":  100,
+                     "gold":  0,
+                     "profile":  {
+                                     "gems":  290,
+                                     "gold":  25100
+                                 },
+                     "wallet":  [
+                                    250,
+                                    40
+                                ],
+                     "lots":  [
+                                  [
+                                      "paid",
+                                      "purchase",
+                                      "mixed-grant",
+                                      0,
+                                      50
+                                  ],
+                                  [
+                                      "free",
+                                      "gift_code",
+                                      "",
+                                      0,
+                                      40
+                                  ],
+                                  [
+                                      "paid",
+                                      "daily_pack",
+                                      "card",
+                                      1,
+                                      100
+                                  ],
+                                  [
+                                      "paid",
+                                      "daily_pack",
+                                      "card",
+                                      2,
+                                      100
+                                  ]
+                              ]
+                 },
+                 {
+                     "type":  "admin_mail_send",
+                     "gems":  10,
+                     "gold":  200,
+                     "profile":  {
+                                     "gems":  300,
+                                     "gold":  25300
+                                 },
+                     "wallet":  [
+                                    250,
+                                    50
+                                ],
+                     "lots":  [
+                                  [
+                                      "paid",
+                                      "purchase",
+                                      "mixed-grant",
+                                      0,
+                                      50
+                                  ],
+                                  [
+                                      "free",
+                                      "gift_code",
+                                      "",
+                                      0,
+                                      40
+                                  ],
+                                  [
+                                      "paid",
+                                      "daily_pack",
+                                      "card",
+                                      1,
+                                      100
+                                  ],
+                                  [
+                                      "paid",
+                                      "daily_pack",
+                                      "card",
+                                      2,
+                                      100
+                                  ],
+                                  [
+                                      "free",
+                                      "admin_mail_send",
+                                      "",
+                                      0,
+                                      10
+                                  ]
+                              ]
+                 },
+                 {
+                     "type":  "weekly",
+                     "gems":  0,
+                     "gold":  500,
+                     "profile":  {
+                                     "gems":  300,
+                                     "gold":  25800
+                                 },
+                     "wallet":  [
+                                    250,
+                                    50
+                                ],
+                     "lots":  [
+                                  [
+                                      "paid",
+                                      "purchase",
+                                      "mixed-grant",
+                                      0,
+                                      50
+                                  ],
+                                  [
+                                      "free",
+                                      "gift_code",
+                                      "",
+                                      0,
+                                      40
+                                  ],
+                                  [
+                                      "paid",
+                                      "daily_pack",
+                                      "card",
+                                      1,
+                                      100
+                                  ],
+                                  [
+                                      "paid",
+                                      "daily_pack",
+                                      "card",
+                                      2,
+                                      100
+                                  ],
+                                  [
+                                      "free",
+                                      "admin_mail_send",
+                                      "",
+                                      0,
+                                      10
+                                  ]
+                              ]
+                 }
+             ],
+    "spends":  [
+                   {
+                       "resource_id":  "gems",
+                       "success":  true,
+                       "remaining":  240
+                   },
+                   {
+                       "resource_id":  "gold",
+                       "success":  true,
+                       "remaining":  24800
+                   }
+               ],
+    "wallet":  "240|0",
+    "afterSpend":  {
+                       "profile":  {
+                                       "gems":  240,
+                                       "gold":  24800
+                                   },
+                       "lotRemaining":  240,
+                       "spendLines":  3,
+                       "integrity":  {
+                                         "clean":  true,
+                                         "scope_leaks":  0,
+                                         "lot_violations":  0,
+                                         "duplicate_cases":  0,
+                                         "duplicate_ledger":  0,
+                                         "negative_wallets":  0,
+                                         "lot_wallet_mismatches":  0,
+                                         "wallets_missing_ledger":  0,
+                                         "wallets_debt_missing_case":  0,
+                                         "ledger_delta_sum_mismatches":  0,
+                                         "latest_ledger_wallet_mismatches":  0,
+                                         "enforce_wallet_economy_mismatches":  0,
+                                         "enforce_wallet_profile_mismatches":  0
+                                     }
+                   },
+    "checkout":  {
+                     "status":  "success"
+                 }
+}

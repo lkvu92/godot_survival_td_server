@@ -7,11 +7,15 @@ Chạy lệnh từ thư mục gốc workspace có cả `gateway/` và `server/`.
 | Địa chỉ loopback | Đích trong Compose |
 | --- | --- |
 | 7350 và 18080 | Nginx SV1 → Nakama, readiness, Identity, verifier |
-| 8350 và 28080 | Nginx SV2 → các dịch vụ của SV2 |
-| 18083 và 28083 | Nginx từng node chỉ phục vụ /account/ và /healthz |
+| 8350 và 28280 | Nginx SV2 → các dịch vụ của SV2 |
+| 18083 và 28283 | Nginx từng node chỉ phục vụ /account/ và /healthz |
 | 8787 | Nginx Gateway → Wrangler → node được chọn |
 
-Tunnel hiện dùng `sandbox-api.lkvustudio.com` qua 7350 và `sandbox-gw.lkvustudio.com` qua 8787. APK sandbox dùng trực tiếp SV1 cho game. Muốn thử đường game công khai của SV2 cần thêm hostname Tunnel và chọn endpoint phù hợp trong bản test. Cổng 3000 của web client nằm ngoài luồng này.
+Tunnel hiện dùng `sandbox-api.lkvustudio.com` qua 7350 và `sandbox-gw.lkvustudio.com` qua 8787. APK sandbox giữ nguyên hostname HTTPS. Nginx ở cổng 7350 ưu tiên Nakama SV1, dùng Nginx SV2 tại `host.docker.internal:8350` khi DNS của node chính mất. SV2 không trỏ ngược về SV1. Gateway chạy qua `sandbox.py` trả đúng cổng Identity dự phòng 28283.
+
+Đường dự phòng chỉ áp dụng cho upstream game. Nút thắt còn lại là Tunnel và Nginx trên 7350. Dừng cả Nginx SV1, mất Tunnel hoặc Nakama treo nhưng DNS vẫn còn đều nằm ngoài bảo đảm này. Kết nối WebSocket đang mở cần kết nối lại. Trong thời gian cập nhật DNS, client có thể cần thử lại. Giữ `proxy_next_upstream off` để tránh phát lại yêu cầu đã gửi. Readiness từng node vẫn kiểm tra node tương ứng.
+
+Chạy `python server/deployment/nginx/sandbox/verify.py` để thử DNS chính biến mất trong mạng Docker cô lập. Khi đổi cổng, áp dụng lại cả node và gateway bằng `sandbox.py`. Cấu hình LAN trong `deploy-cluster-local.ps1 -LanTest` là môi trường riêng. Không dùng chung các listener Nginx có quyền tin cậy header của Tunnel với mạng LAN. Cổng 3000 của web client nằm ngoài luồng này.
 
 Chỉ chạy trên máy test tin cậy. Các cổng publish bind 127.0.0.1. Docker chuyển kết nối từ host qua IP gateway của bridge. Nginx chỉ nhận header từ đúng peer đó. Tiến trình khác trên chính Windows cũng có thể gọi loopback và giả lập header như bài test. Không mở cổng ra LAN hay cho máy khác chuyển tiếp vào các listener đó. Nếu tạo lại network, chạy lại `up` và kiểm tra bằng `smoke.py`. Hai subnet nội bộ dành cho sandbox là 10.251.71.0/28 và 10.251.72.0/28.
 

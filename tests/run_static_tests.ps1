@@ -217,7 +217,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Verifier syntax failed' }
     # unittest defaults to stderr; Windows PowerShell treats successful progress
     # output as a native error under Stop. Keep the report on stdout.
-    & python -B -c "import sys,unittest; result=unittest.TextTestRunner(stream=sys.stdout).run(unittest.defaultTestLoader.discover('tests',pattern='test_*.py')); sys.exit(not result.wasSuccessful())"
+    & python -B tests/run_python_regressions.py
     if ($LASTEXITCODE -ne 0) { throw 'Seed CLI regressions failed' }
     if ($env:SEED_TEST_PSQL -and $env:SEED_TEST_PORT) {
         & node tests/test_seed_once.cjs

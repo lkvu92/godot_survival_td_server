@@ -1,4 +1,4 @@
-# C378 • Ưu tiên hiệu ứng và xuyên đòn 1.1.0
+# C378 • Ưu tiên hiệu ứng và xuyên đòn 1.1.1
 
 Dữ liệu từ game_skills.levels qua get_game_config và release hiện hành. Không dùng cấu hình offline. Mỗi tầng có thể khai báo effect_policies theo khóa chỉ số thời lượng. Mỗi giá trị chứa resistance_policy (normal mặc định hoặc unresistable), chance (0..1, mặc định 1) và uncleansable (boolean, mặc định false). Effect trực tiếp nhận các trường này ở cấp effect.
 
@@ -51,6 +51,7 @@ game_skills.levels[].pierce_policy nhận normal (mặc định) hoặc unblocka
 ## Changelog
 |Version|Change|
 |---|---|
+|1.1.1|Đồng bộ mô tả hiệu ứng không thể kháng của pháp bảo 16, 20, 25 và 27 trong dữ liệu vật phẩm, pháp bảo và bản dịch.|
 |1.1.0|Áp dụng ma trận khiên cho 30 kỹ năng, migration 0014 và đồng bộ dữ liệu khởi tạo.|
 |1.0.1|Bổ sung kế hoạch chặn đòn Arc 7–10. Chưa thay đổi runtime hoặc dữ liệu.|
 |1.0.0|Tách tỷ lệ, kháng, thanh tẩy và chặn đòn. Chuyển các lần choáng chắc chắn và đóng băng khi vỡ kính sang không thể kháng. Giữ các lần có tỷ lệ ở chế độ thường.|

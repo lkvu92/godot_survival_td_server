@@ -12,6 +12,12 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def install_decoded_views(db):
+    """Install the archive reader's V4 dependency on disposable PostgreSQL only."""
+    db.execute("DO $$ BEGIN CREATE ROLE ttl_game_runtime NOLOGIN; EXCEPTION WHEN duplicate_object THEN NULL; END $$")
+    db.execute((ROOT / "migrations/404_ledger_v4_schema.sql").read_text(encoding="utf8"))
+
+
 MIGRATIONS = [
     '277_economy.sql',
     '277_match_sessions.sql',

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recoveryKey,sealToken,openToken,normalizePurchase,validatePushIdentity,enqueueNotification,recoverJob,trackPendingPurchase,inspectJob,expireCheckouts} from '../src/purchase_recovery.js';
+import {verifyDirectPurchase,recoveryKey,sealToken,openToken,normalizePurchase,validatePushIdentity,enqueueNotification,recoverJob,trackPendingPurchase,inspectJob,expireCheckouts} from '../src/purchase_recovery.js';
 const key=Buffer.alloc(32,9),token='synthetic-purchase-token',pkg='fixture.game';
 const purchased={purchaseStateContext:{purchaseState:'PURCHASED'},productLineItem:[{productId:'sku',productOfferDetails:{quantity:1}}],orderId:'GPA.fixture',obfuscatedExternalAccountId:'buyer',obfuscatedExternalProfileId:'order'};
 test('AES-GCM survives restart; tampering, swapped identity and missing key fail closed',()=>{
@@ -95,7 +95,11 @@ test('PENDING purchase preserves authoritative bindings and trackPendingPurchase
     obfuscatedExternalProfileId:'order-pending-1',
   };
   const normalized=normalizePurchase(pendingPayload,pkg);
-  assert.deepEqual(normalized,{state:'PENDING',package_name:pkg,product_id:'remove_ads_30d',order_id:'order-pending-1',user_id:'buyer-1'});
+  for (const state of ['PENDING','CANCELLED']) {
+    assert.deepEqual(normalizePurchase({...pendingPayload,testPurchaseContext:{},purchaseStateContext:{purchaseState:state}},pkg),
+      {...normalized,state:state==='PENDING'?'PENDING':'CANCELED',test_purchase:true});
+  }
+  assert.deepEqual(normalized,{state:'PENDING',test_purchase:false,package_name:pkg,product_id:'remove_ads_30d',order_id:'order-pending-1',user_id:'buyer-1'});
 
   const bridgeCalls=[];
   const publisher={purchases:{productsv2:{getproductpurchasev2:async()=>({data:pendingPayload})}}};
@@ -153,4 +157,32 @@ test('inspectJob returns redacted Google state without leaking plaintext token a
   const res=await expireCheckouts({limit:50,bridge:async b=>{sweepReq=b;return {success:true,expired_count:2};}});
   assert.deepEqual(sweepReq,{action:'expire_checkouts',limit:50});
   assert.equal(res.expired_count,2);
+});
+
+test('direct verification waits for a durable, grantable receipt and bounds Google calls', async () => {
+ const body={user_id:'buyer',purchase_order_id:'order',product_id:'sku',purchase_token:token};
+ const data={...purchased,purchaseState:0,quantity:1};
+ const publisher={purchases:{products:{get:async (request,options)=>{
+   assert.equal(request.token,token);
+   assert.deepEqual(options,{timeout:10000,retry:false});
+   return {data};
+ }}}};
+ const verify=bridge=>verifyDirectPurchase({body,expectedPackage:pkg,publisher,key,bridge});
+ const valid=await verify(async job=>{
+   assert.equal(openToken(job,key),token);
+   assert.equal(job.expected_order_id,'order');
+   return {queued:true};
+ });
+ assert.equal(valid.verified,true);
+ assert.equal(valid.quantity,1);
+ delete data.quantity;
+ assert.equal((await verify(async()=>({queued:true}))).quantity,1);
+ data.quantity=2;
+ assert.equal((await verify(async()=>assert.fail('multi-unit grant'))).verified,false);
+ data.quantity=1;
+ for(const hold of [{review:true},{blocked:true}])assert.equal((await verify(async()=>hold)).verified,false);
+ await assert.rejects(verify(async()=>({})),/RECEIPT_NOT_DURABLE/);
+ await assert.rejects(verify(async()=>{throw Error('timeout')}),/timeout/);
+ data.obfuscatedExternalProfileId='other';
+ assert.equal((await verify(async()=>assert.fail('must not enqueue wrong order'))).verified,false);
 });

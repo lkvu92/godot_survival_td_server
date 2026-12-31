@@ -1,5 +1,6 @@
 """Rehearse the actual rollout in a disposable schema; rollback everything."""
 from pathlib import Path
+import shutil
 import gzip
 import json
 import subprocess
@@ -118,6 +119,23 @@ try:
                 before = protected_snapshot(conn)
                 (out / "protected-hashes.json").write_text(json.dumps(before), encoding="utf-8")
                 result = subprocess.run(["node", str(ROOT / "tools/plan_campaign_v2_rollout.cjs"), str(out / "target.json"), str(out / 'asset-sources.json'), str(out / "plan")], capture_output=True, timeout=90)
+                # C239 awakened changed the Arc 6 lineup. Never coerce old identity
+                # into the current mapping or relax the real planner's guard.
+                assert result.returncode != 0 and b"Species mapping stage_6_01/arc6_steam_automaton" in result.stderr, result.stderr
+                assert rollout.snapshot(conn) == target
+                # Exercise the same planner against its pre-awakening catalog.
+                (out / "tools").mkdir()
+                (out / "data").mkdir()
+                planner = out / "tools/plan_campaign_v2_rollout.cjs"
+                shutil.copyfile(ROOT / "tools" / planner.name, planner)
+                (out / "tools/enemy_catalog_db.cjs").write_text(
+                    "module.exports=require(" + json.dumps(str(ROOT / "tools/enemy_catalog_db.cjs")) + ");",
+                    encoding="utf-8")
+                for arc in range(1, 8):
+                    name = f"data/c239_arc{arc}_migration.json"
+                    data = subprocess.check_output(["git","show","e3ec7d222746d9bd8524cf0b7d4bd2bd2ea1c1b7:"+name],cwd=ROOT)
+                    (out / name).write_bytes(data)
+                result = subprocess.run(["node",str(planner),str(out / "target.json"),str(out / "asset-sources.json"),str(out / "plan")],capture_output=True,timeout=90)
                 assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
                 (out / "report.json").write_text((out / "plan/report.json").read_text(), encoding="utf-8")
                 # Prove a late projection failure cannot leave a partial import or release.

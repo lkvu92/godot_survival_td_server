@@ -24,15 +24,15 @@ export function openToken(job,key) {
 }
 export function normalizePurchase(data,packageName) {
   const state=data?.purchaseStateContext?.purchaseState;
-  if(state==='PENDING'){
-    const out={state,package_name:packageName};
+  if(state==='PENDING'||state==='CANCELLED'){
+    const out={state:state==='CANCELLED'?'CANCELED':state,package_name:packageName,test_purchase:!!data.testPurchaseContext};
+    if(data.orderId)out.transaction_id=String(data.orderId);
     const pid=data?.productLineItem?.[0]?.productId;
     if(pid)out.product_id=String(pid);
     if(data?.obfuscatedExternalProfileId)out.order_id=String(data.obfuscatedExternalProfileId);
     if(data?.obfuscatedExternalAccountId)out.user_id=String(data.obfuscatedExternalAccountId);
     return out;
   }
-  if(state==='CANCELLED')return {state:'CANCELED',package_name:packageName};
   const lines=data?.productLineItem;
   if(state!=='PURCHASED'||!Array.isArray(lines)||lines.length!==1)throw Error('UNSUPPORTED_PURCHASE');
   const line=lines[0],details=line.productOfferDetails||{},quantity=details.quantity===undefined?1:details.quantity;
@@ -48,12 +48,46 @@ export async function enqueueReceipt({token,packageName,productId='',expectedOrd
   if(reviewCode)extra.review_code=reviewCode;
   return bridge({action:'enqueue',...sealToken(token,key),package_name:packageName,product_id:productId,expected_order_id:expectedOrderId,expected_user_id:expectedUserId,revoked,review,...extra});
 }
+export async function verifyDirectPurchase({body,expectedPackage,publisher,key,bridge}) {
+  const result = await publisher.purchases.products.get({
+    packageName: String(body.package_name || ""),
+    productId: String(body.product_id || ""),
+    token: String(body.purchase_token || ""),
+  }, {timeout:10000,retry:false});
+  const purchase = result.data || {};
+  if (Number(purchase.purchaseState) !== 0 || (purchase.quantity!==undefined&&purchase.quantity!==1)) return { verified: false };
+  // The app sets this to the authenticated Nakama user UUID before launching
+  // Billing. Requiring an exact match prevents a valid token being moved to a
+  // different game account.
+  const expectedUserId = String(body.user_id || "");
+  if (!expectedUserId || String(purchase.obfuscatedExternalAccountId || "") !== expectedUserId) {
+    return { verified: false };
+  }
+  const expectedOrderId = String(body.purchase_order_id || "");
+  if (expectedOrderId && String(purchase.obfuscatedExternalProfileId || "") !== expectedOrderId) return { verified: false };
+
+  // Only the provider-verified account and order may bind the durable receipt.
+  const job = await enqueueReceipt({token:String(body.purchase_token||''),packageName:expectedPackage,productId:String(body.product_id||''),
+    expectedOrderId:String(purchase.obfuscatedExternalProfileId || ''),expectedUserId:String(body.user_id||''),key,bridge});
+  if (job?.blocked || job?.review) return {verified:false,reason:job.blocked?'PAYMENT_REVOKED':'ORIGINAL_ORDER_REVIEW_REQUIRED'};
+  if (!job?.queued && !job?.already_complete) throw Error('RECEIPT_NOT_DURABLE');
+  // The recovery worker finalizes with Google only after durable game delivery.
+  return {
+    verified: true,
+    quantity: purchase.quantity === undefined ? 1 : purchase.quantity,
+    token_hash: createHash("sha256").update(String(body.purchase_token)).digest("hex"),
+    order_id: String(purchase.orderId || ""),
+    purchase_order_id: String(purchase.obfuscatedExternalProfileId || ""),
+    purchase_time_millis: String(purchase.purchaseTimeMillis || ""),
+  };
+}
+
 export async function trackPendingPurchase({body,key,packageName,publisher,bridge}) {
   if(!packageName||String(body?.package_name||'')!==packageName)return {verified:false,reason:'PACKAGE_MISMATCH'};
   const expectedUserId=String(body?.user_id||'');
   const token=String(body?.purchase_token||'');
   if(!expectedUserId||!token)return {verified:false,reason:'INVALID_REQUEST'};
-  const response=await publisher.purchases.productsv2.getproductpurchasev2({packageName,token},{timeout:10000});
+  const response=await publisher.purchases.productsv2.getproductpurchasev2({packageName,token},{timeout:10000,retry:false});
   const data=response?.data||{};
   const stateRaw=data?.purchaseStateContext?.purchaseState;
   if(!['PENDING','PURCHASED','CANCELLED'].includes(stateRaw))return {verified:false,reason:'UNSUPPORTED_PURCHASE_STATE'};
@@ -77,7 +111,7 @@ export async function trackPendingPurchase({body,key,packageName,publisher,bridg
 export async function inspectJob({job,key,packageName,publisher}) {
   if(!packageName||job?.package_name!==packageName)throw Error('RECOVERY_PACKAGE_MISMATCH');
   const token=openToken(job,key);
-  const response=await publisher.purchases.productsv2.getproductpurchasev2({packageName,token},{timeout:10000});
+  const response=await publisher.purchases.productsv2.getproductpurchasev2({packageName,token},{timeout:10000,retry:false});
   const data=response?.data||{};
   const stateRaw=data?.purchaseStateContext?.purchaseState;
   const state=stateRaw==='CANCELLED'?'CANCELED':['PENDING','PURCHASED'].includes(stateRaw)?stateRaw:'UNKNOWN';
@@ -87,7 +121,7 @@ export async function inspectJob({job,key,packageName,publisher}) {
   let acknowledgementState=null,consumptionState=null;
   if(productId&&publisher?.purchases?.products?.get){
     try{
-      const v1=await publisher.purchases.products.get({packageName,productId,token},{timeout:10000});
+      const v1=await publisher.purchases.products.get({packageName,productId,token},{timeout:10000,retry:false});
       if(v1?.data){
         if(v1.data.acknowledgementState!==undefined)acknowledgementState=Number(v1.data.acknowledgementState);
         if(v1.data.consumptionState!==undefined)consumptionState=Number(v1.data.consumptionState);
@@ -114,13 +148,60 @@ export async function expireCheckouts({bridge,limit=100}) {
 export function validatePushIdentity(payload,email) {
   if(!email||payload?.email!==email||payload?.email_verified!==true)throw Error('PUBSUB_IDENTITY_REJECTED');
 }
-export async function enqueueNotification({notification,packageName,key,bridge}) {
+export async function enqueueNotification({notification,packageName,key,bridge,refundBridge,environment='develop',receivedAtMs=Date.now()}) {
   if(!packageName||notification?.packageName!==packageName)throw Error('RTDN_PACKAGE_REJECTED');
   if(notification.testNotification)return {ignored:true};
+  const pendingReview=notification.pendingRefundReviewNotification;
+  if(pendingReview){
+    if(typeof refundBridge!=='function')throw Error('REFUND_REVIEW_BRIDGE_REQUIRED');
+    const rawToken=String(pendingReview.pendingRefundToken||'');
+    const googleOrderId=String(pendingReview.orderId||'').trim();
+    if(!rawToken||rawToken.length<8||rawToken.length>8000||!googleOrderId||googleOrderId.length>200)throw Error('INVALID_PENDING_REFUND_NOTIFICATION');
+    const sealed=sealToken(rawToken,key);
+    const rawReason=pendingReview.refundReason;
+    const numericReason=Number(rawReason);
+    const isChargeback=numericReason===7||String(rawReason)==='CHARGEBACK';
+    const rawEventTime=Number(notification.eventTimeMillis);
+    const hasValidEventTime=Number.isFinite(rawEventTime)&&rawEventTime>946684800000;
+    const timeAnomaly=!hasValidEventTime||rawEventTime>receivedAtMs+600000||receivedAtMs-rawEventTime>86400000;
+    const baseEventMs=hasValidEventTime?Math.min(rawEventTime,receivedAtMs+60000):receivedAtMs;
+    return refundBridge({
+      action:'record_review_notification',
+      package_name:packageName,
+      environment:environment==='production'?'production':'develop',
+      pending_refund_token_hash:sealed.token_hash,
+      encrypted_pending_token:sealed.encrypted_token,
+      google_order_id:googleOrderId,
+      refund_reason_code:isChargeback?7:(Number.isInteger(numericReason)?numericReason:-1),
+      refund_reason_label:isChargeback?'CHARGEBACK':`UNKNOWN_REASON_${String(rawReason??'UNSPECIFIED')}`,
+      operator_escalation_required:!isChargeback||timeAnomaly,
+      time_anomaly:timeAnomaly,
+      event_time_ms:hasValidEventTime?Math.trunc(rawEventTime):null,
+      first_received_at_ms:Math.trunc(receivedAtMs),
+      deadline_at_ms:Math.trunc(baseEventMs+86400000),
+      obfuscated_account_id:String(pendingReview.obfuscatedAccountId||''),
+      obfuscated_profile_id:String(pendingReview.obfuscatedProfileId||''),
+      notification_version:String(pendingReview.version||notification.version||'1.0'),
+    });
+  }
   const voided=notification.voidedPurchaseNotification,oneTime=notification.oneTimeProductNotification;
   if(voided){
     if(Number(voided.productType)!==2||![1,2].includes(Number(voided.refundType)))throw Error('UNSUPPORTED_VOID_NOTIFICATION');
-    return enqueueReceipt({token:voided.purchaseToken,packageName,key,bridge,revoked:Number(voided.refundType)===1,review:Number(voided.refundType)===2});
+    const enq=await enqueueReceipt({token:voided.purchaseToken,packageName,key,bridge,revoked:Number(voided.refundType)===1,review:Number(voided.refundType)===2});
+    if(typeof refundBridge==='function'){
+      const sealed=sealToken(voided.purchaseToken,key);
+      await refundBridge({
+        action:'record_rtdn_void',
+        package_name:packageName,
+        environment:environment==='production'?'production':'develop',
+        token_hash:sealed.token_hash,
+        encrypted_token:sealed.encrypted_token,
+        google_order_id:String(voided.orderId||''),
+        refund_type:Number(voided.refundType),
+        event_time_ms:Number.isFinite(Number(notification.eventTimeMillis))?Math.trunc(Number(notification.eventTimeMillis)):Math.trunc(receivedAtMs),
+      });
+    }
+    return enq;
   }
   if(oneTime&&[1,2].includes(Number(oneTime.notificationType)))return enqueueReceipt({token:oneTime.purchaseToken,packageName,productId:String(oneTime.sku||''),key,bridge});
   return {ignored:true};
@@ -130,7 +211,7 @@ export async function recoverJob({job,key,packageName,publisher,bridge,prepareDe
   try {
     if(job.package_name!==packageName)throw Error('RECOVERY_PACKAGE_MISMATCH');
     const token=openToken(job,key);
-    const response=await publisher.purchases.productsv2.getproductpurchasev2({packageName,token},{timeout:10000});
+    const response=await publisher.purchases.productsv2.getproductpurchasev2({packageName,token},{timeout:10000,retry:false});
     const verified=normalizePurchase(response.data,packageName);
     const applied=await bridge({action:'apply',...identity,verified,...(prepareDelivery?{include_order:true}:{})});
     if(!applied.delivered)return;
@@ -147,12 +228,12 @@ export async function recoverJob({job,key,packageName,publisher,bridge,prepareDe
       if(stored!==true)throw Error('DELIVERY_EVIDENCE_PENDING');
     }
     // Verify again before finalization, including already-consumed responses after a lost ACK.
-    const latest=await publisher.purchases.products.get({packageName,productId:verified.product_id,token},{timeout:10000});
+    const latest=await publisher.purchases.products.get({packageName,productId:verified.product_id,token},{timeout:10000,retry:false});
     const purchase=latest.data||{};
     if(Number(purchase.purchaseState)!==0){await bridge({action:'apply',...identity,verified:{state:'CANCELED',package_name:packageName}});return;}
     if(applied.fulfillment_type==='consumable'){
-      if(Number(purchase.consumptionState)!==1)await publisher.purchases.products.consume({packageName,productId:verified.product_id,token},{timeout:10000});
-    }else if(Number(purchase.acknowledgementState)!==1)await publisher.purchases.products.acknowledge({packageName,productId:verified.product_id,token},{timeout:10000});
+      if(Number(purchase.consumptionState)!==1)await publisher.purchases.products.consume({packageName,productId:verified.product_id,token},{timeout:10000,retry:false});
+    }else if(Number(purchase.acknowledgementState)!==1)await publisher.purchases.products.acknowledge({packageName,productId:verified.product_id,token},{timeout:10000,retry:false});
     await bridge({action:'finalized',...identity});
   }catch(error){
     const reason=String(error?.message||'');

@@ -1,6 +1,7 @@
 {
   "contracts": [
-    {"id": "C378_EFFECT_PRIORITY", "version": "1.1.0", "status": "ACTIVE", "updated_at": "2026-12-30", "contract_file": "docs/contracts/C378_EFFECT_PRIORITY.md"},
+    {"id":"C379_ADMIN_FORCED_ROLLBACK","version":"1.0.0","status":"ACTIVE","updated_at":"2026-12-31","contract_file":"docs/contracts/C379_ADMIN_FORCED_ROLLBACK.md"},
+    {"id": "C378_EFFECT_PRIORITY", "version": "1.1.1", "status": "ACTIVE", "updated_at": "2026-12-31", "contract_file": "docs/contracts/C378_EFFECT_PRIORITY.md"},
     {"id":"C181_TRIAL_TOWER_V2","version":"2.1.0","status":"ACTIVE","updated_at":"2026-12-30","contract_file":"docs/contracts/C181_TRIAL_TOWER_V2.md"},
     {"id":"C377_PLAYER_ACTION_PROCESSES","version":"1.1.0","status":"ACTIVE","updated_at":"2026-12-29","contract_file":"docs/contracts/C377_PLAYER_ACTION_PROCESSES.md"},
     {"id": "C376_CREEP_PASSIVES", "version": "1.1.0", "status": "ACTIVE", "updated_at": "2026-12-28", "contract_file": "docs/contracts/C376_CREEP_PASSIVES.md"},
@@ -224,10 +225,10 @@
     },
     {
       "id": "C274_THREE_VPS_DEPLOYMENT",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "status": "IN_PROGRESS",
       "contract_file": "docs/contracts/C274_THREE_VPS_DEPLOYMENT.md",
-      "updated_at": "2026-12-20"
+      "updated_at": "2026-12-31"
     },
     {
       "id": "C272_ADMIN_CREEP_PERFORMANCE",
@@ -238,9 +239,9 @@
     },
     {
       "id": "C271_PAYMENT_DELIVERY_RECOVERY",
-      "version": "1.1.0",
+      "version": "1.4.4",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-12-12",
+      "updated_at": "2026-12-31",
       "contract_file": "docs/contracts/C271_PAYMENT_DELIVERY_RECOVERY.md"
     },
     {
@@ -259,9 +260,9 @@
     },
     {
       "id": "C268_CANONICAL_SPD_ENGINE",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-11-05",
+      "updated_at": "2026-12-31",
       "contract_file": "docs/contracts/C268_CANONICAL_SPD_ENGINE.md"
     },
     {
@@ -457,9 +458,9 @@
     },
     {
       "id": "C227_ORDERED_WAVE_SPAWNING",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "IN_PROGRESS",
-      "updated_at": "2026-10-27",
+      "updated_at": "2026-12-31",
       "contract_file": "docs/contracts/C227_ORDERED_WAVE_SPAWNING.md"
     },
     {

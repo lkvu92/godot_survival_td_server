@@ -1,10 +1,11 @@
 # C227 — Ordered campaign wave spawning
 
-Version: 1.0.0 | Status: IN_PROGRESS | Updated: 2026-10-27
+Version: 1.0.1 | Status: IN_PROGRESS | Updated: 2026-12-31
 
 ## Changelog
 | Version | Date | Change |
 |---|---|---|
+| 1.0.1 | 2026-12-31 | C239 composition now transfers formation_lead_seconds with spawn_role. Corrected 120 Arc 6 leads without changing slot delays, intervals, counts or EXP. |
 | 1.0.0 | 2026-10-27 | Four-wave batches; server-authored tanker/ranger/fast/boss formation with overlapping queues and fair scheduling. |
 
 ## Data and authority

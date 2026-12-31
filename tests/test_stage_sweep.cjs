@@ -4,7 +4,7 @@ const clone=x=>JSON.parse(JSON.stringify(x));let now=1800000000000,db,revision=0
 const notifications=[];
 class Clock extends Date{static now(){return now;}}
 const c=vm.createContext({Date:Clock});
-for(const file of ['server_admin','progression_rpc','resource_rpc','sweep_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',file+'.js'),'utf8'),c);
+for(const file of ['server_admin','progression_rpc','resource_rpc', 'inventory_rpc', 'character_repository','sweep_rpc'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../nakama/data/modules/build',file+'.js'),'utf8'),c);
 const fn=n=>vm.runInContext(n,c),config=clone(fn('SWEEP_DEFAULTS'));
 c.parseJsonObject=v=>typeof v==='string'?JSON.parse(v):v||{};c.parseJsonb=c.parseJsonObject;
 c.getActiveRemoteConfig=()=>({config:{system:{stamina_max:30,stamina_storage_max:200,stamina_purchase_amount:15,stamina_regen_interval_sec:300,stamina_regen_amount:1,stamina_ad_reward:15,stamina_purchase_prices:[30,40,50,60,70]}}});
@@ -27,6 +27,7 @@ const nk={
  },
  notificationSend(_user,_subject,content){notifications.push({...clone(content),committedVersion:profile().sweep.state_version});throw Error('disconnected socket');},
  sqlQuery(sql,args){
+    if(sql.includes('FROM public.player_action_processes'))return [];
   if(sql.includes('FROM game_config') && sql.includes("'progression'"))return[{value:clone(require('../data/progression.json'))}];
   if(sql==='SELECT id, level_min, sort_order FROM game_arcs ORDER BY sort_order')return[{id:'arc_1',level_min:1,sort_order:1}];
   if(sql.includes('FROM game_stages'))return[{id:'stage_1_1',exp_weight:1,is_boss:false,arc_id:'arc_1'}];

@@ -11193,7 +11193,7 @@
               "start_delay": 4.5,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 11,
               "skills": [],
               "difficulty_overrides": {
@@ -11988,7 +11988,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 18,
               "skills": [],
               "difficulty_overrides": {
@@ -12710,7 +12710,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 21,
               "skills": [],
               "difficulty_overrides": {
@@ -13528,7 +13528,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 29,
               "skills": [],
               "difficulty_overrides": {
@@ -14442,7 +14442,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -15484,7 +15484,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 44,
               "skills": [],
               "difficulty_overrides": {
@@ -15813,7 +15813,7 @@
               "start_delay": 3.1,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 53,
               "skills": [],
               "difficulty_overrides": {
@@ -16133,7 +16133,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 52,
               "skills": [],
               "difficulty_overrides": {
@@ -16462,7 +16462,7 @@
               "start_delay": 3.95,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -16846,7 +16846,7 @@
               "start_delay": 7.45,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -17175,7 +17175,7 @@
               "start_delay": 5.65,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 66,
               "skills": [],
               "difficulty_overrides": {
@@ -17728,7 +17728,7 @@
               "start_delay": 3.1,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -18048,7 +18048,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -18601,7 +18601,7 @@
               "start_delay": 6.5,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -18857,7 +18857,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -19386,7 +19386,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 8,
               "skills": [],
               "difficulty_overrides": {
@@ -19651,7 +19651,7 @@
               "start_delay": 4.5,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 11,
               "skills": [],
               "difficulty_overrides": {
@@ -20286,7 +20286,7 @@
               "start_delay": 1.4,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 18,
               "skills": [],
               "difficulty_overrides": {
@@ -20446,7 +20446,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 18,
               "skills": [],
               "difficulty_overrides": {
@@ -21168,7 +21168,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 21,
               "skills": [],
               "difficulty_overrides": {
@@ -21730,7 +21730,7 @@
               "start_delay": 2.25,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 30,
               "skills": [],
               "difficulty_overrides": {
@@ -21986,7 +21986,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 29,
               "skills": [],
               "difficulty_overrides": {
@@ -22283,7 +22283,7 @@
               "start_delay": 5.65,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 36,
               "skills": [],
               "difficulty_overrides": {
@@ -22900,7 +22900,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -23229,7 +23229,7 @@
               "start_delay": 4.8,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 42,
               "skills": [],
               "difficulty_overrides": {
@@ -23942,7 +23942,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 44,
               "skills": [],
               "difficulty_overrides": {
@@ -24591,7 +24591,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 52,
               "skills": [],
               "difficulty_overrides": {
@@ -24920,7 +24920,7 @@
               "start_delay": 3.95,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -25304,7 +25304,7 @@
               "start_delay": 7.45,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -25761,7 +25761,7 @@
               "start_delay": 9.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 65,
               "skills": [],
               "difficulty_overrides": {
@@ -26506,7 +26506,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -26963,7 +26963,7 @@
               "start_delay": 3.95,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -27315,7 +27315,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -28109,7 +28109,7 @@
               "start_delay": 4.5,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 11,
               "skills": [],
               "difficulty_overrides": {
@@ -28936,7 +28936,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 17,
               "skills": [],
               "difficulty_overrides": {
@@ -29955,7 +29955,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 26,
               "skills": [],
               "difficulty_overrides": {
@@ -30837,7 +30837,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -31879,7 +31879,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 42,
               "skills": [],
               "difficulty_overrides": {
@@ -32953,7 +32953,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 53,
               "skills": [],
               "difficulty_overrides": {
@@ -33698,7 +33698,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -34932,7 +34932,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -35773,7 +35773,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -36567,7 +36567,7 @@
               "start_delay": 4.5,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 11,
               "skills": [],
               "difficulty_overrides": {
@@ -37362,7 +37362,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 18,
               "skills": [],
               "difficulty_overrides": {
@@ -38084,7 +38084,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 21,
               "skills": [],
               "difficulty_overrides": {
@@ -38902,7 +38902,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 29,
               "skills": [],
               "difficulty_overrides": {
@@ -39624,7 +39624,7 @@
               "start_delay": 4.8,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -39816,7 +39816,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -40858,7 +40858,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 44,
               "skills": [],
               "difficulty_overrides": {
@@ -41507,7 +41507,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 52,
               "skills": [],
               "difficulty_overrides": {
@@ -42220,7 +42220,7 @@
               "start_delay": 7.45,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -43422,7 +43422,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -44231,7 +44231,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -44856,7 +44856,7 @@
               "start_delay": 6.1,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 8,
               "skills": [],
               "difficulty_overrides": {
@@ -45587,7 +45587,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 15,
               "skills": [],
               "difficulty_overrides": {
@@ -46510,7 +46510,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 21,
               "skills": [],
               "difficulty_overrides": {
@@ -47296,7 +47296,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 29,
               "skills": [],
               "difficulty_overrides": {
@@ -48210,7 +48210,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -48827,7 +48827,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 41,
               "skills": [],
               "difficulty_overrides": {
@@ -49869,7 +49869,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 53,
               "skills": [],
               "difficulty_overrides": {
@@ -50550,7 +50550,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -51263,7 +51263,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 65,
               "skills": [],
               "difficulty_overrides": {
@@ -52008,7 +52008,7 @@
               "start_delay": 7.45,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -53014,7 +53014,7 @@
               "start_delay": 4.5,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 11,
               "skills": [],
               "difficulty_overrides": {
@@ -53833,7 +53833,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 18,
               "skills": [],
               "difficulty_overrides": {
@@ -54577,7 +54577,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 21,
               "skills": [],
               "difficulty_overrides": {
@@ -55420,7 +55420,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 29,
               "skills": [],
               "difficulty_overrides": {
@@ -56362,7 +56362,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -57436,7 +57436,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 44,
               "skills": [],
               "difficulty_overrides": {
@@ -58105,7 +58105,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 52,
               "skills": [],
               "difficulty_overrides": {
@@ -58840,7 +58840,7 @@
               "start_delay": 7.45,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -60079,7 +60079,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -60913,7 +60913,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -61730,7 +61730,7 @@
               "start_delay": 4.5,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 11,
               "skills": [],
               "difficulty_overrides": {
@@ -62549,7 +62549,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 18,
               "skills": [],
               "difficulty_overrides": {
@@ -63293,7 +63293,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 21,
               "skills": [],
               "difficulty_overrides": {
@@ -64136,7 +64136,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 29,
               "skills": [],
               "difficulty_overrides": {
@@ -65078,7 +65078,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -66152,7 +66152,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 44,
               "skills": [],
               "difficulty_overrides": {
@@ -66821,7 +66821,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 52,
               "skills": [],
               "difficulty_overrides": {
@@ -67556,7 +67556,7 @@
               "start_delay": 7.45,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -68795,7 +68795,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -69629,7 +69629,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -70464,7 +70464,7 @@
               "start_delay": 4.5,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 11,
               "skills": [],
               "difficulty_overrides": {
@@ -70924,7 +70924,7 @@
               "start_delay": 2.55,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 16,
               "skills": [],
               "difficulty_overrides": {
@@ -71341,7 +71341,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 17,
               "skills": [],
               "difficulty_overrides": {
@@ -72422,7 +72422,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 26,
               "skills": [],
               "difficulty_overrides": {
@@ -73358,7 +73358,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -73741,7 +73741,7 @@
               "start_delay": 5.65,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -74464,7 +74464,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 42,
               "skills": [],
               "difficulty_overrides": {
@@ -75604,7 +75604,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 53,
               "skills": [],
               "difficulty_overrides": {
@@ -76225,7 +76225,7 @@
               "start_delay": 8.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -76395,7 +76395,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -77705,7 +77705,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -78598,7 +78598,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -79456,7 +79456,7 @@
               "start_delay": 4.5,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 11,
               "skills": [],
               "difficulty_overrides": {
@@ -79535,7 +79535,7 @@
               "start_delay": 0,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 12,
               "skills": [],
               "difficulty_overrides": {
@@ -80323,7 +80323,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 18,
               "skills": [],
               "difficulty_overrides": {
@@ -81111,7 +81111,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 21,
               "skills": [],
               "difficulty_overrides": {
@@ -81435,7 +81435,7 @@
               "start_delay": 5.65,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 26,
               "skills": [],
               "difficulty_overrides": {
@@ -82004,7 +82004,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 29,
               "skills": [],
               "difficulty_overrides": {
@@ -83002,7 +83002,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -83291,7 +83291,7 @@
               "start_delay": 3.1,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 42,
               "skills": [],
               "difficulty_overrides": {
@@ -84140,7 +84140,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 44,
               "skills": [],
               "difficulty_overrides": {
@@ -84569,7 +84569,7 @@
               "start_delay": 4.8,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 53,
               "skills": [],
               "difficulty_overrides": {
@@ -84849,7 +84849,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 52,
               "skills": [],
               "difficulty_overrides": {
@@ -85628,7 +85628,7 @@
               "start_delay": 7.45,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -85847,7 +85847,7 @@
               "start_delay": 2.25,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 1.5,
+              "formation_lead_seconds": 0,
               "exp": 66,
               "skills": [],
               "difficulty_overrides": {
@@ -86941,7 +86941,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {
@@ -87825,7 +87825,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 79,
               "skills": [],
               "difficulty_overrides": {
@@ -88504,7 +88504,7 @@
               "start_delay": 6.1,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 8,
               "skills": [],
               "difficulty_overrides": {
@@ -89301,7 +89301,7 @@
               "start_delay": 4.9,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 15,
               "skills": [],
               "difficulty_overrides": {
@@ -90308,7 +90308,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 21,
               "skills": [],
               "difficulty_overrides": {
@@ -91166,7 +91166,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 29,
               "skills": [],
               "difficulty_overrides": {
@@ -92164,7 +92164,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 35,
               "skills": [],
               "difficulty_overrides": {
@@ -92838,7 +92838,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 41,
               "skills": [],
               "difficulty_overrides": {
@@ -93976,7 +93976,7 @@
               "start_delay": 3.2,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 53,
               "skills": [],
               "difficulty_overrides": {
@@ -94720,7 +94720,7 @@
               "start_delay": 4.05,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 56,
               "skills": [],
               "difficulty_overrides": {
@@ -95499,7 +95499,7 @@
               "start_delay": 5.75,
               "boss": false,
               "spawn_role": "tanker",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 0,
               "exp": 65,
               "skills": [],
               "difficulty_overrides": {
@@ -96313,7 +96313,7 @@
               "start_delay": 7.45,
               "boss": false,
               "spawn_role": "fast",
-              "formation_lead_seconds": 2.5,
+              "formation_lead_seconds": 1.5,
               "exp": 69,
               "skills": [],
               "difficulty_overrides": {

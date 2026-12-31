@@ -2,9 +2,17 @@ const {CORE} = require('./arc6_catalog.cjs');
 const role = enemy => enemy.is_boss ? 'boss' : enemy.id.includes('co_giap_long_te') ? 'tank' : enemy.attack_type === 'ranged' ? 'ranger' : 'normal';
 const median = values => { const sorted = [...values].sort((first, second) => first-second); const middle = Math.floor(sorted.length/2); return sorted.length%2 ? sorted[middle] : (sorted[middle-1]+sorted[middle])/2; };
 const round = value => Math.round(value*1e6)/1e6;
+// Frozen Arc 6 -> 7 reference ratios used to materialize the reviewed Lv60 seed
+// (catalog be31288). These are dimensionless encounter targets, independent of
+// the live roster. C310 level_up_stats are additive points, not multipliers.
+const ARC7_REFERENCE_RATIO = Object.freeze({
+  hp: 1.3382255776,
+  atk: 1.435629326171875,
+  def: 1.246181937653125,
+});
 function normalize(rows, catalog) {
   for (const stat of ['hp','atk','def']) {
-    const growth = median(catalog.heroes.map(hero=>Math.pow(hero.level_up_stats[stat],5)));
+    const growth = ARC7_REFERENCE_RATIO[stat];
     for (const group of ['normal','ranger','tank','boss']) {
       const sources = catalog.enemies.filter(enemy=>group==='boss' ? enemy.id==='arc6_wraith_final' : enemy.id.startsWith('arc6_') && enemy.arc6_role===group);
       const targets = rows.filter(enemy=>role(enemy)===group);

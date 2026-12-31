@@ -104,8 +104,9 @@ function mailDefinition(nk:nkruntime.Nakama,input:any):any {
     if(expiry!==null&&(!Number.isSafeInteger(expiry)||expiry<0||expiry>Number.MAX_SAFE_INTEGER-366*MAIL_DAY))throw new Error('INVALID_EXPIRY');
     const sender=input.sender_name||'Hệ thống';if(typeof sender!=='string'||sender.length>80)throw new Error('INVALID_SENDER');
     const source=String(input.source_type||'system');if(source.length>40)throw new Error('INVALID_SOURCE');
+    const entitledAtMs=Number.isSafeInteger(input.entitled_at_ms)&&input.entitled_at_ms>0?Number(input.entitled_at_ms):Date.now();
     return {id:mailId(nk,input.source_id),category,source_type:source,source_id:input.source_id,title:input.title.trim(),sender_name:sender,
-        body:input.body,attachments:mailValidateAttachments(nk,input.attachments||[]),created_at_ms:Date.now(),expires_at_ms:expiry,
+        body:input.body,attachments:mailValidateAttachments(nk,input.attachments||[]),created_at_ms:Date.now(),entitled_at_ms:entitledAtMs,expires_at_ms:expiry,
         purge_at_ms:expiry===null?null:expiry+mailSettings(nk).retention_days*MAIL_DAY,read_at_ms:null,claimed_at_ms:null,deleted_at_ms:null,version:1,
         weekly:input.weekly||null};
 }
@@ -204,6 +205,30 @@ function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string,ctx?:nkruntime
     const oldWeekly=reads.find((r:any)=>r.collection==='weekly_leaderboard_claims');
     const writes:any[]=[],assetChanges:any[]=[];
     if(!oldWeekly) {
+        const srcType=String(mail.source_type||'system');
+        const srcId=String(mail.source_id||'');
+        const isPaidMail=srcType==='purchase'||srcType==='daily_pack'||srcType==='growth_fund';
+        let tokenHash='',purchaseOrderId='',periodIndex=0,isTestPurchase=false;
+        if(isPaidMail) {
+            const sc=characterContext(nk);
+            const match=srcType==='purchase' ? /^purchase:(.+)$/.exec(srcId)
+                : /^(?:daily_pack|growth_fund):(.+):([0-9]+)$/.exec(srcId);
+            const hold=()=>mailError('PURCHASE_REVIEW_REQUIRED','Cần đối soát giao dịch trước khi nhận thư.');
+            if(!match)return hold();
+            tokenHash=match[1];periodIndex=Number(match[2]||0);
+            if(!Number.isSafeInteger(periodIndex))return hold();
+            const proof=nk.sqlQuery(
+                `SELECT o.id,o.is_test_purchase FROM monetization_purchase_orders o
+                 JOIN monetization_purchases p ON p.purchase_token_hash=o.purchase_token_hash
+                   AND COALESCE(NULLIF(p.purchase_order_id,''),p.request_id)=o.id AND p.user_id=o.user_id
+                   AND p.target_server_id=o.target_server_id AND p.target_generation=o.target_generation
+                   AND p.product_id=o.product_id AND p.status IN ('verified','consumed')
+                 WHERE o.purchase_token_hash=$1 AND o.user_id=$2 AND o.target_server_id=$3 AND o.target_generation=$4
+                   AND o.status='fulfilled' AND NOT EXISTS(SELECT 1 FROM store_purchase_voids WHERE token_hash=$1)`,
+                [tokenHash,userId,sc?sc.serverId:'',sc?sc.generation:0]);
+            if(proof.length!==1)return hold();
+            purchaseOrderId=String(proof[0].id);isTestPurchase=proof[0].is_test_purchase===true;
+        }
         if (mail.attachments.some((r:any)=>r.type==='item' && /^talisman_[1-9][0-9]*$/.test(r.id))) {
             const grants = talismanRewardPlan(nk,i.value.items,mail.attachments);
             if (!grants) return mailError('TALISMAN_CONFIG_INVALID','Không thể xác định số mảnh ghép. Thư vẫn chưa được nhận.');
@@ -212,13 +237,26 @@ function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string,ctx?:nkruntime
         p.value.resources=p.value.resources||{};
         h.value.heroes=Array.isArray(h.value.heroes)?h.value.heroes:[];
         let heroesChanged=false;
+        const prevGems=Number(p.value.resources.gems||0);
+        let refundOffsetTotal=0;
+        let refundOffsetAssets:Array<{asset_type:string;asset_id:string;offset:number}>=[];
+        let refundGrossGems=0;
+        let refundGrossGold=0;
+        const refundGrossItems:Record<string,number>={};
         for(const reward of mail.attachments) {
             if(reward.type==='resource') {
                 const total=Number(p.value.resources[reward.id]||0)+reward.amount;
                 if(!Number.isSafeInteger(total))return mailError('RESOURCE_LIMIT','Tài nguyên vượt giới hạn.');
                 p.value.resources[reward.id]=total;
+                if(reward.id==='gems')refundGrossGems+=reward.amount;
+                if(reward.id==='gold')refundGrossGold+=reward.amount;
                 assetChanges.push({type:'resource',id:reward.id,delta:reward.amount,balance_after:total});
-            }else if(reward.type==='item'){addStoreInventoryItem(nk,i.value.items,reward.id,reward.amount);if(i.value.items.length>2000)return mailError('INVENTORY_FULL','Túi đồ đầy. Hãy dọn túi rồi nhận lại.');assetChanges.push({type:'item',id:reward.id,delta:reward.amount,balance_after:(typeof talismanItemQuantity==='function'?talismanItemQuantity(i.value.items,reward.id):Number((i.value.items.find((entry:any)=>entry&&entry.item_id===reward.id)||{}).quantity||0))});}
+            }else if(reward.type==='item'){
+                addStoreInventoryItem(nk,i.value.items,reward.id,reward.amount);
+                if(i.value.items.length>2000)return mailError('INVENTORY_FULL','Túi đồ đầy. Hãy dọn túi rồi nhận lại.');
+                if(!/^talisman_[1-9][0-9]*$/.test(reward.id))refundGrossItems[reward.id]=(refundGrossItems[reward.id]||0)+Math.max(0,Number(reward.amount||0));
+                assetChanges.push({type:'item',id:reward.id,delta:reward.amount,balance_after:(typeof talismanItemQuantity==='function'?talismanItemQuantity(i.value.items,reward.id):Number((i.value.items.find((entry:any)=>entry&&entry.item_id===reward.id)||{}).quantity||0))});
+            }
             else if(reward.type==='exp'){
                 const beforeExp=Number(p.value.exp||0),beforeLevel=Number(p.value.level||1);
                 // The community pass award is frozen at boss death; do not apply the newly unlocked EXP rate again.
@@ -237,6 +275,91 @@ function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string,ctx?:nkruntime
             }
             else throw new Error('INVALID_STORED_REWARD');
         }
+        if(refundGrossGems>0&&typeof refundRecordGemCredit==='function') {
+            try {
+                const scope=characterContext(nk);
+                const mappedSource=isPaidMail
+                    ? (srcType==='daily_pack'?'daily_pack':'purchase')
+                    : (srcId.indexOf('gift_code:')===0||srcType==='gift_code')?'gift_code'
+                    : (srcId.indexOf('feature_unlock:mailbox')===0)?'welcome_mail'
+                    : (srcType==='campaign'||srcType==='admin'||srcId.indexOf('campaign:')===0)?'admin_mail'
+                    : srcType;
+                const credit=refundRecordGemCredit(nk,{
+                    operationId:'mail_claim:'+userId+':'+(scope?scope.serverId+':g'+scope.generation:'legacy')+':'+id,
+                    grantId:(isPaidMail&&tokenHash)?`${srcType}:${tokenHash}:${periodIndex}`:'mail:'+userId+':'+id,
+                    userId,
+                    serverId:scope?scope.serverId:'',
+                    generation:scope?scope.generation:0,
+                    amount:refundGrossGems,
+                    lotKind:isPaidMail?'paid':'free',
+                    source:mappedSource,
+                    purchaseOrderId,
+                    tokenHash,
+                    periodIndex,
+                    entitledAtMs:Number(mail.entitled_at_ms||mail.created_at_ms||Date.now()),
+                    isTestPurchase,
+                    actor:'mail_claim',
+                    priorRealBalance:prevGems,
+                });
+                refundOffsetTotal=credit.offset_amount;
+                if(credit.enforce_deduct>0) {
+                    const deducted=Math.min(Number(p.value.resources.gems||0),credit.enforce_deduct);
+                    p.value.resources.gems=Math.max(0,Number(p.value.resources.gems||0)-deducted);
+                    const gemChange=assetChanges.find((ac:any)=>ac.type==='resource'&&ac.id==='gems');
+                    if(gemChange){
+                        gemChange.delta=Math.max(0,Number(gemChange.delta||0)-deducted);
+                        gemChange.balance_after=p.value.resources.gems;
+                    }
+                }
+            } catch(_rfErr) { /* Keep mail claim safe when refund tables unavailable */ }
+        }
+        if((refundGrossGold>0||Object.keys(refundGrossItems).length>0)&&typeof refundRecordAssetCredit==='function') {
+            try {
+                const scope=characterContext(nk);
+                const mappedSource=isPaidMail
+                    ? (srcType==='daily_pack'?'daily_pack':'purchase')
+                    : (srcId.indexOf('gift_code:')===0||srcType==='gift_code')?'gift_code'
+                    : (srcId.indexOf('feature_unlock:mailbox')===0)?'welcome_mail'
+                    : (srcType==='campaign'||srcType==='admin'||srcId.indexOf('campaign:')===0)?'admin_mail'
+                    : srcType;
+                const baseOp='mail_claim:'+userId+':'+(scope?scope.serverId+':g'+scope.generation:'legacy')+':'+id;
+                const entitledMs=Number(mail.entitled_at_ms||mail.created_at_ms||Date.now());
+                if(refundGrossGold>0) {
+                    const gc=refundRecordAssetCredit(nk,{
+                        operationId:baseOp+':gold',
+                        userId,serverId:scope?scope.serverId:'',generation:scope?scope.generation:0,
+                        assetType:'currency',assetId:'gold',amount:refundGrossGold,
+                        isPaid:isPaidMail,source:mappedSource,purchaseOrderId,entitledAtMs:entitledMs,actor:'mail_claim',
+                    });
+                    if(gc.offset_amount>0)refundOffsetAssets.push({asset_type:'currency',asset_id:'gold',offset:gc.offset_amount});
+                    if(gc.enforce_deduct>0){
+                        const deducted=Math.min(Number(p.value.resources.gold||0),gc.enforce_deduct);
+                        p.value.resources.gold=Math.max(0,Number(p.value.resources.gold||0)-deducted);
+                        const goldChange=assetChanges.find((ac:any)=>ac.type==='resource'&&ac.id==='gold');
+                        if(goldChange){goldChange.delta=Math.max(0,Number(goldChange.delta||0)-deducted);goldChange.balance_after=p.value.resources.gold;}
+                    }
+                }
+                for(const itemId of Object.keys(refundGrossItems)) {
+                    const qty=refundGrossItems[itemId];
+                    if(qty<=0)continue;
+                    const ic=refundRecordAssetCredit(nk,{
+                        operationId:baseOp+':item:'+itemId,
+                        userId,serverId:scope?scope.serverId:'',generation:scope?scope.generation:0,
+                        assetType:'item',assetId:itemId,amount:qty,
+                        isPaid:isPaidMail,source:mappedSource,purchaseOrderId,entitledAtMs:entitledMs,actor:'mail_claim',
+                    });
+                    if(ic.offset_amount>0)refundOffsetAssets.push({asset_type:'item',asset_id:itemId,offset:ic.offset_amount});
+                    if(ic.enforce_deduct>0&&typeof refundDeductStackableInMemory==='function'){
+                        const deducted=refundDeductStackableInMemory(i.value.items,itemId,ic.enforce_deduct);
+                        const itemChange=assetChanges.find((ac:any)=>ac.type==='item'&&ac.id===itemId);
+                        if(itemChange){
+                            itemChange.delta=Math.max(0,Number(itemChange.delta||0)-deducted);
+                            itemChange.balance_after=i.value.items.reduce((sum:number,e:any)=>sum+(e&&e.item_id===itemId?Number(e.quantity||0):0),0);
+                        }
+                    }
+                }
+            } catch(_rfErr) {}
+        }
         writes.push({collection:'player_profiles',key:'main',userId,value:p.value,version:p.version,permissionRead:1,permissionWrite:0},
             {collection:'player_inventory',key:'items',userId,value:i.value,version:i.version,permissionRead:1,permissionWrite:0});
         if(heroesChanged)writes.push({collection:'player_heroes',key:'states',userId,value:h.value,version:h.version,permissionRead:1,permissionWrite:0});
@@ -252,13 +375,13 @@ function mailClaimOne(nk:nkruntime.Nakama,userId:string,id:string,ctx?:nkruntime
             {trace_schema_version:1,source_type:mail.source_type,claimed_at_ms:claimNow,asset_changes:assetChanges}),
         version:delivery?delivery.version:'*',permissionRead:0,permissionWrite:0});
     writes.push(Object.assign(mailWrite(mail,userId),{version:stored.version}));
-    const response={success:true,already_claimed:!!oldWeekly,mail:mailPresent(nk,mail,Date.now()),profile:p.value,inventory:i.value.items,heroes:h.value.heroes||[]};
+    const response={success:true,already_claimed:!!oldWeekly,mail:mailPresent(nk,mail,Date.now()),profile:p.value,inventory:i.value.items,heroes:h.value.heroes||[],...(typeof refundOffsetTotal==='number'&&refundOffsetTotal>0?{refund_offset_gems:refundOffsetTotal}:{}),...(typeof refundOffsetAssets!=='undefined'&&refundOffsetAssets.length>0?{refund_offset_assets:refundOffsetAssets}:{})};
     let committed:any=response;
     try{
         if(operation)committed=JSON.parse(economyProfileCommit(ctx!,nk,operation,p.version,p.value,response,
             writes.filter(w=>w.collection!=='player_profiles').map(w=>({collection:w.collection,key:w.key,expected_version:w.version,value:w.value}))));
         else mailCombatRuntime(nk,userId).storageWrite(writes);
-    }catch(error){return operation?JSON.parse(economyProfileError(error)):mailError('DATA_CHANGED','Dữ liệu vừa thay đổi. Vui lòng thử lại.');}
+    }catch(error){return operation?JSON.parse(economyProfileError(error)):Object.assign(mailError('DATA_CHANGED','Dữ liệu vừa thay đổi. Vui lòng thử lại.'),{error_code:'DATA_CONFLICT_RELOAD'});}
     mailPush(nk,userId,id);
     return committed;
 }
@@ -270,7 +393,7 @@ function mailMutateOne(nk:nkruntime.Nakama,userId:string,id:string,action:string
     if(action==='open'&&!row.read_at_ms)row.read_at_ms=now;
     if(action==='delete')row.deleted_at_ms=now;
     row.version++;
-    try{nk.storageWrite([Object.assign(mailWrite(row,userId),{version:stored.version})]);}catch(_e){return mailError('DATA_CHANGED','Dữ liệu vừa thay đổi. Vui lòng thử lại.');}
+    try{nk.storageWrite([Object.assign(mailWrite(row,userId),{version:stored.version})]);}catch(_e){return Object.assign(mailError('DATA_CHANGED','Dữ liệu vừa thay đổi. Vui lòng thử lại.'),{error_code:'DATA_CONFLICT_RELOAD'});}
     mailPush(nk,userId,id);return {success:true,mail:mailPresent(nk,row,now)};
 }
 function mailList(nk:nkruntime.Nakama,userId:string,req:any):any {
@@ -304,7 +427,10 @@ function mailBulk(nk:nkruntime.Nakama,userId:string,req:any,action:string,ctx?:n
 function mailRecoverWeekly(nk:nkruntime.Nakama,userId:string):void {
     const scope=characterContext(nk),table=scope?'server_weekly_awards':'weekly_leaderboard_awards';
     const args:any[]=[userId,mailPrefix(nk)];if(scope)args.push(scope.serverId,scope.generation);
-    const awards=nk.sqlQuery(`SELECT a.period_id,a.board_id,a.rank,a.rewards,EXTRACT(EPOCH FROM a.expires_at)*1000 AS expires_at_ms FROM ${table} a
+    const awards=nk.sqlQuery(`SELECT a.period_id,a.board_id,a.rank,a.rewards,EXTRACT(EPOCH FROM a.expires_at)*1000 AS expires_at_ms,
+      ${scope?'EXTRACT(EPOCH FROM COALESCE(p.finalized_at,p.closes_at))*1000':'(a.period_id*1000+604800000)'} AS entitled_at_ms
+      FROM ${table} a
+      ${scope?'LEFT JOIN server_weekly_periods p ON p.server_id=a.server_id AND p.generation=a.generation AND p.period_id=a.period_id':''}
       WHERE a.user_id=$1::UUID AND a.expires_at>clock_timestamp() ${scope?'AND a.server_id=$3 AND a.generation=$4':''}
       AND NOT EXISTS(SELECT 1 FROM storage s WHERE s.collection='player_mail_deliveries' AND s.user_id=a.user_id
         AND s.key=$2||'m_'||substring(encode(sha256(convert_to('weekly:'||a.period_id||':'||a.board_id,'UTF8')),'hex'),1,48))
@@ -313,7 +439,7 @@ function mailRecoverWeekly(nk:nkruntime.Nakama,userId:string):void {
         const source='weekly:'+a.period_id+':'+a.board_id;
         const marker=nk.storageRead([{collection:'weekly_leaderboard_claims',key:weeklyClaimKey(a.period_id,a.board_id),userId}])[0];
         const input={source_id:source,source_type:'weekly',category:'system',title:'Phần thưởng xếp hạng tuần',body:'Bảng '+mailWeeklyBoardName(String(a.board_id||''))+' — Hạng '+a.rank+'.',
-            attachments:parseJsonb(a.rewards),expires_at_ms:Math.floor(Number(a.expires_at_ms)),weekly:{period_id:String(a.period_id),board_id:a.board_id}};
+            attachments:parseJsonb(a.rewards),entitled_at_ms:Math.floor(Number(a.entitled_at_ms||Date.now())),expires_at_ms:Math.floor(Number(a.expires_at_ms)),weekly:{period_id:String(a.period_id),board_id:a.board_id}};
         if(marker) {
             const id=mailId(nk,source);
             try{nk.storageWrite([{collection:'player_mail_deliveries',key:id,userId,value:{source_id:source,already_claimed:true},version:'*',permissionRead:0,permissionWrite:0}]);}catch(_e){}
@@ -323,7 +449,7 @@ function mailRecoverWeekly(nk:nkruntime.Nakama,userId:string):void {
 function mailRecoverThienDaoPass(nk:nkruntime.Nakama,userId:string):void {
     const scope=characterContext(nk);if(!scope)return;
     if(!nk.sqlQuery("SELECT to_regclass('log_economy.thien_dao_pass_mail_awards')::text AS name",[])[0]?.name)return;
-    const rows=nk.sqlQuery(`SELECT season_id,user_level,reward_exp,reward_gold,reward_gems
+    const rows=nk.sqlQuery(`SELECT season_id,user_level,reward_exp,reward_gold,reward_gems,EXTRACT(EPOCH FROM created_at)*1000 AS entitled_at_ms
       FROM log_economy.thien_dao_pass_mail_awards
       WHERE user_id=$1::uuid AND server_id=$2 AND generation=$3
         AND NOT EXISTS(SELECT 1 FROM storage s WHERE s.collection='player_mail_deliveries' AND s.user_id=$1::uuid
@@ -334,6 +460,7 @@ function mailRecoverThienDaoPass(nk:nkruntime.Nakama,userId:string):void {
         const source=`thien_dao_pass:${scope.serverId}:g${scope.generation}:${award.season_id}`;
         const level=Number(award.user_level);
         deliverMail(nk,userId,{source_id:source,source_type:'thien_dao_pass',category:'system',
+          entitled_at_ms:Math.floor(Number(award.entitled_at_ms||Date.now())),
           title:'Thiên Đạo đã bị đánh bại',
           body:`Thiên Đạo của server đã bị đánh bại. Thiên địa nguyên khí tăng, hệ số EXP server được mở khóa, giới hạn cấp tăng lên 200 và Thiên Giới khai mở. Quà được tính theo cấp ${level} của bạn tại thời điểm boss bị hạ; mỗi nhân vật chỉ nhận một lần.`,
           attachments:[{type:'exp',id:'user',amount:Number(award.reward_exp)},

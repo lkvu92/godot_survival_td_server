@@ -16,7 +16,7 @@ NAKAMA = SERVER / 'nakama'
 GATEWAY = SERVER.parent / 'gateway'
 STATE = NAKAMA / '.node-state-sandbox'
 PROJECTS = {'sv2':'ttl-sv2','sv1':'ttl-sv1','gateway':'gateway'}
-PORTS = {'sv1':(7350,18083,18080),'sv2':(8350,28083,28080)}
+PORTS = {'sv1':(7350,18083,18080),'sv2':(8350,28283,28280)}
 PREFIX = {'sv1':'10.251.71', 'sv2':'10.251.72'}
 DOCKER = ['docker']
 
@@ -51,6 +51,10 @@ def probe(name):
         get(f'http://127.0.0.1:{account}/healthz')
 
 
+def upstreams(host):
+    return ','.join(f'{host}:{game}:{identity}' for game,identity,_ in PORTS.values())
+
+
 class Stack:
     def __init__(self,name):
         self.name = name
@@ -60,11 +64,12 @@ class Stack:
         self.worker = name == 'gateway'
         if self.worker:
             self.base += ['-f',str(GATEWAY/'docker-compose.yml')]
+            self.env['UPSTREAM_SERVERS'] = upstreams('127.0.0.1')
             self.apps = ['gateway']
         else:
             self.base += ['-f',str(NAKAMA/'docker-compose.node.yml'),
                           '--env-file',str(NAKAMA/f'.env.{name}.develop')]
-            self.env.update(EDGE_ID=name,EDGE_PORT=str(PORTS[name][2]),EDGE_PREFIX=PREFIX[name])
+            self.env.update(ACCOUNT_IDENTITY_PORT=str(PORTS[name][1]),EDGE_ID=name,EDGE_PORT=str(PORTS[name][2]),EDGE_PREFIX=PREFIX[name])
             self.apps = ['nakama','account-identity']
         self.overlay = self.base + ['-f',str(HERE/('gateway.yml' if self.worker else 'node.yml'))]
         self.extra = ['nginx'] if self.worker else ['nginx','ingress-meter','meter-cache']
@@ -91,7 +96,7 @@ class Stack:
         if (any(p['host_ip']!='127.0.0.1' for p in ports) or
             {int(p['published']) for p in ports} != set(PORTS.get(self.name,[8787]))):
             raise ValueError('Unexpected host bindings')
-        body = gateway(peer) if self.worker else node(peer,PREFIX[self.name]+'.4',enforce)
+        body = gateway(peer) if self.worker else node(peer,PREFIX[self.name]+'.4',enforce,game_backup=self.name=='sv1')
         text = proxy_config(body)
         STATE.mkdir(exist_ok=True)
         candidate = self.file.with_suffix('.check')

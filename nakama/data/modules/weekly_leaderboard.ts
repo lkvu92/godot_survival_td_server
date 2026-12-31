@@ -232,7 +232,7 @@ const claimWeeklyLeaderboardRewardInternal: nkruntime.RpcFunction = (ctx, _logge
     if (WEEKLY_BOARDS.indexOf(board)<0 || !/^[0-9]{1,12}$/.test(period)) return fail(400,"Invalid weekly reward");
     const awards=nk.sqlQuery(`SELECT rewards,expires_at>clock_timestamp() AS available FROM weekly_leaderboard_awards
         WHERE period_id=$1::BIGINT AND board_id=$2 AND user_id=$3::UUID`,[period,board,ctx.userId]);
-    if (!awards.length) return fail(404,"Không có phần thưởng tuần này.");
+    if (!awards.length) return JSON.stringify({success:false,code:404,error_code:"WEEKLY_NO_REWARD",message:"Không có phần thưởng tuần này."});
     awards[0].rewards = parseJsonb(awards[0].rewards);
     const key=weeklyClaimKey(period,board);
     const reads=nk.storageRead([{collection:"weekly_leaderboard_claims",key,userId:ctx.userId},
@@ -241,7 +241,7 @@ const claimWeeklyLeaderboardRewardInternal: nkruntime.RpcFunction = (ctx, _logge
     const profileObject=reads.find((o:any)=>o.collection==="player_profiles"),inventoryObject=reads.find((o:any)=>o.collection==="player_inventory");
     if (!profileObject || !inventoryObject) return fail(409,"Player data is incomplete");
     if (claimed) return JSON.stringify({success:true,already_claimed:true,rewards:awards[0].rewards,profile:profileObject.value,inventory:inventoryObject.value.items});
-    if (!awards[0].available) return fail(410,"Phần thưởng đã hết hạn nhận.");
+    if (!awards[0].available) return JSON.stringify({success:false,code:410,error_code:"WEEKLY_REWARD_EXPIRED",message:"Phần thưởng đã hết hạn nhận."});
     const profile=profileObject.value,inventory=inventoryObject.value;
     if (!Array.isArray(inventory.items)) return fail(409,"Invalid inventory");
     profile.resources=profile.resources||{};
@@ -259,7 +259,7 @@ const claimWeeklyLeaderboardRewardInternal: nkruntime.RpcFunction = (ctx, _logge
             {collection:"player_inventory",key:"items",userId:ctx.userId,value:inventory,version:inventoryObject.version,permissionRead:1,permissionWrite:0},
             {collection:"weekly_leaderboard_claims",key,userId:ctx.userId,value:{period_id:period,board_id:board,rewards:awards[0].rewards},version:"*",permissionRead:1,permissionWrite:0}
         ]);
-    } catch (_) {return fail(409,"Dữ liệu vừa thay đổi. Vui lòng tải lại và thử nhận thưởng.");}
+    } catch (_) {return JSON.stringify({success:false,code:409,error_code:"DATA_CONFLICT_RELOAD",message:"Dữ liệu vừa thay đổi. Vui lòng tải lại và thử nhận thưởng."});}
     return JSON.stringify({success:true,already_claimed:false,rewards:awards[0].rewards,profile,inventory:inventory.items});
 };
 
@@ -299,8 +299,8 @@ function economyClaimWeeklyMail(ctx:nkruntime.Context,nk:nkruntime.Nakama,payloa
                 const filter=scope?'server_id=$1 AND generation=$2 AND period_id=$3::BIGINT AND board_id=$4 AND user_id=$5::UUID':
                     'period_id=$1::BIGINT AND board_id=$2 AND user_id=$3::UUID';
                 const awards=nk.sqlQuery('SELECT rewards,expires_at>clock_timestamp() AS available,EXTRACT(EPOCH FROM expires_at)*1000 AS expires_at_ms FROM '+table+' WHERE '+filter,args);
-                if(!awards.length)return JSON.stringify({success:false,code:404,message:'Không có phần thưởng tuần này.'});
-                if(!awards[0].available)return JSON.stringify({success:false,code:410,message:'Phần thưởng đã hết hạn nhận.'});
+                if(!awards.length)return JSON.stringify({success:false,code:404,error_code:'WEEKLY_NO_REWARD',message:'Không có phần thưởng tuần này.'});
+                if(!awards[0].available)return JSON.stringify({success:false,code:410,error_code:'WEEKLY_REWARD_EXPIRED',message:'Phần thưởng đã hết hạn nhận.'});
                 try {
                     deliverMail(nk,ctx.userId,{source_id:source,source_type:'weekly',category:'system',
                         title:'Phần thưởng xếp hạng tuần',body:'Bảng '+(typeof mailWeeklyBoardName==='function'?mailWeeklyBoardName(board):board)+'.',attachments:parseJsonb(awards[0].rewards),

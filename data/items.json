@@ -1328,7 +1328,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_16",
       "skill_name": "Tuyết Lạc Băng Phách Trận",
-      "skill_description": "Giáng 4 đợt Đại Băng Kiếm đa điểm mở rộng liên hoàn (tới 400–560px), đẩy lùi, đóng băng sâu 2.5–3.8s và kích nổ Băng Toái.",
+      "skill_description": "Giáng 4 đợt Đại Băng Kiếm đa điểm mở rộng liên hoàn (tới 400–560px), đẩy lùi, đóng băng sâu 2.5–3.8s và kích nổ Băng Toái. Đóng băng không thể kháng.",
       "base_stats": {
         "atk": 36,
         "atk_pct": 8.0,
@@ -1554,7 +1554,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_20",
       "skill_name": "Kim Cương Chấn Tâm Kính",
-      "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn.",
+      "skill_description": "Bung Chuông Kim Cương gây sát thương theo DEF% đẩy lùi 175–235px & Choáng 1.2s, giảm 55–75% sát thương nhận vào và phản đòn. Choáng không thể kháng.",
       "base_stats": {
         "hp": 620,
         "hp_pct": 10.5,
@@ -1839,7 +1839,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_25",
       "skill_name": "Thái Sơn Song Chấn Ấn",
-      "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm.",
+      "skill_description": "Giáng Đại Ấn khổng lồ tạo 2 đợt sóng địa chấn liên hoàn (r=330–426px), gây sát thương kép DEF% + ATK%, Choáng 1.4–2.2s, hất văng 55–75px, đợt cuối 180–240px và Làm Chậm. Choáng không thể kháng.",
       "base_stats": {
         "hp": 580,
         "hp_pct": 9.5,
@@ -1957,7 +1957,7 @@
       "max_level": 30,
       "skill_id": "skill_talisman_27",
       "skill_name": "Hỗn Độn Trấn Thiên Chung",
-      "skill_description": "Đông Hoàng Chung rơi xuống tạo Khiên Hỗn Độn 20–32% MaxHP và 3 đợt sóng định trụ gần trọn màn hình (r=560–720px), scale theo DEF% + ATK%.",
+      "skill_description": "Đông Hoàng Chung rơi xuống tạo Khiên Hỗn Độn 20–32% MaxHP và 3 đợt sóng định trụ gần trọn màn hình (r=560–720px), scale theo DEF% + ATK%. Định trụ không thể kháng.",
       "base_stats": {
         "hp": 850,
         "hp_pct": 16.0,

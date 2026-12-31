@@ -1915,7 +1915,12 @@ SELECT json_build_object(
   'trial_tower_draft_revision', (SELECT revision FROM public.admin_trial_tower_draft WHERE id = 'default'),
   'trial_tower_draft_base', (SELECT base_release_id FROM public.admin_trial_tower_draft WHERE id = 'default'),
   'gift_codes_count', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes'),
-  'test_gift_codes_count', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes' AND key LIKE 'TEST_%')
+  'test_gift_codes_count', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes' AND key LIKE 'TEST_%'),
+  'refund_policy_v1_observe', (
+    SELECT COUNT(*) = 1 AND BOOL_AND(version = 1 AND status = 'published' AND policy->>'mode' = 'observe')
+    FROM public.refund_policy_versions
+  ),
+  'c271_currency_funding_view_exists', (to_regclass('log_economy.c271_currency_funding') IS NOT NULL)
 )::text;
 """)
     report["version_checks"] = ver
@@ -1941,6 +1946,8 @@ SELECT json_build_object(
             "rc_system_enemy_catalog_version", "ec_snapshot_framework_version",
         ))
         or ver["test_gift_codes_count"] != 0
+        or ver["refund_policy_v1_observe"] is not True
+        or ver["c271_currency_funding_view_exists"] is not True
     ):
         report["ok"] = False
 
