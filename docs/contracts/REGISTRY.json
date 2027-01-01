@@ -1,5 +1,8 @@
 {
   "contracts": [
+    {"id": "C383_EARLY_CREEP_AI", "version": "1.0.0", "status": "ACTIVE", "updated_at": "2027-01-01", "contract_file": "docs/contracts/C383_EARLY_CREEP_AI.md"},
+    {"id":"C382_CREEP_AI","version":"1.0.0","status":"ACTIVE","updated_at":"2027-01-01","contract_file":"docs/contracts/C382_CREEP_AI.md"},
+    {"id": "C381_MOBILE_SIMULATOR", "version": "1.0.0", "status": "ACTIVE", "updated_at": "2027-01-01", "contract_file": "docs/contracts/C381_MOBILE_SIMULATOR.md"},
     {"id":"C379_ADMIN_FORCED_ROLLBACK","version":"1.0.0","status":"ACTIVE","updated_at":"2026-12-31","contract_file":"docs/contracts/C379_ADMIN_FORCED_ROLLBACK.md"},
     {"id": "C378_EFFECT_PRIORITY", "version": "1.1.1", "status": "ACTIVE", "updated_at": "2026-12-31", "contract_file": "docs/contracts/C378_EFFECT_PRIORITY.md"},
     {"id":"C181_TRIAL_TOWER_V2","version":"2.1.0","status":"ACTIVE","updated_at":"2026-12-30","contract_file":"docs/contracts/C181_TRIAL_TOWER_V2.md"},
@@ -120,9 +123,9 @@
     },
     {
       "id": "C310_STAT_ENGINE_V2",
-      "version": "2.2.1",
+      "version": "2.2.2",
       "status": "ACTIVE",
-      "updated_at": "2026-12-20",
+      "updated_at": "2027-01-01",
       "contract_file": "docs/contracts/C310_STAT_ENGINE_V2.md"
     },
     {

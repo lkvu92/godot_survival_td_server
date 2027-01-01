@@ -1,0 +1,3 @@
+# db_lifecycle.py verifies the SHA-256 of the exact SQL bytes on every platform.
+*.sql text eol=lf
+checksums.json text eol=lf

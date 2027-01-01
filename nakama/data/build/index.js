@@ -6374,7 +6374,65 @@ function seasonBossBudgetV2(expectedDamagePerAttempt, expectedPlayers, attemptsP
   const raw = Math.round(expectedDamagePerAttempt * expectedPlayers * attemptsPerPlayer * difficultyFactor);
   return Number.isSafeInteger(raw) && raw >= 1 ? raw : -1;
 }
+function validCreepSkillAI(skill, params) {
+  var _a, _b, _c, _d, _e, _f, _g, _h;
+  const ai = params ? params.ai : skill.ai;
+  if (ai === void 0) return true;
+  if (!ai || typeof ai !== "object" || Array.isArray(ai) || ai.version !== 1 || typeof ai.opening !== "boolean") return false;
+  if (params && [3, 4, 5].includes(params.schema_version)) {
+    const kinds = {
+      3: ["web", "spore", "heal_allies", "root_shot"],
+      4: ["dash", "vent", "front_guard", "piercing_shot"],
+      5: ["dash", "gravity_orb", "quake", "stone_shell"]
+    };
+    const g = params.geometry || {};
+    const limit = params.behaviour === "web" ? 500 : (_d = (_c = (_b = (_a = params.trigger) == null ? void 0 : _a.range) != null ? _b : g.range) != null ? _c : g.length) != null ? _d : g.radius;
+    return kinds[params.schema_version].includes(params.behaviour) && ai.opening === true && Number.isFinite(ai.range) && ai.range > ((_f = (_e = params.trigger) == null ? void 0 : _e.min_range) != null ? _f : 0) && ai.range <= limit;
+  }
+  const actions = (params == null ? void 0 : params.schema_version) === 7 ? {
+    heavy_fist: "jump",
+    claw_charge: "step",
+    charge_shot: "pierce",
+    flank_dash: "charge",
+    armored_dash: "charge",
+    blood_pounce: "dash",
+    hunt_roar: "attack",
+    poison_pool: "attack",
+    tail_sweep: "attack",
+    outer_ring: "attack",
+    claw_marks: "attack",
+    bone_split: "attack",
+    return_dash: "dash",
+    rhino_ring: "attack"
+  } : (params == null ? void 0 : params.schema_version) === 9 ? {
+    "GT-1": "jump",
+    "WK-1": "dash",
+    "WK-2": "attack",
+    "AS-1": "attack",
+    "AS-2": "pierce",
+    "AS-3": "teleport",
+    "MG-1": "attack",
+    "MG-2": "attack"
+  } : !params && skill.kind === "area" ? {
+    arc8_ma_tuong_s1: "charge",
+    arc8_ma_linh_ha_s1: "dash",
+    arc8_ma_linh_trung_s1: "step",
+    arc8_ma_linh_thuong_s1: "pierce",
+    arc8_ma_thong_linh_s1: "pierce"
+  } : {};
+  const key = params ? params.recipe : skill.id;
+  if (!Object.prototype.hasOwnProperty.call(actions, key) || ai.action !== actions[key]) return false;
+  if ((params == null ? void 0 : params.schema_version) === 9 && (!Array.isArray(params.events) || !params.events.length)) return false;
+  if ((params == null ? void 0 : params.schema_version) === 7 && (ai.action === "step" || ai.action === "jump") && !(ai.duration <= ((_h = (_g = params.timeline) == null ? void 0 : _g[0]) == null ? void 0 : _h.release))) return false;
+  for (const field of ["distance", "duration", "min_range"]) {
+    if (!Number.isFinite(ai[field]) || ai[field] < 0 || ai[field] > (field === "duration" ? 3 : 500)) return false;
+  }
+  if (ai.action === "attack" || ai.action === "pierce") return ai.distance === 0 && ai.duration === 0 && ai.min_range === 0;
+  if (!params && (!Array.isArray(skill.cast_events) || !skill.cast_events.length || skill.cast_events.some((event) => !(ai.duration <= (event == null ? void 0 : event.release_at))))) return false;
+  return ai.distance > 0 && ai.duration > 0 && ai.min_range < (params ? 500 : Math.min(...skill.levels.map((level) => level == null ? void 0 : level.range)));
+}
 function validateEnemyFrameworkCatalog(value) {
+  var _a, _b;
   const object = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   const nonnegative = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0;
   const elements = ["neutral", "metal", "water", "wood", "fire", "earth"];
@@ -6417,10 +6475,12 @@ function validateEnemyFrameworkCatalog(value) {
   for (const id of Object.keys(value.skill_atlas)) {
     const skill = value.skill_atlas[id], seen = {};
     if (!object(skill) || skill.id !== id || elements.indexOf(skill.element) < 0 || ["direct", "area", "max_hp", "native"].indexOf(skill.kind) < 0 || !Array.isArray(skill.levels) || !skill.levels.length) return "Invalid shared skill";
+    if (!validCreepSkillAI(skill)) return "Invalid creep skill AI: " + id;
     if (skill.cast_events !== void 0 && !validLockedEnemyCast(skill)) return "Invalid locked cast geometry: " + id;
     for (const level of skill.levels) {
       if (!object(level) || !Number.isInteger(level.level) || level.level < 1 || seen[level.level]) return "Invalid skill level";
       seen[level.level] = true;
+      if (level.ai !== void 0 || ((_b = (_a = level.payload) == null ? void 0 : _a.params) == null ? void 0 : _b.ai) !== void 0 && (skill.kind !== "native" || !validCreepSkillAI(skill, level.payload.params))) return "Invalid creep level AI: " + id;
       if (level.cast_events !== void 0) return "Locked cast geometry must be defined on the skill: " + id;
       if (skill.kind === "native") {
         if (!validNativeSkillPayload(skill, level.payload)) return "Invalid native skill payload";
@@ -9821,6 +9881,15 @@ function compareVersions(left, right) {
   }
   return 0;
 }
+function mobileVersionPolicy(system, platform) {
+  if (!system || platform !== "ios") return system;
+  const min = system.ios_min_app_version;
+  const latest = system.ios_latest_app_version;
+  if (min === void 0 && latest === void 0) return system;
+  const valid = (v) => typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v);
+  if (!valid(min) || !valid(latest) || compareVersions(min, latest) > 0) return null;
+  return { min_app_version: min, latest_app_version: latest, store_urls: system.store_urls };
+}
 function releaseStoreUrl(config, platform, fallback) {
   const urls = config && config.system && config.system.store_urls;
   if (urls && typeof urls[platform] === "string") return urls[platform];
@@ -9836,7 +9905,7 @@ function requireCurrentAppVersion(nk, payload) {
   if (!request || typeof request !== "object" || Array.isArray(request))
     return JSON.stringify({ success: false, status: "error", code: 400, message: "Invalid request" });
   const active = getActiveRemoteConfig(nk);
-  const system = active.config && active.config.system;
+  const system = mobileVersionPolicy(active.config && active.config.system, String(request.platform || "").toLowerCase());
   if (!active.version || !system || !/^\d+\.\d+\.\d+$/.test(String(system.min_app_version)) || !/^\d+\.\d+\.\d+$/.test(String(system.latest_app_version)))
     return JSON.stringify({ success: false, status: "error", code: 503, reason: "CONFIG_UNAVAILABLE", message: "No valid published app-version policy" });
   const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
@@ -9909,6 +9978,14 @@ const getConfigBootstrap = (ctx, _logger, nk, payload) => {
   const snapshot = parseJsonb(row.snapshot) || {};
   if (snapshot.system && typeof snapshot.system === "object") {
     delete snapshot.system.leaderboard_rewards;
+  }
+  if (platform === "ios" && snapshot.system) {
+    const policy = mobileVersionPolicy(snapshot.system, platform);
+    if (!policy) return JSON.stringify({ status: "error", code: 503, reason: "CONFIG_UNAVAILABLE" });
+    if (snapshot.system.ios_min_app_version !== void 0) {
+      row.min_app_version = policy.min_app_version;
+      row.latest_app_version = policy.latest_app_version;
+    }
   }
   row.store_url = releaseStoreUrl(snapshot, platform, String(row.store_url || ""));
   const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
@@ -10201,6 +10278,10 @@ function validateReleaseSnapshot(nk, snapshot) {
   }
   if (((_a = snapshot.system.store_urls) == null ? void 0 : _a.android) && snapshot.system.store_urls.android !== "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd")
     return JSON.stringify({ status: "error", code: 422, message: "Invalid Google Play URL" });
+  const iosUrl = snapshot.system.store_urls && snapshot.system.store_urls.ios;
+  if (!mobileVersionPolicy(snapshot.system, "ios") || iosUrl && (typeof iosUrl !== "string" || iosUrl.indexOf("https://apps.apple.com/") !== 0)) {
+    return JSON.stringify({ status: "error", code: 422, message: "Invalid iOS versions or App Store URL" });
+  }
   const minVersion = String(snapshot.system.min_app_version || "");
   try {
     staminaConfigValue(snapshot.system);
@@ -11499,6 +11580,8 @@ function identityBeforeUpdate(ctx, _l, nk, req) {
   return req;
 }
 function identityBeforeCustom(ctx, logger, nk, req) {
+  if (String((req.account || {}).id || "").indexOf("c381:") === 0 && !mobileFixtureEnabled(ctx))
+    throw Error("Simulator identity disabled");
   if (String((req.account || {}).id || "").indexOf("c232:") === 0) throw Error("Internal identity");
   return beforeSingleLogin(ctx, logger, nk, req);
 }
@@ -29825,7 +29908,11 @@ function reserveDailyRewardClaim(nk, userId, placementId, adSessionId, limit) {
   }
   return null;
 }
+function mobileFixtureEnabled(ctx) {
+  return ctx.env.APP_ENVIRONMENT === "develop" && ctx.env.MONETIZATION_MODE === "mock" && ctx.env.C381_LOCAL_SIMULATOR === "true";
+}
 function monetizationMode(ctx) {
+  if (mobileFixtureEnabled(ctx)) return "mock";
   const environment = String(ctx.env.APP_ENVIRONMENT || ctx.env.MONETIZATION_MODE || "develop").toLowerCase();
   if (environment === "production") return "production";
   if (environment === "mock") return "mock";
@@ -30687,7 +30774,7 @@ const createPurchaseOrder = (ctx, _logger, nk, payload) => {
   const orderPlatform = String(req.platform || "android");
   const target = nk.__characterContext;
   if (["android", "ios"].indexOf(orderPlatform) < 0) return monetizationError(400, "Unsupported purchase platform");
-  if (orderPlatform === "ios") return monetizationError(501, "App Store payment provider is not configured");
+  if (orderPlatform === "ios" && !mobileFixtureEnabled(ctx)) return monetizationError(501, "App Store payment provider is not configured");
   const productId = String(req.product_id || "");
   if (productId === "monthly_card" || productId === "weekly_card")
     return monetizationError(409, "CARD_ENTITLEMENT_UNSUPPORTED");
@@ -31460,6 +31547,40 @@ const iapTrackPendingPurchase = (ctx, _logger, nk, payload) => {
     }
   });
 };
+function claimLocalMobileOrder(ctx, logger, nk, req) {
+  if (!mobileFixtureEnabled(ctx)) return monetizationError(403, "Simulator disabled");
+  const target = nk.__characterContext;
+  const order = nk.sqlQuery(
+    "SELECT * FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2",
+    [String(req.purchase_order_id || ""), ctx.userId]
+  )[0];
+  if (!order || !target || order.vip_environment !== "mock" || order.platform !== req.platform || order.target_server_id !== target.serverId || Number(order.target_generation) !== target.generation)
+    return monetizationError(409, "Simulator order scope mismatch");
+  if (req.receipt === "c381:refunded" || req.receipt === "c381:revoked") {
+    const token = "mock:c381:" + order.platform + ":" + order.id;
+    const delivered = nk.sqlQuery(
+      "SELECT 1 FROM monetization_purchases WHERE purchase_order_id=$1 AND user_id=$2 AND purchase_token_hash=$3 AND target_server_id=$4 AND target_generation=$5",
+      [order.id, ctx.userId, token, target.serverId, target.generation]
+    );
+    if (!delivered.length) return monetizationError(409, "No simulator delivery");
+    nk.sqlQuery("SELECT void_store_purchase($1)", [token]);
+    return JSON.stringify({ status: "success", data: buildMonetizationResponse(nk, ctx.userId, "mock") });
+  }
+  if (order.status !== "pending" && order.status !== "fulfilled")
+    return monetizationError(409, "Inactive simulator order");
+  if (req.receipt !== "c381:purchased") return monetizationError(422, "Unverified simulator receipt");
+  return fulfillVerifiedStoreOrder(ctx, logger, nk, order, {
+    platform: order.platform,
+    productId: order.product_id,
+    storeProductId: order.store_product_id,
+    transactionId: "c381:" + order.platform + ":" + order.id,
+    seenBefore: order.status === "fulfilled",
+    receiptOwner: ctx.userId,
+    tokenHash: "",
+    mode: "mock",
+    verifiedQuantity: 1
+  });
+}
 const iapClaim = (ctx, logger, nk, payload) => {
   if (!ctx.userId) return monetizationError(401, "Authentication required");
   let req;
@@ -31474,6 +31595,8 @@ const iapClaim = (ctx, logger, nk, payload) => {
   const rows = nk.sqlQuery("SELECT platform FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2", [String(req.purchase_order_id || ""), ctx.userId]);
   if (!rows.length) return monetizationError(404, "Purchase order not found");
   if (String(rows[0].platform || "android") !== platform) return monetizationError(409, "Purchase platform does not match order");
+  if (mobileFixtureEnabled(ctx) && (platform === "ios" || String(req.receipt || "").indexOf("c381:") === 0))
+    return claimLocalMobileOrder(ctx, logger, nk, req);
   if (platform === "ios") return monetizationError(501, "App Store payment provider is not configured");
   return iapGoogleClaim(ctx, logger, nk, payload);
 };

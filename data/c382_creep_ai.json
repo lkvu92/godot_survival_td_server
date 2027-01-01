@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "arc7": {
+    "heavy_fist": {"action":"jump","distance":180,"duration":0.48},
+    "claw_charge": {"action":"step","distance":85,"duration":0.28},
+    "charge_shot": {"action":"pierce"},
+    "armored_dash": {"action":"charge","min_range":80},
+    "flank_dash": {"action":"charge","min_range":80},
+    "blood_pounce": {"action":"dash","min_range":80},
+    "return_dash": {"action":"dash"},
+    "hunt_roar": {"action":"attack"},
+    "poison_pool": {"action":"attack"},
+    "outer_ring": {"action":"attack"},
+    "rhino_ring": {"action":"attack"},
+    "claw_marks": {"action":"attack"},
+    "bone_split": {"action":"attack"},
+    "tail_sweep": {"action":"attack"}
+  },
+  "arc8": {
+    "arc8_ma_linh_ha_s1": {"action":"dash","distance":125,"duration":0.22,"min_range":85},
+    "arc8_ma_linh_trung_s1": {"action":"step","distance":65,"duration":0.2,"min_range":105},
+    "arc8_ma_tuong_s1": {"action":"charge","distance":220,"duration":0.5,"min_range":115},
+    "arc8_ma_linh_thuong_s1": {"action":"pierce"},
+    "arc8_ma_thong_linh_s1": {"action":"pierce"}
+  },
+  "thien_ma": {
+    "GT-1": {"action":"jump","distance":260,"duration":0.55,"min_range":125},
+    "WK-1": {"action":"dash","distance":220,"duration":0.36,"min_range":85},
+    "WK-2": {"action":"attack"},
+    "AS-1": {"action":"attack"},
+    "AS-2": {"action":"pierce"},
+    "AS-3": {"action":"teleport","distance":310,"duration":0.36,"min_range":85},
+    "MG-1": {"action":"attack"},
+    "MG-2": {"action":"attack"}
+  }
+}

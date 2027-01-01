@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-12-30T11:21:21.814183+00:00",
+  "generated_at": "2027-01-01T11:37:18.602269+00:00",
   "source": "ttl-data-dev-postgres-1/nakama",
   "source_versions": {
-    "enemy_catalog_releases": 152,
-    "remote_config_releases": 137,
-    "content_release_active": "rel_137_152_8ce90dfd"
+    "enemy_catalog_releases": 155,
+    "remote_config_releases": 142,
+    "content_release_active": "rel_142_155_3185d59d"
   },
   "normalized_versions": {
     "enemy_catalog_releases": 1,
     "remote_config_releases": 1,
-    "content_release_active": "rel_1_1_8ce90dfd",
+    "content_release_active": "rel_1_1_3185d59d",
     "static_catalog_version": 1
   },
   "files": {
-    "01_game_catalog.sql": "6817c6c62aaa401c7a546599aa3af6a55f2e81f208eff58450ba0f75364d30b0",
-    "02_users_admin.sql": "b9dd533ef9b7ac8ea3db671c8198076c19a2ab0a281aca41ac92fe71579ce85b",
-    "03_users_test.sql": "ff8c11487ae27db204b366a438623b1780e5f9ee3530d4dc4e6ae51c41ac018c"
+    "01_game_catalog.sql": "1c2b986c0353512abc4da58fa1d432101afd916a49e213ec94a3f1db7eab56b8",
+    "02_users_admin.sql": "e1c8927689191a212ecf621e4782007d0e1ea437825117dc7255c1ccbe80e3a2",
+    "03_users_test.sql": "ecad343c59e1086c843e134420db13593d426f908ac17e476e27c695ccf2352f"
   },
   "row_counts": {
     "public.game_heroes": 10,
@@ -29,7 +29,7 @@
     "public.game_stage_waves": 1988,
     "public.game_enemies": 118,
     "public.enemy_catalog": 84,
-    "public.enemy_skill_catalog": 295,
+    "public.enemy_skill_catalog": 299,
     "public.enemy_visual_sets": 118,
     "public.enemy_visual_assets": 708,
     "public.enemy_stage_entries": 15812,
@@ -57,7 +57,7 @@
     "public.game_event_campaigns": 5,
     "public.game_event_quests": 7,
     "public.lore_entries": 40,
-    "public.lang_keys": 4586,
+    "public.lang_keys": 4973,
     "public.lang_module_versions": 48,
     "public.lang_published_bundles": 48,
     "public.account_archive_restore_gate": 1,
@@ -71,8 +71,8 @@
     "public.remote_config_releases": 1,
     "log_economy.roadmap_catalog": 1,
     "log_economy.content_release": 1,
-    "log_economy.content_release_blob": 642,
-    "log_economy.content_release_entity": 763,
+    "log_economy.content_release_blob": 666,
+    "log_economy.content_release_entity": 767,
     "log_economy.content_release_stage": 303,
     "log_economy.content_release_active": 1,
     "public.admin_trial_tower_releases": 1,

@@ -6,6 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { createHash, randomUUID } = require('node:crypto');
 
+const mobile = process.argv.includes('--mobile');
 const root = path.resolve(__dirname, '..');
 const suffix = Date.now() + '-' + process.pid;
 const network = `c271mx-${suffix}`;
@@ -77,7 +78,7 @@ const financialBridge = (body) =>
 async function makeUser(tag) {
   const auth = await http(
     '/v2/account/authenticate/custom?create=true',
-    { id: `c271mx-${tag}-${suffix}` },
+    { id: (mobile ? "c381:" : "") + `c271mx-${tag}-${suffix}` },
     'Basic ' + Buffer.from('defaultkey:').toString('base64')
   );
   const claims = JSON.parse(Buffer.from(auth.token.split('.')[1], 'base64url').toString());
@@ -212,10 +213,11 @@ const matrixKeepAlive = setInterval(() => {}, 30000);
       '--mount', `type=bind,src=${path.join(root, 'nakama/data')},dst=/nakama/data,readonly`,
       '--entrypoint', '/nakama/nakama', 'heroiclabs/nakama:3.24.2',
       '--name', 'c271mx', '--database.address', `postgres@${pg}:5432/nakama`,
-      '--socket.max_request_size_bytes', '33554432', ...(process.argv.includes('--audit-currency') ? ['--socket.write_timeout_ms', '120000'] : []), '--runtime.path', '/nakama/data', '--runtime.js_entrypoint', 'build/index.js',
+      '--socket.max_request_size_bytes', '33554432', ...(mobile || process.argv.includes('--audit-currency') ? ['--socket.write_timeout_ms', '120000'] : []), '--runtime.path', '/nakama/data', '--runtime.js_entrypoint', 'build/index.js',
       '--runtime.env', 'MULTI_SERVER_ENABLED=true',
       '--runtime.env', `CONFIG_ADMIN_USER_ID=${ADMIN_ID}`,
-      '--runtime.env', 'MONETIZATION_MODE=production',
+      ...(mobile ? ['--runtime.env', 'APP_ENVIRONMENT=develop', '--runtime.env', 'MONETIZATION_MODE=mock',
+        '--runtime.env', 'C381_LOCAL_SIMULATOR=true'] : ['--runtime.env', 'MONETIZATION_MODE=production']),
       '--session.encryption_key', 'c271mx-session-key',
       '--session.refresh_encryption_key', 'c271mx-refresh-key',
       '--session.token_expiry_sec', '3600',
@@ -256,12 +258,13 @@ const matrixKeepAlive = setInterval(() => {}, 30000);
       lock_repeat_gem_spend: false, legal_spend_lock_approved: false, block_repeat_gifts: false, checkout_mode: 'ALLOW_ALL', auto_suspend: false,
     };
 
-    if (process.argv.includes('--audit-currency')) {
+    if (mobile || process.argv.includes('--audit-currency')) {
       sql(fs.readFileSync(path.join(root,'migrations/378_c366_profession_skill_scaling.sql'),'utf8'));
       execFileSync('python',['-B',path.join(root,'nakama/seed_all.py')],{
         timeout:120000,env:{...process.env,NAKAMA_URL:base,NAKAMA_SEED_URL:'',NAKAMA_HTTP_KEY:HTTP_KEY,NAKAMA_SEED_TIMEOUT:'90'}});
       sql('UPDATE game_servers SET config_version=(SELECT MAX(config_version) FROM remote_config_releases)');
       await setActivePolicy({...defaultEnforce,mode:'observe'});
+      if (mobile) return await require('./c381_mobile.cjs')({sql,makeUser,seedChar,base,suffix,createOrderAndGrant,insertWalletAndLot,setActivePolicy,defaultEnforce});
       await require('./c271_currency_audit.cjs')({sql, makeUser, seedChar, createOrderAndGrant, sha256});
       return;
     }

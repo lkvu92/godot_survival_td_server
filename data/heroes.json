@@ -4212,7 +4212,7 @@
     "display_name": "Xích Vũ",
     "role": "Luyện Thể Sư",
     "element": "fire",
-    "description": "Đấu sĩ hệ Hỏa thuộc nghề Cường Công. Xích Vũ liên kích để tích Hỏa Ấn, phá giáp đối thủ và tăng sức mạnh cho đôi quyền. Đủ 25 ấn, kỹ năng kế tiếp giúp nàng hồi máu. Đủ 50 ấn, nàng tự động tung năm chưởng Hỏa Long.",
+    "description": "Đấu sĩ hệ Hỏa thuộc nghề Cường Công. Xích Vũ liên kích để tích Hỏa Ấn, phá giáp đối thủ và tăng sức mạnh cho đôi quyền. Đủ 35 ấn, kỹ năng kế tiếp giúp nàng hồi máu. Đủ 70 ấn, nàng tự động tung năm chưởng Hỏa Long.",
     "attributes": {
       "hp": 640,
       "atk": 36,

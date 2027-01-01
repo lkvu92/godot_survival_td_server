@@ -1,11 +1,12 @@
 # C310 Stat Engine V2
 
-Version 2.2.1 | ACTIVE | 2026-12-20
+Version 2.2.2 | ACTIVE | 2027-01-01
 
 ## Changelog
 
 | Version | Change |
 |---|---|
+| 2.2.2 | Campaign creep growth calibrated against catalog 154 at matching levels including difficulty overrides. HP/ATK/DEF targets for Arc 6-7 are +15/10/7.5%, Arc 8-9 +17.5/15/10%, Arc 10 +25/15/15%. Minimize maximum relative deviation per stat across spawned levels with fixed base and V2 curves, rounding growth to four decimals. Bosses unchanged. |
 | 2.2.1 | Increase authoritative ATK growth by 15% for Creep and 25% for Boss and Boss Special, rounded to four decimals. Keep base ATK, balance matrices, and Boss Season unchanged. |
 | 2.0.0 | Introduce a shadow evaluator for C238/C239, preserve authoritative V1 until P3 acceptance. |
 | 2.1.0 | Complete P3–P7 & P2.7: power budget & DEF/combat matrix calibration, Global Base/16 professions/75 mapped characters (`352`), separated combat roles & difficulty profiles, historical version provenance & NĐ 147 audit + slim `hero_inputs.leveling` snapshot packing (`353`), atomic coordinated cutover/rollback rehearsal (`c310_cutover.py`), Boss capture/aptitude/profession switch and 64-bit Season Boss contribution ledger (`354`). |

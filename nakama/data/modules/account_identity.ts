@@ -78,6 +78,8 @@ function identityBeforeUpdate(ctx:nkruntime.Context,_l:nkruntime.Logger,nk:nkrun
     return req;
 }
 function identityBeforeCustom(ctx:nkruntime.Context,logger:nkruntime.Logger,nk:nkruntime.Nakama,req:any):any {
+    if (String((req.account || {}).id || "").indexOf("c381:") === 0 && !mobileFixtureEnabled(ctx))
+        throw Error("Simulator identity disabled");
     if(String((req.account||{}).id||'').indexOf('c232:')===0)throw Error('Internal identity');
     return beforeSingleLogin(ctx,logger,nk,req);
 }

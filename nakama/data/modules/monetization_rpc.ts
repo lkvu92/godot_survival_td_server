@@ -187,7 +187,15 @@ function reserveDailyRewardClaim(nk: nkruntime.Nakama, userId: string, placement
     return null;
 }
 
+// Only a dedicated local test node can issue simulator orders. No client
+// request field selects the verifier or changes the environment.
+function mobileFixtureEnabled(ctx: nkruntime.Context): boolean {
+    return ctx.env.APP_ENVIRONMENT === "develop" && ctx.env.MONETIZATION_MODE === "mock"
+        && ctx.env.C381_LOCAL_SIMULATOR === "true";
+}
+
 function monetizationMode(ctx: nkruntime.Context): string {
+    if (mobileFixtureEnabled(ctx)) return "mock";
     const environment = String(ctx.env.APP_ENVIRONMENT || ctx.env.MONETIZATION_MODE || "develop").toLowerCase();
     if (environment === "production") return "production";
     if (environment === "mock") return "mock";
@@ -1025,7 +1033,7 @@ const createPurchaseOrder: nkruntime.RpcFunction = (ctx, _logger, nk, payload) =
     if (["android","ios"].indexOf(orderPlatform)<0) return monetizationError(400,"Unsupported purchase platform");
     // StoreKit verification is deliberately unavailable until a real provider is configured.
     // An iOS request must never enter the Android mock/Google validation path.
-    if (orderPlatform === "ios") return monetizationError(501,"App Store payment provider is not configured");
+    if (orderPlatform === "ios" && !mobileFixtureEnabled(ctx)) return monetizationError(501,"App Store payment provider is not configured");
     const productId = String(req.product_id || "");
     if (productId === 'monthly_card' || productId === 'weekly_card')
         return monetizationError(409, 'CARD_ENTITLEMENT_UNSUPPORTED');
@@ -1717,6 +1725,35 @@ const iapTrackPendingPurchase: nkruntime.RpcFunction = (ctx, _logger, nk, payloa
 // Platform-neutral boundary. Verifier selection is separate from gameplay fulfillment.
 // Adding StoreKit requires a real verifier and canonical transaction envelope here;
 // platform-specific code must never accept a client assertion that a purchase is valid.
+function claimLocalMobileOrder(ctx:nkruntime.Context, logger:nkruntime.Logger, nk:nkruntime.Nakama, req:any):string {
+    if (!mobileFixtureEnabled(ctx)) return monetizationError(403, "Simulator disabled");
+    const target = (nk as any).__characterContext;
+    const order = nk.sqlQuery("SELECT * FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2",
+        [String(req.purchase_order_id || ""), ctx.userId])[0];
+    if (!order || !target || order.vip_environment !== "mock" || order.platform !== req.platform ||
+        order.target_server_id !== target.serverId || Number(order.target_generation) !== target.generation)
+        return monetizationError(409, "Simulator order scope mismatch");
+    if (req.receipt === "c381:refunded" || req.receipt === "c381:revoked") {
+        const token = "mock:c381:" + order.platform + ":" + order.id;
+        const delivered = nk.sqlQuery(
+            "SELECT 1 FROM monetization_purchases WHERE purchase_order_id=$1 AND user_id=$2 AND purchase_token_hash=$3 AND target_server_id=$4 AND target_generation=$5",
+            [order.id, ctx.userId, token, target.serverId, target.generation]);
+        if (!delivered.length) return monetizationError(409, "No simulator delivery");
+        nk.sqlQuery("SELECT void_store_purchase($1)", [token]);
+        return JSON.stringify({status:"success", data:buildMonetizationResponse(nk,ctx.userId,"mock")});
+    }
+    if (order.status !== "pending" && order.status !== "fulfilled")
+        return monetizationError(409, "Inactive simulator order");
+    // The test store issues one immutable transaction per order. A client
+    // cannot supply quantity, product, user ID, transaction ID or rewards.
+    if (req.receipt !== "c381:purchased") return monetizationError(422, "Unverified simulator receipt");
+    return fulfillVerifiedStoreOrder(ctx, logger, nk, order, {
+        platform:order.platform, productId:order.product_id, storeProductId:order.store_product_id,
+        transactionId:"c381:" + order.platform + ":" + order.id, seenBefore:order.status === "fulfilled",
+        receiptOwner:ctx.userId, tokenHash:"", mode:"mock", verifiedQuantity:1
+    });
+}
+
 const iapClaim: nkruntime.RpcFunction = (ctx,logger,nk,payload)=>{
     if(!ctx.userId)return monetizationError(401,"Authentication required");
     let req:any;try{req=JSON.parse(payload||"{}");}catch(_e){return monetizationError(400,"Invalid JSON");}
@@ -1726,6 +1763,8 @@ const iapClaim: nkruntime.RpcFunction = (ctx,logger,nk,payload)=>{
     const rows=nk.sqlQuery("SELECT platform FROM monetization_purchase_orders WHERE id=$1 AND user_id=$2",[String(req.purchase_order_id||""),ctx.userId]);
     if(!rows.length)return monetizationError(404,"Purchase order not found");
     if(String(rows[0].platform||"android")!==platform)return monetizationError(409,"Purchase platform does not match order");
+    if (mobileFixtureEnabled(ctx) && (platform === "ios" || String(req.receipt || "").indexOf("c381:") === 0))
+        return claimLocalMobileOrder(ctx,logger,nk,req);
     if(platform==="ios")return monetizationError(501,"App Store payment provider is not configured");
     return iapGoogleClaim(ctx,logger,nk,payload);
 };

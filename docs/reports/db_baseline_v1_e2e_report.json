@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-31T06:30:22.240486+00:00",
+  "started_at": "2027-01-01T11:37:19.022021+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -19,8 +19,8 @@
           "changed": 0
         },
         "columns": {
-          "ref": 2038,
-          "target": 2038,
+          "ref": 2039,
+          "target": 2039,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -47,22 +47,22 @@
           "changed": 0
         },
         "functions": {
-          "ref": 267,
-          "target": 267,
+          "ref": 268,
+          "target": 268,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "triggers": {
-          "ref": 51,
-          "target": 51,
+          "ref": 54,
+          "target": 54,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "grants": {
-          "ref": 936,
-          "target": 936,
+          "ref": 938,
+          "target": 938,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -93,16 +93,16 @@
         "lang_module_max_version": 1,
         "lang_bundle_max_version": 1,
         "content_release_count": 1,
-        "content_release_active": "rel_1_1_8ce90dfd",
+        "content_release_active": "rel_1_1_3185d59d",
         "content_release_header_ready": true,
         "framework_version": "1",
         "runtime_version": "1",
         "release_content_version": "1",
         "static_catalog_version": 1,
         "trial_tower_releases_count": 1,
-        "trial_tower_release_id": "rel_1_1_8ce90dfd",
+        "trial_tower_release_id": "rel_1_1_3185d59d",
         "trial_tower_draft_revision": 1,
-        "trial_tower_draft_base": "rel_1_1_8ce90dfd",
+        "trial_tower_draft_base": "rel_1_1_3185d59d",
         "gift_codes_count": 2,
         "test_gift_codes_count": 0,
         "refund_policy_v1_observe": true,
@@ -117,13 +117,13 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-31T06:31:50.460796+00:00",
+        "anchor_utc": "2027-01-01T11:39:15.621299+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-31",
+        "anchor_vn_date": "2027-01-01",
         "weekly_period_id": null,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2026-12-31T06:31:50.469009+00:00"
+          "anchor_utc": "2027-01-01T11:39:15.655036+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
@@ -134,13 +134,13 @@
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2026-12-31T06:31:51.205347+00:00",
+        "anchor_utc": "2027-01-01T11:39:16.90397+00:00",
         "generation": 1,
-        "anchor_vn_date": "2026-12-31",
+        "anchor_vn_date": "2027-01-01",
         "weekly_period_id": 1798416000,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2026-12-31T06:31:51.205347+00:00"
+          "anchor_utc": "2027-01-01T11:39:16.90397+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
@@ -159,7 +159,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2026-12-31T06:31:50.460796+00:00"
+        "opens_at": "2027-01-01T11:39:15.621299+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -237,46 +237,60 @@
         "http": 200,
         "status": "ok",
         "config_version": 1,
-        "release_id": "rel_1_1_8ce90dfd"
+        "release_id": "rel_1_1_3185d59d"
       },
       "load_player_profile": {
         "http": 200,
         "has_profile": true,
         "heroes_count": 10,
         "config_version": 1,
-        "daily_rewards_date": "2026-12-31"
+        "daily_rewards_date": "2027-01-01"
       },
       "daily_checkin_status": {
         "http": 200,
         "success": true,
         "active": true,
-        "vn_today": "2026-12-31",
+        "vn_today": "2027-01-01",
         "campaign_id": "server_month_1_v1",
         "today_day": 1,
-        "started_at_vn": "2026-12-31T00:00:00+07:00",
+        "started_at_vn": "2027-01-01T00:00:00+07:00",
         "duration_days": 30,
-        "ends_at_vn": "2027-01-30T00:00:00+07:00"
+        "ends_at_vn": "2027-01-31T00:00:00+07:00"
       },
       "event_list": {
         "http": 200,
         "success": true,
-        "active_count": 5,
-        "upcoming_count": 2,
+        "active_count": 7,
+        "upcoming_count": 0,
         "config_version": 1,
         "active_events": [
+          {
+            "event_id": "weekly_element_upgrade_v1",
+            "starts_at_ms": 1798736400000,
+            "ends_at_ms": 1798995540000,
+            "starts_vn": "2027-01-01 00:00",
+            "ends_vn": "2027-01-03 23:59"
+          },
+          {
+            "event_id": "weekly_talisman_enhance_v1",
+            "starts_at_ms": 1798736400000,
+            "ends_at_ms": 1798995540000,
+            "starts_vn": "2027-01-01 00:00",
+            "ends_vn": "2027-01-03 23:59"
+          },
+          {
+            "event_id": "daily_assigned_stage",
+            "starts_at_ms": 1798736400000,
+            "ends_at_ms": 1798822800000,
+            "starts_vn": "2027-01-01 00:00",
+            "ends_vn": "2027-01-02 00:00"
+          },
           {
             "event_id": "weekly_rune_hunt_v1",
             "starts_at_ms": 1798650000000,
             "ends_at_ms": 1798995540000,
             "starts_vn": "2026-12-31 00:00",
             "ends_vn": "2027-01-03 23:59"
-          },
-          {
-            "event_id": "daily_assigned_stage",
-            "starts_at_ms": 1798650000000,
-            "ends_at_ms": 1798736400000,
-            "starts_vn": "2026-12-31 00:00",
-            "ends_vn": "2027-01-01 00:00"
           },
           {
             "event_id": "weekly_adventurer_v1",
@@ -300,19 +314,10 @@
             "ends_vn": "2027-01-04 00:00"
           }
         ],
-        "upcoming_events": [
-          {
-            "event_id": "weekly_element_upgrade_v1",
-            "starts_vn": "2027-01-01 00:00"
-          },
-          {
-            "event_id": "weekly_talisman_enhance_v1",
-            "starts_vn": "2027-01-01 00:00"
-          }
-        ]
+        "upcoming_events": []
       }
     }
   },
   "ok": true,
-  "finished_at": "2026-12-31T06:31:53.869032+00:00"
+  "finished_at": "2027-01-01T11:39:20.473314+00:00"
 }

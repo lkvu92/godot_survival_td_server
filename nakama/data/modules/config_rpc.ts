@@ -444,6 +444,17 @@ function compareVersions(left: string, right: string): number {
 }
 
 // Shared by bootstrap, legacy gameplay handlers and individually gated RPCs.
+// Old snapshots share one version policy. Never mutate a cached release.
+function mobileVersionPolicy(system: any, platform: string): any {
+    if (!system || platform !== "ios") return system;
+    const min = system.ios_min_app_version;
+    const latest = system.ios_latest_app_version;
+    if (min === undefined && latest === undefined) return system;
+    const valid = (v: unknown) => typeof v === "string" && /^\d+\.\d+\.\d+$/.test(v);
+    if (!valid(min) || !valid(latest) || compareVersions(min, latest) > 0) return null;
+    return {min_app_version:min, latest_app_version:latest, store_urls:system.store_urls};
+}
+
 function releaseStoreUrl(config: any, platform: string, fallback: string): string {
     const urls = config && config.system && config.system.store_urls;
     if (urls && typeof urls[platform] === "string") return urls[platform];
@@ -456,7 +467,7 @@ function requireCurrentAppVersion(nk: nkruntime.Nakama, payload: string): string
     if (!request || typeof request !== "object" || Array.isArray(request))
         return JSON.stringify({success:false,status:"error",code:400,message:"Invalid request"});
     const active = getActiveRemoteConfig(nk);
-    const system = active.config && active.config.system;
+    const system = mobileVersionPolicy(active.config && active.config.system, String(request.platform || "").toLowerCase());
     if (!active.version || !system || !/^\d+\.\d+\.\d+$/.test(String(system.min_app_version)) || !/^\d+\.\d+\.\d+$/.test(String(system.latest_app_version)))
         return JSON.stringify({success:false,status:"error",code:503,reason:"CONFIG_UNAVAILABLE",message:"No valid published app-version policy"});
     const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
@@ -504,6 +515,14 @@ const getConfigBootstrap: nkruntime.RpcFunction = (
     const snapshot=parseJsonb(row.snapshot)||{};
     if (snapshot.system && typeof snapshot.system === "object") {
         delete snapshot.system.leaderboard_rewards;
+    }
+    if (platform === "ios" && snapshot.system) {
+        const policy = mobileVersionPolicy(snapshot.system, platform);
+        if (!policy) return JSON.stringify({status:"error",code:503,reason:"CONFIG_UNAVAILABLE"});
+        if (snapshot.system.ios_min_app_version !== undefined) {
+            row.min_app_version = policy.min_app_version;
+            row.latest_app_version = policy.latest_app_version;
+        }
     }
     row.store_url=releaseStoreUrl(snapshot, platform, String(row.store_url || ""));
     const appVersion = typeof request.app_version === "string" && /^\d+\.\d+\.\d+$/.test(request.app_version) ? request.app_version : "0.0.0";
@@ -750,6 +769,10 @@ function validateReleaseSnapshot(nk:nkruntime.Nakama,snapshot:any):string|null {
     catch(_error){return JSON.stringify({status:"error",code:422,message:"Missing or invalid system.feature_unlocks / realm_milestones"});}
     if (snapshot.system.store_urls?.android && snapshot.system.store_urls.android !== "https://play.google.com/store/apps/details?id=vn.lkvu92.survivaltd")
         return JSON.stringify({status:"error",code:422,message:"Invalid Google Play URL"});
+    const iosUrl = snapshot.system.store_urls && snapshot.system.store_urls.ios;
+    if (!mobileVersionPolicy(snapshot.system, "ios") || (iosUrl && (typeof iosUrl !== "string" || iosUrl.indexOf("https://apps.apple.com/") !== 0))) {
+        return JSON.stringify({status:"error",code:422,message:"Invalid iOS versions or App Store URL"});
+    }
     const minVersion = String(snapshot.system.min_app_version || "");
     try{staminaConfigValue(snapshot.system);}catch(_){return JSON.stringify({status:"error",code:422,message:"Invalid stamina settings"});}
     if(snapshot.system.campaign_wave_pressure!==undefined && !validCampaignWavePressure(snapshot.system.campaign_wave_pressure))

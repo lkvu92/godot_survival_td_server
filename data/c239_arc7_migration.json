@@ -627,7 +627,7 @@
       "profession_id": "balanced",
       "base_attributes": {
         "hp": 680,
-        "atk": 38,
+        "atk": 41.99,
         "def": 22,
         "crit_rate": 0,
         "move_speed": 278.6922,
@@ -639,9 +639,9 @@
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 344.8263,
-        "atk": 7.9418,
-        "def": 4.1114,
+        "hp": 397.9977,
+        "atk": 9.7128,
+        "def": 4.4431,
         "move_speed": 0.0003,
         "attack_range": 0,
         "attack_speed": 0.0003
@@ -1273,7 +1273,7 @@
       "profession_id": "warrior",
       "base_attributes": {
         "hp": 550,
-        "atk": 50,
+        "atk": 55.25,
         "def": 15,
         "crit_rate": 0,
         "move_speed": 231.1755,
@@ -1285,9 +1285,9 @@
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 156.3583,
-        "atk": 18.0714,
-        "def": 1.1502,
+        "hp": 180.9823,
+        "atk": 22.0442,
+        "def": 1.2524,
         "move_speed": 0.0008,
         "attack_range": 0,
         "attack_speed": 0.0008
@@ -1919,7 +1919,7 @@
       "profession_id": "balanced",
       "base_attributes": {
         "hp": 680,
-        "atk": 38,
+        "atk": 41.99,
         "def": 22,
         "crit_rate": 0,
         "move_speed": 258.0482,
@@ -1931,9 +1931,9 @@
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 317.844,
-        "atk": 7.2961,
-        "def": 3.7771,
+        "hp": 366.968,
+        "atk": 8.928,
+        "def": 4.0838,
         "move_speed": 0.0002,
         "attack_range": 0,
         "attack_speed": 0.0002
@@ -2565,7 +2565,7 @@
       "profession_id": "ranger",
       "base_attributes": {
         "hp": 500,
-        "atk": 56,
+        "atk": 61.88,
         "def": 13,
         "crit_rate": 0,
         "move_speed": 191.4768,
@@ -2577,9 +2577,9 @@
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 178.3147,
-        "atk": 8.6833,
-        "def": 5.6092,
+        "hp": 206.126,
+        "atk": 10.6422,
+        "def": 6.0437,
         "move_speed": 0.0005,
         "attack_range": 0,
         "attack_speed": 0.0005
@@ -3211,7 +3211,7 @@
       "profession_id": "warrior",
       "base_attributes": {
         "hp": 550,
-        "atk": 50,
+        "atk": 55.25,
         "def": 15,
         "crit_rate": 0,
         "move_speed": 249.6697,
@@ -3223,9 +3223,9 @@
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 170.1244,
-        "atk": 19.5986,
-        "def": 1.2644,
+        "hp": 196.8134,
+        "atk": 23.9005,
+        "def": 1.3752,
         "move_speed": 0.001,
         "attack_range": 0,
         "attack_speed": 0.001
@@ -3857,7 +3857,7 @@
       "profession_id": "ranger",
       "base_attributes": {
         "hp": 500,
-        "atk": 56,
+        "atk": 61.88,
         "def": 13,
         "crit_rate": 0,
         "move_speed": 177.2932,
@@ -3869,9 +3869,9 @@
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 164.0472,
-        "atk": 7.9562,
-        "def": 5.1761,
+        "hp": 189.7183,
+        "atk": 9.7584,
+        "def": 5.5781,
         "move_speed": 0.0003,
         "attack_range": 0,
         "attack_speed": 0.0003
@@ -4503,7 +4503,7 @@
       "profession_id": "tanker",
       "base_attributes": {
         "hp": 820,
-        "atk": 28,
+        "atk": 30.94,
         "def": 32,
         "crit_rate": 0,
         "move_speed": 227.257,
@@ -4515,9 +4515,9 @@
       },
       "formula_version": 2,
       "growth_per_level": {
-        "hp": 817.808,
-        "atk": 11.838,
-        "def": 16.4628,
+        "hp": 942.2252,
+        "atk": 14.433,
+        "def": 17.7316,
         "move_speed": 0.0008,
         "attack_range": 0,
         "attack_speed": 0.0008

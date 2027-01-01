@@ -937,6 +937,48 @@ function seasonBossBudgetV2(expectedDamagePerAttempt: number, expectedPlayers: n
     const raw = Math.round(expectedDamagePerAttempt * expectedPlayers * attemptsPerPlayer * difficultyFactor);
     return Number.isSafeInteger(raw) && raw >= 1 ? raw : -1;
 }
+// C382. Keep old releases valid. A movement profile must belong to the
+// executor that understands it, never a boss or an unrelated skill.
+function validCreepSkillAI(skill:any, params?:any):boolean {
+    const ai = params ? params.ai : skill.ai;
+    if (ai === undefined) return true;
+    if (!ai || typeof ai !== "object" || Array.isArray(ai) || ai.version !== 1 || typeof ai.opening !== "boolean") return false;
+    if (params && [3,4,5].includes(params.schema_version)) {
+        const kinds:Record<number,string[]> = {
+            3:["web","spore","heal_allies","root_shot"],
+            4:["dash","vent","front_guard","piercing_shot"],
+            5:["dash","gravity_orb","quake","stone_shell"]
+        };
+        const g=params.geometry || {};
+        const limit=params.behaviour==="web" ? 500 : params.trigger?.range ?? g.range ?? g.length ?? g.radius;
+        return kinds[params.schema_version].includes(params.behaviour) && ai.opening === true &&
+            Number.isFinite(ai.range) && ai.range > (params.trigger?.min_range ?? 0) && ai.range <= limit;
+    }
+    const actions:Record<string,string> = params?.schema_version === 7 ? {
+        heavy_fist:"jump", claw_charge:"step", charge_shot:"pierce", flank_dash:"charge", armored_dash:"charge",
+        blood_pounce:"dash", hunt_roar:"attack", poison_pool:"attack", tail_sweep:"attack", outer_ring:"attack",
+        claw_marks:"attack", bone_split:"attack", return_dash:"dash", rhino_ring:"attack"
+    } : params?.schema_version === 9 ? {
+        "GT-1":"jump", "WK-1":"dash", "WK-2":"attack", "AS-1":"attack", "AS-2":"pierce",
+        "AS-3":"teleport", "MG-1":"attack", "MG-2":"attack"
+    } : !params && skill.kind === "area" ? {
+        arc8_ma_tuong_s1:"charge", arc8_ma_linh_ha_s1:"dash", arc8_ma_linh_trung_s1:"step",
+        arc8_ma_linh_thuong_s1:"pierce", arc8_ma_thong_linh_s1:"pierce"
+    } : {};
+    const key = params ? params.recipe : skill.id;
+    if (!Object.prototype.hasOwnProperty.call(actions,key) || ai.action !== actions[key]) return false;
+    if (params?.schema_version === 9 && (!Array.isArray(params.events) || !params.events.length)) return false;
+    if (params?.schema_version === 7 && (ai.action === "step" || ai.action === "jump") &&
+        !(ai.duration <= params.timeline?.[0]?.release)) return false;
+    for (const field of ["distance","duration","min_range"]) {
+        if (!Number.isFinite(ai[field]) || ai[field] < 0 || ai[field] > (field === "duration" ? 3 : 500)) return false;
+    }
+    if (ai.action === "attack" || ai.action === "pierce") return ai.distance === 0 && ai.duration === 0 && ai.min_range === 0;
+    if (!params && (!Array.isArray(skill.cast_events) || !skill.cast_events.length ||
+        skill.cast_events.some((event:any)=>!(ai.duration <= event?.release_at)))) return false;
+    return ai.distance > 0 && ai.duration > 0 && ai.min_range < (params ? 500 : Math.min(...skill.levels.map((level:any)=>level?.range)));
+}
+
 function validateEnemyFrameworkCatalog(value: any): string {
     const object = (v:any):boolean => !!v && typeof v === "object" && !Array.isArray(v);
     const nonnegative = (v:any):boolean => typeof v === "number" && Number.isFinite(v) && v >= 0;
@@ -985,10 +1027,13 @@ function validateEnemyFrameworkCatalog(value: any): string {
     for (const id of Object.keys(value.skill_atlas)) {
         const skill = value.skill_atlas[id], seen:{[key:string]:boolean}={};
         if (!object(skill) || skill.id !== id || elements.indexOf(skill.element) < 0 || ["direct","area","max_hp","native"].indexOf(skill.kind) < 0 || !Array.isArray(skill.levels) || !skill.levels.length) return "Invalid shared skill";
+        if (!validCreepSkillAI(skill)) return "Invalid creep skill AI: " + id;
         if (skill.cast_events !== undefined && !validLockedEnemyCast(skill)) return "Invalid locked cast geometry: " + id;
         for (const level of skill.levels) {
             if (!object(level) || !Number.isInteger(level.level) || level.level < 1 || seen[level.level]) return "Invalid skill level";
             seen[level.level] = true;
+            if (level.ai !== undefined || (level.payload?.params?.ai !== undefined &&
+                (skill.kind !== "native" || !validCreepSkillAI(skill, level.payload.params)))) return "Invalid creep level AI: " + id;
             if (level.cast_events !== undefined) return "Locked cast geometry must be defined on the skill: " + id;
             if (skill.kind === "native") {
                 if (!validNativeSkillPayload(skill,level.payload)) return "Invalid native skill payload";

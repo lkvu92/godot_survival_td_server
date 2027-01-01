@@ -6,6 +6,30 @@ Thư mục này là **Single Source of Truth** cho quy trình quản lý schema,
 
 ---
 
+<a id="c382-c383"></a>
+## C382 và C383 · Migration dữ liệu kỹ năng creep
+
+Đọc [C382](../docs/contracts/C382_CREEP_AI.md) và [C383](../docs/contracts/C383_EARLY_CREEP_AI.md) trước khi phát hành. Cả hai thay đổi nội dung catalog, giữ nguyên schema. Lệnh `migrate` chỉ cập nhật schema. Bản sửa AoE, làm chậm và thời điểm hiệu ứng cần client mới.
+
+**DB dev đang chạy** — Sao lưu DB và build Nakama với validator mới. Từ thư mục gốc workspace, chạy từng cặp lệnh theo thứ tự. Xem số thay đổi ở lần chạy thử trước khi áp dụng. Dừng nếu có lỗi hoặc bản nháp khác với release đang dùng.
+
+```powershell
+node server/tools/apply_c382_local.cjs
+node server/tools/apply_c382_local.cjs --apply
+node server/tools/apply_c383_local.cjs
+node server/tools/apply_c383_local.cjs --apply
+```
+
+Hai script chỉ hỗ trợ Docker dev trên loopback. Mỗi bước publish riêng và kiểm tra lại V4. Nếu bước sau lỗi, kiểm tra release hiện hành trước khi chạy lại. Giữ các bản sao trong `tmp/c382-backup-*.json` và `tmp/c383-backup-*.json`. Khi chạy thử lại sau khi hoàn tất, số skill và template cần cập nhật đều bằng 0.
+
+**DB trắng** — Chạy `migrate` rồi `seed` theo quy trình bên dưới. Snapshot nguồn catalog 155, config 142, `rel_142_155_3185d59d` được chuẩn hóa thành 1/1, `rel_1_1_3185d59d`. Seed có 299 enemy skill, trong đó 66 thuộc C382 Arc 7, 5 Arc 8, 8 Thiên Ma và 12 thuộc C383 Arc 3–5 có cấu hình AI. C310 v2.2.2 điều chỉnh growth HP/ATK/DEF cho 35 creep Arc 6–10, giữ nguyên Boss và chỉ số gốc trên DB.
+
+**Kiểm tra sau publish hoặc seed** — Thay tên container và DB theo đích. Script [kiểm tra](checks/c383_creep_ai.sql) chỉ đọc, đối chiếu framework, số skill AI và nội dung skill/loadout trong V4.
+
+```powershell
+Get-Content server/db/checks/c383_creep_ai.sql -Raw | docker exec -i ttl-data-dev-postgres-1 psql -U nakama -d nakama -v ON_ERROR_STOP=1
+```
+
 ## 1. Cấu trúc thư mục
 
 Khi tạo DB trắng, `snapshot-init` chuẩn hóa cả `game_config.progression.enemy_framework.catalog_version` thành chuỗi `"1"` trước khi đặt lại `static_catalog_version`. Các bước `seed` và `diff-data` kiểm tra phiên bản này cùng phiên bản runtime và content release. Khi so sánh bảng `game_config`, công cụ chỉ quy đổi trường phiên bản nhúng đó. Xem [diễn tập C311](../../infra/23_C311_VPS_REHEARSAL.md) để kiểm tra thêm RPC vào trận.

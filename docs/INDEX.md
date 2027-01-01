@@ -1,3 +1,4 @@
+- [C383 Arc 3-5 creep openers](contracts/C383_EARLY_CREEP_AI.md) v1.0.0
 - [C370 Bạch Thanh S1–S4 và Lĩnh Vực](contracts/C370_HERO10_S1.md) v1.3.0 ACTIVE
 - [C369 Hero 7: Linh Cơ (Khôi Lỗi Sư · Hệ Thổ)](contracts/C369_HERO7_LINH_CO.md) v1.0.0 ACTIVE: `hero_7` nghề `khoi_loi_su`, hệ `earth`, giá 5,500 Gem & Lv.50, bộ chiêu S0–S4, triệu hồi targetable `HeroSummonActor`, Lĩnh Vực `domain_hero_7` nhịp 2.0s kèm trần phá giáp Special/Season Boss.
 
@@ -12,7 +13,7 @@
 - [C121 v1.6.2 Android release verification and lore packaging](contracts/C121_ONLINE_ONLY_CONFIG.md)
 - [C318 Hero Domain System (Lĩnh Vực)](contracts/C318_HERO_DOMAIN_SYSTEM.md) v1.0.2 (IN_PROGRESS): mở khóa User/Hero Lv.70, 30 cấp / 3 tầng, vật phẩm `domain_stone` & `domain_enhance_charm`, Pity `7.5%` cấp 30; **M1 Backend & M2 Client Core hoàn tất** (`DomainCombatController`, Clash Áp chế, `C308` verifier & Godot compile PASS).
 - [C311 Full Talisman Overhaul](contracts/C311_TALISMAN_OVERHAUL.md) v1.2.0 (ACTIVE): passive `%` stats, `spirit` amplification, `damage_scaling` multi-stat + Boss cap, Option A alignments, 9-sheet shared VFX pack, redesigned `c311_v2/` + `#18/#24/#27` (`1200×1200`) sheets, and multi-wave/shockwave upgrades across all 30 talismans.
-- [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.1
+- [C310 Stat Engine V2](contracts/C310_STAT_ENGINE_V2.md) v2.2.2
 
 - [C239 v1.10.0 · Arc 1–6 creep balance, seed and migration 388](reports/C239_ARC_BALANCE_388.md)
 - [C239 species migration](contracts/C239_LEVELLED_ENEMY_FRAMEWORK.md) v1.10.1
@@ -584,3 +585,6 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 - [C377_PLAYER_ACTION_PROCESSES 1.1.0](contracts/C377_PLAYER_ACTION_PROCESSES.md)
 
 - [C378_EFFECT_PRIORITY 1.1.1](contracts/C378_EFFECT_PRIORITY.md)
+
+- [C381 Mobile simulator](contracts/C381_MOBILE_SIMULATOR.md) v1.0.0 ACTIVE
+- [C382 Creep AI](contracts/C382_CREEP_AI.md) v1.0.0 ACTIVE

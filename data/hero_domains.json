@@ -724,7 +724,7 @@
       "domain_id": "domain_hero_9",
       "display_name": "Xích Luyện Hồng Lô",
       "element": "fire",
-      "description": "Hỏa văn Xích Luyện Hồng Lô mở dưới chân Xích Vũ: mỗi 2 giây mục tiêu trong phạm vi bị kích nổ gây sát thương Hỏa, tích 1 Hỏa Ấn và bị thiêu đốt. Tầng II phá giáp kẻ địch, tầng III tự động phát động Chấn Địa Kình mỗi 4 giây.",
+      "description": "Hỏa văn Xích Luyện Hồng Lô mở dưới chân Xích Vũ: mỗi 2 giây mục tiêu trong phạm vi bị kích nổ gây sát thương Hỏa, tích 1 Hỏa Ấn (2 ấn với Tướng/Boss) và bị thiêu đốt. Tầng II phá giáp kẻ địch, tầng III tự động phát động Chấn Địa Kình mỗi 4 giây.",
       "self_stats": {
         "min_lv1": {
           "hp_pct": 5,
@@ -742,7 +742,7 @@
       "tier_effects": {
         "tier_1": {
           "title": "Sơ Ngộ Ý Cảnh · Hỏa Bạo Tích Ấn",
-          "summary": "Mỗi 2 giây mục tiêu trong phạm vi bị kích nổ gây 38%→64% công kích hệ Hỏa, tích 1 Hỏa Ấn và thiêu đốt mục tiêu trong 3 giây.",
+          "summary": "Mỗi 2 giây mục tiêu trong phạm vi bị kích nổ gây 38%→64% công kích hệ Hỏa, tích 1 Hỏa Ấn (2 ấn với Tướng/Boss) và thiêu đốt mục tiêu trong 3 giây.",
           "pulse_interval_sec": 2,
           "pulse_damage_pct_min": 38,
           "pulse_damage_pct_max": 64,

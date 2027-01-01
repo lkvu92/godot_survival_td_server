@@ -26649,8 +26649,8 @@
       {
         "level": 1,
         "stats": {
-          "damage_pct": 62,
-          "heavy_mult": 1.45,
+          "damage_pct": 35,
+          "heavy_mult": 1.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26659,13 +26659,13 @@
         },
         "effects": [],
         "description_rows": [
-          "3-hit fire fist combo (62% / 62% / 90% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal",
+          "3-hit fire fist combo (35% / 35% / 52.5% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
-          "Hai quyền đầu gây 62% sát thương mỗi quyền. Trọng quyền gây 89.9% sát thương Hỏa.",
+          "Hai quyền đầu gây 35% sát thương mỗi quyền. Trọng quyền gây 52.5% sát thương Hỏa.",
           "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
@@ -26679,8 +26679,8 @@
       {
         "level": 2,
         "stats": {
-          "damage_pct": 74,
-          "heavy_mult": 1.45,
+          "damage_pct": 39,
+          "heavy_mult": 1.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26689,13 +26689,13 @@
         },
         "effects": [],
         "description_rows": [
-          "3-hit fire fist combo (74% / 74% / 107% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal",
+          "3-hit fire fist combo (39% / 39% / 58.5% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
-          "Hai quyền đầu gây 74% sát thương mỗi quyền. Trọng quyền gây 107.3% sát thương Hỏa.",
+          "Hai quyền đầu gây 39% sát thương mỗi quyền. Trọng quyền gây 58.5% sát thương Hỏa.",
           "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
@@ -26709,8 +26709,8 @@
       {
         "level": 3,
         "stats": {
-          "damage_pct": 86,
-          "heavy_mult": 1.45,
+          "damage_pct": 42,
+          "heavy_mult": 1.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26719,13 +26719,13 @@
         },
         "effects": [],
         "description_rows": [
-          "3-hit fire fist combo (86% / 86% / 125% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal",
+          "3-hit fire fist combo (42% / 42% / 63% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
-          "Hai quyền đầu gây 86% sát thương mỗi quyền. Trọng quyền gây 124.7% sát thương Hỏa.",
+          "Hai quyền đầu gây 42% sát thương mỗi quyền. Trọng quyền gây 63% sát thương Hỏa.",
           "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
@@ -26739,8 +26739,8 @@
       {
         "level": 4,
         "stats": {
-          "damage_pct": 98,
-          "heavy_mult": 1.45,
+          "damage_pct": 46,
+          "heavy_mult": 1.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26749,13 +26749,13 @@
         },
         "effects": [],
         "description_rows": [
-          "3-hit fire fist combo (98% / 98% / 142% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal",
+          "3-hit fire fist combo (46% / 46% / 69% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
-          "Hai quyền đầu gây 98% sát thương mỗi quyền. Trọng quyền gây 142.1% sát thương Hỏa.",
+          "Hai quyền đầu gây 46% sát thương mỗi quyền. Trọng quyền gây 69% sát thương Hỏa.",
           "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
@@ -26769,8 +26769,8 @@
       {
         "level": 5,
         "stats": {
-          "damage_pct": 112,
-          "heavy_mult": 1.45,
+          "damage_pct": 50,
+          "heavy_mult": 1.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26779,13 +26779,13 @@
         },
         "effects": [],
         "description_rows": [
-          "3-hit fire fist combo (112% / 112% / 162% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal",
+          "3-hit fire fist combo (50% / 50% / 75% skill power) in 360x85 corridor",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
-          "Hai quyền đầu gây 112% sát thương mỗi quyền. Trọng quyền gây 162.4% sát thương Hỏa.",
+          "Hai quyền đầu gây 50% sát thương mỗi quyền. Trọng quyền gây 75% sát thương Hỏa.",
           "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
@@ -26870,7 +26870,7 @@
         "description_rows": [
           "Summon Crimson Dragon zone (R=220) pulsing 6 waves every 0.3s for 36% Fire skill power",
           "Applies 40% Slow for 2.0s",
-          "Each hit enemy grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 9.0s",
           "Area damage bypasses enemy shields."
         ],
@@ -26903,7 +26903,7 @@
         "description_rows": [
           "Summon Crimson Dragon zone (R=220) pulsing 6 waves every 0.3s for 42% Fire skill power",
           "Applies 40% Slow for 2.0s",
-          "Each hit enemy grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 9.0s",
           "Area damage bypasses enemy shields."
         ],
@@ -26936,7 +26936,7 @@
         "description_rows": [
           "Summon Crimson Dragon zone (R=220) pulsing 7 waves every 0.3s for 48% Fire skill power",
           "Applies 40% Slow for 2.0s",
-          "Each hit enemy grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 9.0s",
           "Area damage bypasses enemy shields."
         ],
@@ -26969,7 +26969,7 @@
         "description_rows": [
           "Summon Crimson Dragon zone (R=220) pulsing 7 waves every 0.3s for 55% Fire skill power",
           "Applies 40% Slow for 2.0s",
-          "Each hit enemy grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 9.0s",
           "Area damage bypasses enemy shields."
         ],
@@ -27002,7 +27002,7 @@
         "description_rows": [
           "Summon Crimson Dragon zone (R=220) pulsing 8 waves every 0.3s for 62% Fire skill power",
           "Applies 40% Slow for 2.0s",
-          "Each hit enemy grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 9.0s",
           "Area damage bypasses enemy shields."
         ],
@@ -27042,8 +27042,8 @@
     "deployment": {
       "type": "passive_proc"
     },
-    "description": "Mỗi đòn liên kích trúng địch tích 1 Hỏa Ấn, tối đa 50. Mỗi ấn giảm 1% DEF mục tiêu (tối đa 50%, riêng Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh (tối đa 100). Sau 4 giây không tích thêm, toàn bộ ấn biến mất. Đủ 25 ấn, kỹ năng kế tiếp hồi máu bằng 5/6/7/8/10% tổng sát thương thực tế theo cấp kỹ năng. Đủ 50 ấn, Xích Vũ tự động tung 5 chưởng Hỏa Long, cách nhau 0,3 giây. Mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1). Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái.",
-    "ui_description": "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm. Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái.",
+    "description": "Mỗi đòn liên kích trúng địch tích 1 Hỏa Ấn (x2 với mục tiêu khác quái thường như Tướng, Boss), tối đa 70. Mỗi ấn giảm 1% DEF mục tiêu (tối đa 50%, riêng Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh (tối đa 100). Sau 4 giây không tích thêm, toàn bộ ấn biến mất. Đủ 35 ấn, kỹ năng kế tiếp hồi máu bằng 5/6/7/8/10% tổng sát thương thực tế theo cấp kỹ năng. Đủ 70 ấn, Xích Vũ tự động tung 5 chưởng Hỏa Long, cách nhau 0,3 giây. Mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+    "ui_description": "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Kỹ năng trúng Tướng/Boss nhận x2 Hỏa Ấn. Mất hết ấn sau 4 giây không tích thêm.",
     "vfx_frames": [
       "hero_9_vfx_k",
       "hero_9_vfx_j",
@@ -27077,7 +27077,7 @@
       {
         "level": 1,
         "stats": {
-          "max_stacks": 50,
+          "max_stacks": 70,
           "timeout_sec": 4.0,
           "def_shred_per_stack": 0.01,
           "def_shred_cap": 0.5,
@@ -27086,26 +27086,27 @@
           "atk_pct_cap": 0.25,
           "spd_per_stack": 2.0,
           "spd_cap": 100.0,
-          "heal_threshold": 25,
+          "heal_threshold": 35,
           "heal_ratio": 0.05,
-          "dragon_threshold": 50,
+          "dragon_threshold": 70,
           "dragon_count": 5,
           "dragon_interval": 0.3,
           "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
-          "dragon_width": 260
+          "dragon_width": 260,
+          "non_creep_seal_mult": 2
         },
         "effects": [],
         "description_rows": [
-          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
-          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
-          "25 Seals: next skill heals 5% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
+          "Each direct combo hit grants +1 Fire Seal (x2 vs non-creep targets like Hero/Boss; max 70, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25% scaled by C369 tier), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "35 Seals: next skill heals 5% of total actual damage",
+          "70 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 5% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
-          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
+          "35 ấn giúp kỹ năng kế tiếp hồi 5% sát thương thực tế. 70 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Kỹ năng trúng Tướng/Boss nhận x2 Hỏa Ấn. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],
         "pierce_policy": "unblockable",
@@ -27118,7 +27119,7 @@
       {
         "level": 2,
         "stats": {
-          "max_stacks": 50,
+          "max_stacks": 70,
           "timeout_sec": 4.0,
           "def_shred_per_stack": 0.01,
           "def_shred_cap": 0.5,
@@ -27127,26 +27128,27 @@
           "atk_pct_cap": 0.25,
           "spd_per_stack": 2.0,
           "spd_cap": 100.0,
-          "heal_threshold": 25,
+          "heal_threshold": 35,
           "heal_ratio": 0.06,
-          "dragon_threshold": 50,
+          "dragon_threshold": 70,
           "dragon_count": 5,
           "dragon_interval": 0.3,
           "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
-          "dragon_width": 260
+          "dragon_width": 260,
+          "non_creep_seal_mult": 2
         },
         "effects": [],
         "description_rows": [
-          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
-          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
-          "25 Seals: next skill heals 6% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
+          "Each direct combo hit grants +1 Fire Seal (x2 vs non-creep targets like Hero/Boss; max 70, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25% scaled by C369 tier), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "35 Seals: next skill heals 6% of total actual damage",
+          "70 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 6% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
-          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
+          "35 ấn giúp kỹ năng kế tiếp hồi 6% sát thương thực tế. 70 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Kỹ năng trúng Tướng/Boss nhận x2 Hỏa Ấn. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],
         "pierce_policy": "unblockable",
@@ -27159,7 +27161,7 @@
       {
         "level": 3,
         "stats": {
-          "max_stacks": 50,
+          "max_stacks": 70,
           "timeout_sec": 4.0,
           "def_shred_per_stack": 0.01,
           "def_shred_cap": 0.5,
@@ -27168,26 +27170,27 @@
           "atk_pct_cap": 0.25,
           "spd_per_stack": 2.0,
           "spd_cap": 100.0,
-          "heal_threshold": 25,
+          "heal_threshold": 35,
           "heal_ratio": 0.07,
-          "dragon_threshold": 50,
+          "dragon_threshold": 70,
           "dragon_count": 5,
           "dragon_interval": 0.3,
           "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
-          "dragon_width": 260
+          "dragon_width": 260,
+          "non_creep_seal_mult": 2
         },
         "effects": [],
         "description_rows": [
-          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
-          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
-          "25 Seals: next skill heals 7% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
+          "Each direct combo hit grants +1 Fire Seal (x2 vs non-creep targets like Hero/Boss; max 70, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25% scaled by C369 tier), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "35 Seals: next skill heals 7% of total actual damage",
+          "70 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 7% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
-          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
+          "35 ấn giúp kỹ năng kế tiếp hồi 7% sát thương thực tế. 70 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Kỹ năng trúng Tướng/Boss nhận x2 Hỏa Ấn. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],
         "pierce_policy": "unblockable",
@@ -27200,7 +27203,7 @@
       {
         "level": 4,
         "stats": {
-          "max_stacks": 50,
+          "max_stacks": 70,
           "timeout_sec": 4.0,
           "def_shred_per_stack": 0.01,
           "def_shred_cap": 0.5,
@@ -27209,26 +27212,27 @@
           "atk_pct_cap": 0.25,
           "spd_per_stack": 2.0,
           "spd_cap": 100.0,
-          "heal_threshold": 25,
+          "heal_threshold": 35,
           "heal_ratio": 0.08,
-          "dragon_threshold": 50,
+          "dragon_threshold": 70,
           "dragon_count": 5,
           "dragon_interval": 0.3,
           "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
-          "dragon_width": 260
+          "dragon_width": 260,
+          "non_creep_seal_mult": 2
         },
         "effects": [],
         "description_rows": [
-          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
-          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
-          "25 Seals: next skill heals 8% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
+          "Each direct combo hit grants +1 Fire Seal (x2 vs non-creep targets like Hero/Boss; max 70, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25% scaled by C369 tier), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "35 Seals: next skill heals 8% of total actual damage",
+          "70 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 8% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
-          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
+          "35 ấn giúp kỹ năng kế tiếp hồi 8% sát thương thực tế. 70 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Kỹ năng trúng Tướng/Boss nhận x2 Hỏa Ấn. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],
         "pierce_policy": "unblockable",
@@ -27241,7 +27245,7 @@
       {
         "level": 5,
         "stats": {
-          "max_stacks": 50,
+          "max_stacks": 70,
           "timeout_sec": 4.0,
           "def_shred_per_stack": 0.01,
           "def_shred_cap": 0.5,
@@ -27250,26 +27254,27 @@
           "atk_pct_cap": 0.25,
           "spd_per_stack": 2.0,
           "spd_cap": 100.0,
-          "heal_threshold": 25,
+          "heal_threshold": 35,
           "heal_ratio": 0.1,
-          "dragon_threshold": 50,
+          "dragon_threshold": 70,
           "dragon_count": 5,
           "dragon_interval": 0.3,
           "s4_damage_ratio": 0.5,
           "dragon_range": 2400,
-          "dragon_width": 260
+          "dragon_width": 260,
+          "non_creep_seal_mult": 2
         },
         "effects": [],
         "description_rows": [
-          "Each direct combo hit grants +1 Fire Seal (max 50, decays after 4.0s without gain)",
-          "Per seal: -1% target DEF (cap 50%, Boss 25%), +1% ATK (cap 25%), +2 SPD (cap 100)",
-          "25 Seals: next skill heals 10% of total actual damage",
-          "50 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
+          "Each direct combo hit grants +1 Fire Seal (x2 vs non-creep targets like Hero/Boss; max 70, decays after 4.0s without gain)",
+          "Per seal: -1% target DEF (cap 50%, Boss 25% scaled by C369 tier), +1% ATK (cap 25%), +2 SPD (cap 100)",
+          "35 Seals: next skill heals 10% of total actual damage",
+          "70 Seals: 5 dragons at 0.3s intervals, each deals 50% of one S4 dragon hit (minimum S4 Lv.1)",
           "All five dragons triggered by seals bypass enemy shields."
         ],
         "ui_description_rows": [
-          "25 ấn giúp kỹ năng kế tiếp hồi 10% sát thương thực tế. 50 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
-          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Mất hết ấn sau 4 giây không tích thêm.",
+          "35 ấn giúp kỹ năng kế tiếp hồi 10% sát thương thực tế. 70 ấn phóng 5 rồng, mỗi rồng gây 50% sát thương trực tiếp của một rồng S4 (chưa học tính cấp 1).",
+          "Mỗi ấn giảm 1% DEF địch (tối đa 50%, Boss 25%), tăng 1% ATK (tối đa 25%) và 2 điểm tốc đánh. Kỹ năng trúng Tướng/Boss nhận x2 Hỏa Ấn. Mất hết ấn sau 4 giây không tích thêm.",
           "Cả năm Hỏa Long khi đủ ấn đều xuyên khiên quái."
         ],
         "pierce_policy": "unblockable",
@@ -27358,7 +27363,7 @@
         "description_rows": [
           "Launch 3 piercing Fire Dragons (95% Fire skill power each) along locked direction",
           "Applies Burn (24% ATK/s for 3.0s) and knocks back non-boss targets 75px",
-          "Each direct hit grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 14.0s",
           "Fire Dragons bypass projectile shields."
         ],
@@ -27392,7 +27397,7 @@
         "description_rows": [
           "Launch 3 piercing Fire Dragons (112% Fire skill power each) along locked direction",
           "Applies Burn (28% ATK/s for 3.0s) and knocks back non-boss targets 75px",
-          "Each direct hit grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 14.0s",
           "Fire Dragons bypass projectile shields."
         ],
@@ -27426,7 +27431,7 @@
         "description_rows": [
           "Launch 3 piercing Fire Dragons (130% Fire skill power each) along locked direction",
           "Applies Burn (32% ATK/s for 3.0s) and knocks back non-boss targets 75px",
-          "Each direct hit grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 14.0s",
           "Fire Dragons bypass projectile shields."
         ],
@@ -27460,7 +27465,7 @@
         "description_rows": [
           "Launch 3 piercing Fire Dragons (150% Fire skill power each) along locked direction",
           "Applies Burn (38% ATK/s for 3.0s) and knocks back non-boss targets 75px",
-          "Each direct hit grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 14.0s",
           "Fire Dragons bypass projectile shields."
         ],
@@ -27494,7 +27499,7 @@
         "description_rows": [
           "Launch 3 piercing Fire Dragons (175% Fire skill power each) along locked direction",
           "Applies Burn (45% ATK/s for 3.0s) and knocks back non-boss targets 75px",
-          "Each direct hit grants +1 Fire Seal",
+          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 14.0s",
           "Fire Dragons bypass projectile shields."
         ],

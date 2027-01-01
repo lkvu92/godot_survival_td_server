@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "ranges": {
+    "a3_venom_spider": 170,
+    "a3_ent_protector": 180,
+    "a3_spore_crawler": 180,
+    "a3_thorn_spitter": 400,
+    "a4_clockwork_spider": 210,
+    "a4_steam_automaton": 110,
+    "a4_iron_crossbowman": 500,
+    "a4_shield_sentinel": 200,
+    "a5_amber_spirit": 400,
+    "a5_granite_colossus": 200,
+    "a5_sand_stalker": 210,
+    "a5_seismic_shaman": 450
+  }
+}

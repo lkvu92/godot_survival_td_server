@@ -1,5 +1,5 @@
 -- 03_users_test.sql
--- Extracted from ttl-data-dev-postgres-1/nakama on 2026-12-30T11:21:20.106977+00:00
+-- Extracted from ttl-data-dev-postgres-1/nakama on 2027-01-01T11:37:14.928201+00:00
 -- Includes tester@lkvustudio.com (lkvustudio@test) and 11 tiered test accounts
 -- (test.lv1..test.lv99@lkvustudio.com / TTL-FfpOW-w5JxKdn9iF!) with clean per-level
 -- templates (50,000,000 gold, 1,000,000 gems, VIP 9, full heroes at user level,

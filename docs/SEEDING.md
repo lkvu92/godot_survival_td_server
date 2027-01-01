@@ -140,3 +140,5 @@ For fresh environments (Dev / Staging / Production / CI) and future schema/data 
 ```
 
 On Production, run `./server/tools/db.sh seed --container <pg> --db <db>` **without** `--with-test-users` so only `01_game_catalog.sql` and `02_users_admin.sql` are loaded.
+
+For [C382/C383](../db/README.md#c382-c383), use the SQL snapshot for fresh databases. Running seed_all.py alone does not publish the creep AI changes. Check the active V4 entities after deployment with [c383_creep_ai.sql](../db/checks/c383_creep_ai.sql).

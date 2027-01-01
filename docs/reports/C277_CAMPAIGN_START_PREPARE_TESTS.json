@@ -13,14 +13,14 @@
     "wave_content_change_between_admission_and_snapshot_fails_closed"
   ],
   "source_sha256": {
-    "nakama/data/modules/build/resource_rpc.js": "f3065eceee289185d0030de193f8768560bf408ef72ebc2da0be558c2d309b25",
-    "nakama/data/modules/build/progression_rpc.js": "e6fe4b36ffaef9bb3b14010e9f44674c6fd7141d87e5a182711d6fdece5c8404",
-    "nakama/data/modules/build/config_rpc.js": "efd437b6c471975eb061a99b4ee502901a40ca40a71193ad2e045d216e481950",
+    "nakama/data/modules/build/resource_rpc.js": "fde92cf62268347fcb7c33166f23a84a1864d3e5a902302895b6577ff20ffe7d",
+    "nakama/data/modules/build/progression_rpc.js": "ebc20c55353b49e0b7196bb6a300b8f3c66322369ae3c10e47dc437a6fd960c1",
+    "nakama/data/modules/build/config_rpc.js": "8178755b1c961b7872bb063fd98431dd29c6d5be42326fd837fef9e9d2027ae3",
     "nakama/data/modules/build/spirit_root_rpc.js": "2df2eb176603f2c97edb8a6a1f93cd5bf9674b4dfadcc4939b621900dad4f801",
     "nakama/data/modules/build/combat_power.js": "94321ae4b8467fdde945a7892922e7db3e0549c3f81f648d9d8c658131539c83",
     "nakama/data/modules/build/enemy_catalog_rpc.js": "66e68c932ba9f466292151e785131b5a0e70f74757c4d62f969d51b16ee1853e",
     "nakama/data/modules/build/sweep_rpc.js": "db5d6cbf703363fb78865de39edecc791773cc74e36587c1222decc22a3f3ebb",
-    "nakama/data/modules/resource_rpc.ts": "2d792461272b4026ba97128e189dc2b81a1edc888d183bbd71cdaaa8edab0bf3",
+    "nakama/data/modules/resource_rpc.ts": "bb9573e9a11c91a9ebf7691550068916bf3f3d7a91b023084ded48b720561034",
     "tests/test_logging_campaign_start_prepare.cjs": "2cb317ce4f7d1e8a86407c751e17b3306d4b1160b404464e03cf447a6b7e0f77",
     "tests/fixtures/c277_campaign_snapshot.cjs": "8d3d437be7acc91facb3bd725339644ab4f11b79a2ce58949ab489a2d349bd06",
     "tests/fixtures/c277_campaign_loadout.cjs": "e5518deeb040dabac26c360e2e8bc06033cdf8c2bd4015f573c13c6f0c349214",

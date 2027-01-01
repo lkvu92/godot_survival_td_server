@@ -1,5 +1,7 @@
 # DB authority and one-time initialization
 
+For C382/C383, follow the [creep AI migration and seed checks](../db/README.md#c382-c383). The two content publishers update existing development catalogs. Fresh installations use the normalized SQL snapshot.
+
 Gameplay is authoritative in PostgreSQL. Server reads the DB; authenticated clients
 validate and keep snapshots in memory. No client gameplay JSON fallback. Editable
 names, item state, costs, rates, attributes and realm names belong to the DB.
