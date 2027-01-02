@@ -25007,8 +25007,8 @@
     "deployment": {
       "type": "self_buff"
     },
-    "description": "Gọi 2–4 khôi lỗi trong 10 giây. Mỗi con kế thừa 10% máu tối đa và 10% phòng thủ của Linh Cơ. Dùng lại hồi 40% máu cho quân còn sống, bổ sung quân thiếu và bắn châm đồng loạt. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây.",
-    "ui_description": "Gọi 2–4 khôi lỗi trong 10 giây. Mỗi con kế thừa 10% máu tối đa và 10% phòng thủ của Linh Cơ. Dùng lại hồi 40% máu cho quân còn sống, bổ sung quân thiếu và bắn châm đồng loạt. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây.",
+    "description": "Gọi 2–4 khôi lỗi trong 10 giây. Mỗi con kế thừa 10% máu tối đa và 10% phòng thủ của Linh Cơ. Dùng lại hồi 30% máu cho quân còn sống, bổ sung quân thiếu và bắn châm đồng loạt. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây.",
+    "ui_description": "Gọi 2–4 khôi lỗi trong 10 giây. Mỗi con kế thừa 10% máu tối đa và 10% phòng thủ của Linh Cơ. Dùng lại hồi 30% máu cho quân còn sống, bổ sung quân thiếu và bắn châm đồng loạt. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây.",
     "vfx_frames": [
       "hero_7_s3_puppet_0"
     ],
@@ -25043,11 +25043,11 @@
           "attack_interval": 1,
           "attack_range": 260,
           "move_speed": 152,
-          "cooldown": 10.5,
-          "repair_ratio": 0.4,
+          "cooldown": 15,
+          "repair_ratio": 0.3,
           "sync_ratio": 0.75,
           "resonance_duration": 5,
-          "resonance_heal": 0.2,
+          "resonance_heal": 0.1,
           "resonance_damage": 0.2,
           "resonance_speed": 0.3,
           "resonance_guard": 0.2
@@ -25056,11 +25056,11 @@
         "description_rows": [
           "Summon 2 puppets (10% Hero HP, targetable, 10.0s)",
           "Puppet needle attack: 42.16% skill power (Earth)",
-          "Recast repairs 40% and replaces lost puppets | CD 10.5s"
+          "Recast repairs 30% and replaces lost puppets | CD 15s"
         ],
         "ui_description_rows": [
           "Gọi 2 khôi lỗi. Mỗi con đánh mỗi 1 giây, gây 42.16% sát thương.",
-          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 30% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
       {
@@ -25074,11 +25074,11 @@
           "attack_interval": 0.95,
           "attack_range": 265,
           "move_speed": 156,
-          "cooldown": 9.8,
-          "repair_ratio": 0.4,
+          "cooldown": 15,
+          "repair_ratio": 0.3,
           "sync_ratio": 0.75,
           "resonance_duration": 5,
-          "resonance_heal": 0.2,
+          "resonance_heal": 0.1,
           "resonance_damage": 0.2,
           "resonance_speed": 0.3,
           "resonance_guard": 0.2
@@ -25087,11 +25087,11 @@
         "description_rows": [
           "Summon 2 puppets (10% Hero HP, targetable, 10.0s)",
           "Puppet needle attack: 51.68% skill power (Earth)",
-          "Recast repairs 40% and replaces lost puppets | CD 9.8s"
+          "Recast repairs 30% and replaces lost puppets | CD 15s"
         ],
         "ui_description_rows": [
           "Gọi 2 khôi lỗi. Mỗi con đánh mỗi 0.95 giây, gây 51.68% sát thương.",
-          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 30% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
       {
@@ -25105,11 +25105,11 @@
           "attack_interval": 0.92,
           "attack_range": 270,
           "move_speed": 160,
-          "cooldown": 9.2,
-          "repair_ratio": 0.4,
+          "cooldown": 15,
+          "repair_ratio": 0.3,
           "sync_ratio": 0.75,
           "resonance_duration": 5,
-          "resonance_heal": 0.2,
+          "resonance_heal": 0.1,
           "resonance_damage": 0.2,
           "resonance_speed": 0.3,
           "resonance_guard": 0.2
@@ -25118,11 +25118,11 @@
         "description_rows": [
           "Summon 3 puppets (10% Hero HP, targetable, 10.0s)",
           "Puppet needle attack: 48.96% skill power (Earth)",
-          "Recast repairs 40% and replaces lost puppets | CD 9.2s"
+          "Recast repairs 30% and replaces lost puppets | CD 15s"
         ],
         "ui_description_rows": [
           "Gọi 3 khôi lỗi. Mỗi con đánh mỗi 0.92 giây, gây 48.96% sát thương.",
-          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 30% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
       {
@@ -25136,11 +25136,11 @@
           "attack_interval": 0.88,
           "attack_range": 275,
           "move_speed": 164,
-          "cooldown": 8.6,
-          "repair_ratio": 0.4,
+          "cooldown": 15,
+          "repair_ratio": 0.3,
           "sync_ratio": 0.75,
           "resonance_duration": 5,
-          "resonance_heal": 0.2,
+          "resonance_heal": 0.1,
           "resonance_damage": 0.2,
           "resonance_speed": 0.3,
           "resonance_guard": 0.2
@@ -25149,11 +25149,11 @@
         "description_rows": [
           "Summon 3 puppets (10% Hero HP, targetable, 10.0s)",
           "Puppet needle attack: 57.12% skill power (Earth)",
-          "Recast repairs 40% and replaces lost puppets | CD 8.6s"
+          "Recast repairs 30% and replaces lost puppets | CD 15s"
         ],
         "ui_description_rows": [
           "Gọi 3 khôi lỗi. Mỗi con đánh mỗi 0.88 giây, gây 57.12% sát thương.",
-          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 30% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       },
       {
@@ -25167,11 +25167,11 @@
           "attack_interval": 0.85,
           "attack_range": 280,
           "move_speed": 168,
-          "cooldown": 8,
-          "repair_ratio": 0.4,
+          "cooldown": 15,
+          "repair_ratio": 0.3,
           "sync_ratio": 0.75,
           "resonance_duration": 5,
-          "resonance_heal": 0.2,
+          "resonance_heal": 0.1,
           "resonance_damage": 0.2,
           "resonance_speed": 0.3,
           "resonance_guard": 0.2
@@ -25180,11 +25180,11 @@
         "description_rows": [
           "Summon 4 puppets (10% Hero HP, targetable, 10.0s)",
           "Puppet needle attack: 59.84% skill power (Earth)",
-          "Recast repairs 40% and replaces lost puppets | CD 8.0s"
+          "Recast repairs 30% and replaces lost puppets | CD 15s"
         ],
         "ui_description_rows": [
           "Gọi 4 khôi lỗi. Mỗi con đánh mỗi 0.85 giây, gây 59.84% sát thương.",
-          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 40% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
+          "Gọi 2–4 khôi lỗi trong 10 giây, mỗi con có 10% HP tối đa của Linh Cơ. Thi triển lại hồi 30% HP, bổ sung quân thiếu và đồng loạt bắn châm. Đủ 100 năng lượng, cả đội Cộng Minh trong 5 giây."
         ]
       }
     ]
@@ -25254,7 +25254,7 @@
           "range": 500,
           "impact_radius": 185,
           "damage_pct": 145,
-          "knockback_distance": 165,
+          "knockback_distance": 150,
           "knockback_duration": 0.28,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
@@ -25265,7 +25265,7 @@
           "attack_range": 120,
           "move_speed": 180,
           "triple_needle_pct": 44.2,
-          "cooldown": 16.5,
+          "cooldown": 16,
           "repair_ratio": 0.5,
           "leash": 650,
           "charge_hits": 3,
@@ -25274,7 +25274,7 @@
           "quake_start": 2.9,
           "quake_range": 200,
           "quake_radius": 244,
-          "quake_stun": 1.1,
+          "quake_stun": 0.8,
           "quake_cooldown": 8,
           "quake_waves": 2,
           "quake_interval": 0.5,
@@ -25290,14 +25290,14 @@
         "effects": [
           {
             "id": "knockback",
-            "distance": 165,
+            "distance": 150,
             "duration": 0.28
           }
         ],
         "description_rows": [
-          "Hurl General to target: 145% skill power AoE (r=185px), large knockback 165px, crack + shockwave",
+          "Hurl General to target: 145% skill power AoE (r=185px), large knockback 150px, crack + shockwave",
           "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 69.7% AoE + Tam Chuyển 3 needles",
-          "Recast heals 50% and repositions the General | CD 16.5s",
+          "Recast heals 50% and repositions the General | CD 16s",
           "General quake stun cannot be resisted."
         ],
         "ui_description_rows": [
@@ -25322,7 +25322,7 @@
           "range": 515,
           "impact_radius": 190,
           "damage_pct": 170,
-          "knockback_distance": 170,
+          "knockback_distance": 150,
           "knockback_duration": 0.28,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
@@ -25333,7 +25333,7 @@
           "attack_range": 122,
           "move_speed": 184,
           "triple_needle_pct": 51,
-          "cooldown": 15.5,
+          "cooldown": 16,
           "repair_ratio": 0.5,
           "leash": 650,
           "charge_hits": 3,
@@ -25342,7 +25342,7 @@
           "quake_start": 2.9,
           "quake_range": 200,
           "quake_radius": 244,
-          "quake_stun": 1.1,
+          "quake_stun": 0.8,
           "quake_cooldown": 8,
           "quake_waves": 2,
           "quake_interval": 0.5,
@@ -25358,14 +25358,14 @@
         "effects": [
           {
             "id": "knockback",
-            "distance": 170,
+            "distance": 150,
             "duration": 0.28
           }
         ],
         "description_rows": [
-          "Hurl General to target: 170% skill power AoE (r=190px), large knockback 170px, crack + shockwave",
+          "Hurl General to target: 170% skill power AoE (r=190px), large knockback 150px, crack + shockwave",
           "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 79.9% AoE + Tam Chuyển 3 needles",
-          "Recast heals 50% and repositions the General | CD 15.5s",
+          "Recast heals 50% and repositions the General | CD 16s",
           "General quake stun cannot be resisted."
         ],
         "ui_description_rows": [
@@ -25390,7 +25390,7 @@
           "range": 530,
           "impact_radius": 195,
           "damage_pct": 195,
-          "knockback_distance": 175,
+          "knockback_distance": 150,
           "knockback_duration": 0.3,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
@@ -25401,7 +25401,7 @@
           "attack_range": 124,
           "move_speed": 188,
           "triple_needle_pct": 57.8,
-          "cooldown": 14.5,
+          "cooldown": 16,
           "repair_ratio": 0.5,
           "leash": 650,
           "charge_hits": 3,
@@ -25410,7 +25410,7 @@
           "quake_start": 2.9,
           "quake_range": 200,
           "quake_radius": 244,
-          "quake_stun": 1.1,
+          "quake_stun": 0.8,
           "quake_cooldown": 8,
           "quake_waves": 2,
           "quake_interval": 0.5,
@@ -25426,14 +25426,14 @@
         "effects": [
           {
             "id": "knockback",
-            "distance": 175,
+            "distance": 150,
             "duration": 0.3
           }
         ],
         "description_rows": [
-          "Hurl General to target: 195% skill power AoE (r=195px), large knockback 175px, crack + shockwave",
+          "Hurl General to target: 195% skill power AoE (r=195px), large knockback 150px, crack + shockwave",
           "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 90.1% AoE + Tam Chuyển 3 needles",
-          "Recast heals 50% and repositions the General | CD 14.5s",
+          "Recast heals 50% and repositions the General | CD 16s",
           "General quake stun cannot be resisted."
         ],
         "ui_description_rows": [
@@ -25458,7 +25458,7 @@
           "range": 545,
           "impact_radius": 200,
           "damage_pct": 220,
-          "knockback_distance": 180,
+          "knockback_distance": 150,
           "knockback_duration": 0.3,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
@@ -25469,7 +25469,7 @@
           "attack_range": 126,
           "move_speed": 192,
           "triple_needle_pct": 64.6,
-          "cooldown": 13.5,
+          "cooldown": 16,
           "repair_ratio": 0.5,
           "leash": 650,
           "charge_hits": 3,
@@ -25478,7 +25478,7 @@
           "quake_start": 2.9,
           "quake_range": 200,
           "quake_radius": 244,
-          "quake_stun": 1.1,
+          "quake_stun": 0.8,
           "quake_cooldown": 8,
           "quake_waves": 2,
           "quake_interval": 0.5,
@@ -25494,14 +25494,14 @@
         "effects": [
           {
             "id": "knockback",
-            "distance": 180,
+            "distance": 150,
             "duration": 0.3
           }
         ],
         "description_rows": [
-          "Hurl General to target: 220% skill power AoE (r=200px), large knockback 180px, crack + shockwave",
+          "Hurl General to target: 220% skill power AoE (r=200px), large knockback 150px, crack + shockwave",
           "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 100.3% AoE + Tam Chuyển 3 needles",
-          "Recast heals 50% and repositions the General | CD 13.5s",
+          "Recast heals 50% and repositions the General | CD 16s",
           "General quake stun cannot be resisted."
         ],
         "ui_description_rows": [
@@ -25526,7 +25526,7 @@
           "range": 560,
           "impact_radius": 210,
           "damage_pct": 250,
-          "knockback_distance": 190,
+          "knockback_distance": 150,
           "knockback_duration": 0.32,
           "duration": 15,
           "hp_pct_of_hero": 0.25,
@@ -25537,7 +25537,7 @@
           "attack_range": 130,
           "move_speed": 196,
           "triple_needle_pct": 71.4,
-          "cooldown": 12.5,
+          "cooldown": 16,
           "repair_ratio": 0.5,
           "leash": 650,
           "charge_hits": 3,
@@ -25546,7 +25546,7 @@
           "quake_start": 2.9,
           "quake_range": 200,
           "quake_radius": 244,
-          "quake_stun": 1.1,
+          "quake_stun": 0.8,
           "quake_cooldown": 8,
           "quake_waves": 2,
           "quake_interval": 0.5,
@@ -25562,14 +25562,14 @@
         "effects": [
           {
             "id": "knockback",
-            "distance": 190,
+            "distance": 150,
             "duration": 0.32
           }
         ],
         "description_rows": [
-          "Hurl General to target: 250% skill power AoE (r=210px), large knockback 190px, crack + shockwave",
+          "Hurl General to target: 250% skill power AoE (r=210px), large knockback 150px, crack + shockwave",
           "Summon General at impact (25% Hero HP, targetable, 15s), Cơ Quyền 110.5% AoE + Tam Chuyển 3 needles",
-          "Recast heals 50% and repositions the General | CD 12.5s",
+          "Recast heals 50% and repositions the General | CD 16s",
           "General quake stun cannot be resisted."
         ],
         "ui_description_rows": [
@@ -26614,8 +26614,8 @@
     "deployment": {
       "type": "projectile"
     },
-    "description": "Xích Vũ dồn hỏa khí vào đôi quyền giáp, tung hai quyền nhanh rồi đánh bồi một trọng quyền theo cùng hướng. Mỗi quyền gây sát thương Hỏa lên kẻ địch trên đường đánh. Khiên quái chặn từng đòn chạm khiên.",
-    "ui_description": "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng. Khiên quái chặn từng đòn chạm khiên.",
+    "description": "Xích Vũ dồn hỏa khí vào đôi quyền giáp, tung hai quyền nhanh rồi đánh bồi một trọng quyền theo cùng hướng. Mỗi quyền gây sát thương Hỏa lên kẻ địch trên đường đánh. Mỗi quyền gây 100% sát thương lên mục tiêu đầu tiên, 50% lên các mục tiêu sau. Khiên quái chặn từng đòn chạm khiên.",
+    "ui_description": "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng. Mỗi quyền gây 100% sát thương lên mục tiêu đầu tiên, 50% lên các mục tiêu sau. Khiên quái chặn từng đòn chạm khiên.",
     "vfx_frames": [
       "hero_9_vfx_a",
       "hero_9_vfx_b"
@@ -26651,6 +26651,7 @@
         "stats": {
           "damage_pct": 35,
           "heavy_mult": 1.5,
+          "secondary_damage_ratio": 0.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26660,13 +26661,13 @@
         "effects": [],
         "description_rows": [
           "3-hit fire fist combo (35% / 35% / 52.5% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
+          "Each punch deals 100% damage to the first target and 50% to subsequent targets. Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
           "Hai quyền đầu gây 35% sát thương mỗi quyền. Trọng quyền gây 52.5% sát thương Hỏa.",
-          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng. Mỗi quyền gây 100% sát thương lên mục tiêu đầu tiên, 50% lên các mục tiêu sau.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
         "pierce_policy": "normal",
@@ -26681,6 +26682,7 @@
         "stats": {
           "damage_pct": 39,
           "heavy_mult": 1.5,
+          "secondary_damage_ratio": 0.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26690,13 +26692,13 @@
         "effects": [],
         "description_rows": [
           "3-hit fire fist combo (39% / 39% / 58.5% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
+          "Each punch deals 100% damage to the first target and 50% to subsequent targets. Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
           "Hai quyền đầu gây 39% sát thương mỗi quyền. Trọng quyền gây 58.5% sát thương Hỏa.",
-          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng. Mỗi quyền gây 100% sát thương lên mục tiêu đầu tiên, 50% lên các mục tiêu sau.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
         "pierce_policy": "normal",
@@ -26711,6 +26713,7 @@
         "stats": {
           "damage_pct": 42,
           "heavy_mult": 1.5,
+          "secondary_damage_ratio": 0.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26720,13 +26723,13 @@
         "effects": [],
         "description_rows": [
           "3-hit fire fist combo (42% / 42% / 63% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
+          "Each punch deals 100% damage to the first target and 50% to subsequent targets. Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
           "Hai quyền đầu gây 42% sát thương mỗi quyền. Trọng quyền gây 63% sát thương Hỏa.",
-          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng. Mỗi quyền gây 100% sát thương lên mục tiêu đầu tiên, 50% lên các mục tiêu sau.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
         "pierce_policy": "normal",
@@ -26741,6 +26744,7 @@
         "stats": {
           "damage_pct": 46,
           "heavy_mult": 1.5,
+          "secondary_damage_ratio": 0.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26750,13 +26754,13 @@
         "effects": [],
         "description_rows": [
           "3-hit fire fist combo (46% / 46% / 69% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
+          "Each punch deals 100% damage to the first target and 50% to subsequent targets. Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
           "Hai quyền đầu gây 46% sát thương mỗi quyền. Trọng quyền gây 69% sát thương Hỏa.",
-          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng. Mỗi quyền gây 100% sát thương lên mục tiêu đầu tiên, 50% lên các mục tiêu sau.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
         "pierce_policy": "normal",
@@ -26771,6 +26775,7 @@
         "stats": {
           "damage_pct": 50,
           "heavy_mult": 1.5,
+          "secondary_damage_ratio": 0.5,
           "length_px": 360,
           "width_px": 85,
           "mark_gain": 1,
@@ -26780,13 +26785,13 @@
         "effects": [],
         "description_rows": [
           "3-hit fire fist combo (50% / 50% / 75% skill power) in 360x85 corridor",
-          "Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
+          "Each punch deals 100% damage to the first target and 50% to subsequent targets. Each direct hit grants +1 Fire Seal (x2 vs Hero/Boss)",
           "CD 3.0s",
           "Enemy shields stop each intercepted strike."
         ],
         "ui_description_rows": [
           "Hai quyền đầu gây 50% sát thương mỗi quyền. Trọng quyền gây 75% sát thương Hỏa.",
-          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng.",
+          "Tung hai quyền nhanh rồi đánh bồi một trọng quyền cùng hướng. Mỗi quyền gây 100% sát thương lên mục tiêu đầu tiên, 50% lên các mục tiêu sau.",
           "Khiên quái chặn từng đòn chạm khiên."
         ],
         "pierce_policy": "normal",

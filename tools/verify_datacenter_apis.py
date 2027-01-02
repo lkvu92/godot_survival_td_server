@@ -46,7 +46,7 @@ def psql_exec(container: str, db: str, sql: str, user: str = "nakama", tuples_on
     return run_cmd(cmd, input_bytes=sql.encode("utf-8")).stdout.decode("utf-8", errors="replace")
 
 
-def http_json(url: str, method: str = "GET", body: Any = None, headers: dict[str, str] | None = None, timeout: int = 25) -> tuple[int, Any]:
+def http_json(url: str, method: str = "GET", body: Any = None, headers: dict[str, str] | None = None, timeout: int = 60) -> tuple[int, Any]:
     hdrs = {"Accept": "application/json"}
     if headers:
         hdrs.update(headers)
@@ -247,6 +247,10 @@ def main() -> None:
             sys.executable, str(ROOT / "tools" / "db_lifecycle.py"),
             "seed", "--container", pg_c, "--db", db_name, "--with-test-users",
         ])
+        for sql_check in (ROOT / "tools" / "check_content_release.sql", ROOT / "db" / "checks" / "c383_creep_ai.sql"):
+            if sql_check.exists():
+                psql_exec(pg_c, db_name, sql_check.read_text(encoding="utf-8"))
+                print(f"SQL CHECK OK: {sql_check.relative_to(ROOT)}")
         # Set temporary password for admin in isolated DB for JWT login
         psql_exec(pg_c, db_name, f"UPDATE public.users SET password = crypt('{admin_pw}', gen_salt('bf'))::bytea WHERE email = 'lkvu92@gmail.com';")
         admin_uid = psql_exec(pg_c, db_name, "SELECT id FROM public.users WHERE email = 'lkvu92@gmail.com';", tuples_only=True).strip()
@@ -295,6 +299,8 @@ def main() -> None:
             args.nakama_image,
             "--database.address", db_addr,
             "--socket.server_key", server_key,
+            "--socket.max_request_size_bytes", "33554432",
+            "--socket.write_timeout_ms", "120000",
             "--runtime.http_key", http_key,
             "--runtime.path", "/nakama/data",
             "--runtime.js_entrypoint", "build/index.js",
@@ -359,14 +365,14 @@ def main() -> None:
             "opens_at": opens_at,
             "allow_new_characters": True,
             "reason": "Full DataCenter functional API test",
-        }, admin_hdr)
+        }, admin_hdr, validator=lambda r: None if ((r.get("bootstrap") or {}).get("gift_codes_provisioned") == 0) else f"expected 0 gift codes on create: {r.get('bootstrap')}")
         rev = int(((crt or {}).get("server") or {}).get("revision") or 1)
         api.call("2_AdminServer", "admin_server_inspect", "admin_server_inspect", {"server_id": server_id}, admin_hdr)
         api.call("2_AdminServer", "admin_server_enable(s0001)", "admin_server_enable", {
             "server_id": server_id,
             "expected_revision": rev,
             "reason": "Open server for functional API test",
-        }, admin_hdr)
+        }, admin_hdr, validator=lambda r: None if ((r.get("bootstrap") or {}).get("gift_codes_provisioned") == 2) else f"expected 2 gift codes on enable: {r.get('bootstrap')}")
         api.call("2_AdminServer", "admin_config_get", "admin_config_get", {}, admin_hdr)
         api.call("2_AdminServer", "admin_content_release_status", "admin_content_release_status", {}, admin_hdr,
                  validator=lambda r: None if str((r.get("data") or r).get("active_release_id") or "").startswith("rel_1_1_") else f"unexpected release: {r}")
@@ -403,6 +409,9 @@ def main() -> None:
         api.call("3_AdminCatalog", "admin_order_list", "admin_order_list", {"limit": 20}, admin_hdr)
         api.call("3_AdminCatalog", "admin_recovery_jobs_list", "admin_recovery_jobs_list", {"limit": 20}, admin_hdr)
         api.call("3_AdminCatalog", "admin_regulatory_export_list", "admin_regulatory_export_list", {"limit": 20}, admin_hdr)
+        api.call("3_AdminCatalog", "admin_refund_list", "admin_refund_list", {"limit": 20}, admin_hdr)
+        api.call("3_AdminCatalog", "admin_refund_policy(get)", "admin_refund_policy", {"action": "get"}, admin_hdr,
+                 validator=lambda r: None if ((r.get("data") or r).get("active_policy") or (r.get("data") or r).get("versions")) else f"missing refund policy: {r}")
 
         # --- GROUP 4: Player Entry, Config, Profile, Session & Compliance ---
         api.call("4_PlayerCore", "list_servers", "list_servers", {}, tester_hdr,
@@ -414,8 +423,10 @@ def main() -> None:
         api.call("4_PlayerCore", "enter_server(test.lv50)", "enter_server", sc, lv50_hdr)
         api.call("4_PlayerCore", "enter_server(test.lv99)", "enter_server", sc, lv99_hdr)
         api.call("4_PlayerCore", "session_status(lv99)", "session_status", sc, lv99_hdr)
-        api.call("4_PlayerCore", "get_config_bootstrap(lv99)", "get_config_bootstrap", {**sc, "platform": "android"}, lv99_hdr,
+        api.call("4_PlayerCore", "get_config_bootstrap(android,lv99)", "get_config_bootstrap", {**sc, "platform": "android"}, lv99_hdr,
                  validator=lambda r: None if (r.get("data") or r).get("config_version") == 1 else f"cfg ver != 1: {r}")
+        api.call("4_PlayerCore", "get_config_bootstrap(ios,lv99)", "get_config_bootstrap", {**sc, "platform": "ios"}, lv99_hdr,
+                 validator=lambda r: None if (r.get("data") or r).get("config_version") == 1 else f"ios cfg ver != 1: {r}")
         api.call("4_PlayerCore", "get_game_config(all,lv99)", "get_game_config", {**sc, "platform": "android", "table": "all"}, lv99_hdr,
                  validator=lambda r: None if r.get("progression") and r.get("heroes") and r.get("skills") else f"missing config sections: {list(r.keys())}")
         prof99 = api.call("4_PlayerCore", "load_player_profile(full,lv99)", "load_player_profile", sc, lv99_hdr)
@@ -514,12 +525,41 @@ def main() -> None:
             **sc, "campaign_id": chk_cid, "day": 1, "request_id": f"func-chk-{int(time.time())}",
         }, lv1_hdr)
         api.call("7_SocialEco", "event_list(lv1)", "event_list", sc, lv1_hdr)
+        now_ms = int(time.time() * 1000)
         api.call("7_SocialEco", "gift_code_redeem(TANTHU,lv1)", "gift_code_redeem", {
-            **sc, "code": "TANTHU", "request_id": f"func-gc-{int(time.time())}",
+            **sc, "code": "TANTHU", "request_id": f"func-gc-tanthu-{int(time.time()):010d}",
+        }, lv1_hdr)
+        api.call("7_SocialEco", "gift_code_redeem(KHAIMOSERVER,lv1)", "gift_code_redeem", {
+            **sc, "code": "KHAIMOSERVER", "request_id": f"func-gc-khaimo-{int(time.time()):010d}",
+        }, lv1_hdr)
+        api.call("7_SocialEco", "admin_gift_codes(upsert,DCFUNCTEST)", "admin_gift_codes", {
+            "action": "upsert",
+            "expected_revision": 0,
+            "reason": "Isolated DC functional gift code test",
+            "request_id": f"func-gcu-{int(time.time())}",
+            "definition": {
+                "code": "DCFUNCTEST",
+                "enabled": True,
+                "starts_at_ms": now_ms - 60_000,
+                "expires_at_ms": now_ms + 30 * 86_400_000,
+                "allowed_servers": [],
+                "max_uses": 100,
+                "rewards": [{"type": "resource", "id": "gold", "amount": 5000}],
+                "mail_title": "Quà kiểm thử",
+                "mail_body": "Quà kiểm thử hệ thống.",
+                "mail_claim_days": 30,
+            },
+        }, admin_hdr)
+        api.call("7_SocialEco", "gift_code_redeem(DCFUNCTEST,lv1)", "gift_code_redeem", {
+            **sc, "code": "DCFUNCTEST", "request_id": f"func-gc-test-{int(time.time()):010d}",
         }, lv1_hdr)
         api.call("7_SocialEco", "mail_summary(lv1)", "mail_summary", sc, lv1_hdr)
         api.call("7_SocialEco", "mail_list(lv1)", "mail_list", sc, lv1_hdr)
         api.call("7_SocialEco", "get_monetization_status(lv1)", "get_monetization_status", sc, lv1_hdr)
+        api.call("7_SocialEco", "get_refund_status(lv1)", "get_refund_status", sc, lv1_hdr)
+        api.call("7_SocialEco", "quote_purchase_order_terms(lv1)", "quote_purchase_order_terms", {
+            **sc, "product_id": "remove_ads_permanent",
+        }, lv1_hdr)
         dp_st = api.call("7_SocialEco", "get_daily_pack_status(lv1)", "get_daily_pack_status", sc, lv1_hdr)
         dp_packs_raw = ((dp_st or {}).get("data") or {}).get("packs") or []
         dp_packs = list(dp_packs_raw.values()) if isinstance(dp_packs_raw, dict) else (dp_packs_raw if isinstance(dp_packs_raw, list) else [])

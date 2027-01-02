@@ -929,12 +929,13 @@ def cmd_snapshot_init(args: argparse.Namespace) -> None:
         row_counts["public.admin_trial_tower_releases"] = 0
         row_counts["public.admin_trial_tower_draft"] = 0
 
-    # i) Gift codes in public.storage (exclude TEST_* prefixes, reset redemption counters)
+    # i) Default gift code templates (initialized atomically when server activates, 7-day duration from server open)
     gc_cfg = manifest["gift_codes"]
+    default_duration_days = int(gc_cfg.get("default_duration_days", 7))
     exclude_conds = " AND ".join(f"key NOT LIKE {sql_literal(p + '%')}" for p in gc_cfg["exclude_prefixes"])
     gc_rows_raw = psql_exec(
         src_c, src_db,
-        f"SELECT row_to_json(t)::text FROM (SELECT collection, key, user_id, value, version, read, write "
+        f"SELECT row_to_json(t)::text FROM (SELECT key, value "
         f"FROM public.storage WHERE collection = {sql_literal(gc_cfg['collection'])} "
         f"AND user_id = {sql_literal(gc_cfg['owner_user_id'])}::uuid AND {exclude_conds} ORDER BY key) t;",
         tuples_only=True,
@@ -946,25 +947,39 @@ def cmd_snapshot_init(args: argparse.Namespace) -> None:
         if not line:
             continue
         r = json.loads(line)
-        val = r["value"]
-        if isinstance(val, dict):
-            for counter_key in ("redeemed_count", "used_count", "uses"):
-                if counter_key in val:
-                    val[counter_key] = 0
-        gc_keys.append(r["key"])
+        val = r["value"] if isinstance(r.get("value"), dict) else {}
+        code = str(val.get("code") or r["key"]).strip().upper()
+        enabled_sql = "TRUE" if bool(val.get("enabled", True)) else "FALSE"
+        max_uses = val.get("max_uses")
+        max_uses_sql = "NULL" if max_uses is None else str(int(max_uses))
+        rewards_sql = sql_literal(json.dumps(val.get("rewards") or [], ensure_ascii=False)) + "::jsonb"
+        mail_title_sql = sql_literal(str(val.get("mail_title") or ""))
+        mail_body_sql = sql_literal(str(val.get("mail_body") or ""))
+        mail_claim_days = int(val.get("mail_claim_days") or 30)
+        gc_keys.append(code)
         gc_inserts.append(
-            "INSERT INTO public.storage (collection, key, user_id, value, version, read, write) VALUES ("
-            f"{sql_literal(r['collection'])}, {sql_literal(r['key'])}, {sql_literal(r['user_id'])}::uuid, "
-            f"{sql_literal(json.dumps(val, ensure_ascii=False))}::jsonb, {sql_literal(r['version'])}, "
-            f"{int(r['read'])}, {int(r['write'])}) ON CONFLICT (collection, key, user_id) DO NOTHING;"
+            "INSERT INTO public.gift_code_seed_templates "
+            "(code, enabled, duration_days, max_uses, rewards, mail_title, mail_body, mail_claim_days, scope_mode) VALUES ("
+            f"{sql_literal(code)}, {enabled_sql}, {default_duration_days}, {max_uses_sql}, "
+            f"{rewards_sql}, {mail_title_sql}, {mail_body_sql}, {mail_claim_days}, 'global') "
+            "ON CONFLICT (code) DO UPDATE SET "
+            "enabled = EXCLUDED.enabled, duration_days = EXCLUDED.duration_days, max_uses = EXCLUDED.max_uses, "
+            "rewards = EXCLUDED.rewards, mail_title = EXCLUDED.mail_title, mail_body = EXCLUDED.mail_body, "
+            "mail_claim_days = EXCLUDED.mail_claim_days, scope_mode = EXCLUDED.scope_mode, updated_at = NOW();"
         )
     catalog_chunks.extend([
-        f"-- Gift codes in public.storage ({len(gc_inserts)} rows: {', '.join(gc_keys)})",
+        f"-- Table: public.gift_code_seed_templates ({len(gc_inserts)} rows: {', '.join(gc_keys)}; duration={default_duration_days}d from server open)",
         *gc_inserts,
+        "-- Auto-provision onto already-open server if any (no-op on fresh DB before server activation)",
+        "SELECT public.provision_gift_codes_for_server(server_id, COALESCE(opens_at, NOW()))",
+        "  FROM public.game_servers",
+        " WHERE status = 'open'",
+        " ORDER BY opens_at ASC",
+        " LIMIT 1;",
         "",
     ])
-    row_counts["gift_codes"] = len(gc_inserts)
-    print(f"  Exported gift_codes: {len(gc_inserts)} ({', '.join(gc_keys)})")
+    row_counts["public.gift_code_seed_templates"] = len(gc_inserts)
+    print(f"  Exported public.gift_code_seed_templates: {len(gc_inserts)} ({', '.join(gc_keys)}, duration={default_duration_days}d)")
 
     # j) Reset sequences for tables that have serial/bigserial ids
     seq_sql = """
@@ -1615,7 +1630,11 @@ SELECT json_build_object(
   'trial_tower_releases_count', (SELECT COUNT(*) FROM public.admin_trial_tower_releases),
   'trial_tower_release_id', (SELECT release_id FROM public.admin_trial_tower_releases ORDER BY seq DESC LIMIT 1),
   'trial_tower_draft_revision', (SELECT revision FROM public.admin_trial_tower_draft WHERE id = 'default'),
-  'trial_tower_draft_base', (SELECT base_release_id FROM public.admin_trial_tower_draft WHERE id = 'default')
+  'trial_tower_draft_base', (SELECT base_release_id FROM public.admin_trial_tower_draft WHERE id = 'default'),
+  'gift_code_templates_count', (SELECT COUNT(*) FROM public.gift_code_seed_templates),
+  'gift_code_templates_all_7d', (SELECT COALESCE(BOOL_AND(duration_days = 7), FALSE) FROM public.gift_code_seed_templates),
+  'gift_codes_storage_before_open', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes'),
+  'open_servers_count', (SELECT COUNT(*) FROM public.game_servers WHERE status = 'open')
 )::text;
 """)
     print("Seeded versions:", json.dumps(checks))
@@ -1638,6 +1657,9 @@ SELECT json_build_object(
         or checks["trial_tower_release_id"] != expected_rel
         or checks["trial_tower_draft_revision"] != 1
         or checks["trial_tower_draft_base"] != expected_rel
+        or checks["gift_code_templates_count"] < 1
+        or checks["gift_code_templates_all_7d"] is not True
+        or (checks["open_servers_count"] == 0 and checks["gift_codes_storage_before_open"] != 0)
     ):
         raise SystemExit(f"Version reset verification FAILED: {checks} (expected rel={expected_rel})")
     print("Seed verification PASSED (all versions = 1).")
@@ -1880,6 +1902,16 @@ def run_diff_data(ref_c: str, ref_db: str, tgt_c: str, tgt_db: str, manifest: di
             report["ok"] = False
             report["excluded_non_empty"].append({"table": tbl, "target_count": t_cnt})
 
+    # Expected non-TEST_* gift code template count from reference DB
+    gc_cfg = manifest["gift_codes"]
+    exclude_conds = " AND ".join(f"key NOT LIKE {sql_literal(p + '%')}" for p in gc_cfg["exclude_prefixes"])
+    ref_gc_cnt = int(psql_exec(
+        ref_c, ref_db,
+        f"SELECT COUNT(*) FROM public.storage WHERE collection = {sql_literal(gc_cfg['collection'])} "
+        f"AND user_id = {sql_literal(gc_cfg['owner_user_id'])}::uuid AND {exclude_conds};",
+        tuples_only=True,
+    ).strip())
+
     # Verify version = 1 in target
     ver = psql_json(tgt_c, tgt_db, """
 SELECT json_build_object(
@@ -1914,6 +1946,8 @@ SELECT json_build_object(
   'trial_tower_release_id', (SELECT release_id FROM public.admin_trial_tower_releases ORDER BY seq DESC LIMIT 1),
   'trial_tower_draft_revision', (SELECT revision FROM public.admin_trial_tower_draft WHERE id = 'default'),
   'trial_tower_draft_base', (SELECT base_release_id FROM public.admin_trial_tower_draft WHERE id = 'default'),
+  'gift_code_templates_count', (SELECT COUNT(*) FROM public.gift_code_seed_templates),
+  'gift_code_templates_all_7d', (SELECT COALESCE(BOOL_AND(duration_days = 7), FALSE) FROM public.gift_code_seed_templates),
   'gift_codes_count', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes'),
   'test_gift_codes_count', (SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes' AND key LIKE 'TEST_%'),
   'refund_policy_v1_observe', (
@@ -1945,6 +1979,9 @@ SELECT json_build_object(
             "framework_version", "runtime_version", "release_content_version",
             "rc_system_enemy_catalog_version", "ec_snapshot_framework_version",
         ))
+        or ver["gift_code_templates_count"] != ref_gc_cnt
+        or ver["gift_code_templates_all_7d"] is not True
+        or ver["gift_codes_count"] != 0
         or ver["test_gift_codes_count"] != 0
         or ver["refund_policy_v1_observe"] is not True
         or ver["c271_currency_funding_view_exists"] is not True
@@ -2219,6 +2256,11 @@ UPDATE public.users SET password = crypt({sql_literal(admin_pw)}, gen_salt('bf')
         if c_code != 200 or not c_payload.get("success"):
             raise RuntimeError(f"admin_server_create failed ({c_code}): {c_payload}")
 
+        c_boot = c_payload.get("bootstrap") or {}
+        gc_before_enable = int(psql_exec(pg_c, db_name, "SELECT COUNT(*) FROM public.storage WHERE collection = 'gift_codes';", tuples_only=True).strip())
+        assert c_boot.get("gift_codes_provisioned") == 0, f"create bootstrap unexpectedly provisioned gift codes: {c_boot}"
+        assert gc_before_enable == 0, f"gift_codes storage must be empty before server enable, got {gc_before_enable}"
+
         rev = int(c_payload["server"]["revision"])
         e_code, e_res = http_json(
             f"{base_url}/v2/rpc/admin_server_enable",
@@ -2234,13 +2276,13 @@ UPDATE public.users SET password = crypt({sql_literal(admin_pw)}, gen_salt('bf')
         if e_code != 200 or not e_payload.get("success"):
             raise RuntimeError(f"admin_server_enable failed ({e_code}): {e_payload}")
 
-        c_boot = c_payload.get("bootstrap") or {}
         e_boot = e_payload.get("bootstrap") or {}
         assert c_boot.get("leaderboards_ensured") == 7, f"create bootstrap missing 7 leaderboards: {c_boot}"
         assert c_boot.get("thien_dao_initialized") is True, f"create bootstrap missing thien_dao: {c_boot}"
         assert e_boot.get("leaderboards_ensured") == 7, f"enable bootstrap missing 7 leaderboards: {e_boot}"
         assert e_boot.get("thien_dao_initialized") is True, f"enable bootstrap missing thien_dao: {e_boot}"
         assert e_boot.get("weekly_period_id") is not None, f"enable bootstrap missing weekly_period_id: {e_boot}"
+        assert e_boot.get("gift_codes_provisioned") == 2, f"enable bootstrap expected 2 gift codes provisioned: {e_boot}"
         report["steps"]["bootstrap_rpc_payloads"] = {"create": c_boot, "enable": e_boot}
 
         # Verify Fail-Closed guard: temporarily hide admin_create_server_atomic and ensure create returns 503 with 0 rows written
@@ -2281,6 +2323,15 @@ SELECT json_build_object(
                      FROM public.thien_dao_boss_instances WHERE server_id = {sql_literal(server_id)} AND generation = 1),
   'weekly_periods', (SELECT json_agg(json_build_object('period_id', period_id, 'status', status, 'starts_at', starts_at, 'closes_at', closes_at, 'in_window', (starts_at <= NOW() AND NOW() < closes_at)))
                      FROM public.server_weekly_periods WHERE server_id = {sql_literal(server_id)} AND generation = 1),
+  'gift_codes', (SELECT COALESCE(json_agg(json_build_object(
+                   'code', key,
+                   'enabled', (value->>'enabled')::boolean,
+                   'revision', (value->>'revision')::int,
+                   'used_count', (value->>'used_count')::int,
+                   'starts_at_ms', (value->>'starts_at_ms')::bigint,
+                   'expires_at_ms', (value->>'expires_at_ms')::bigint
+                 ) ORDER BY key), '[]'::json)
+                 FROM public.storage WHERE collection = 'gift_codes' AND user_id = '00000000-0000-0000-0000-000000000000'::uuid),
   'audit_actions', (SELECT json_agg(action ORDER BY created_at) FROM public.server_operation_audit WHERE server_id = {sql_literal(server_id)})
 )::text;
 """)
@@ -2294,6 +2345,16 @@ SELECT json_build_object(
         assert srv_state["thien_dao_boss"][0]["hp"] == srv_state["thien_dao_boss"][0]["max_hp"]
         assert len(srv_state["weekly_periods"] or []) >= 1
         assert srv_state["weekly_periods"][0]["in_window"] is True
+        gc_rows = srv_state["gift_codes"] or []
+        gc_codes = [g["code"] for g in gc_rows]
+        assert gc_codes == ["KHAIMOSERVER", "TANTHU"], f"Unexpected provisioned gift codes: {gc_rows}"
+        now_ms_check = int(time.time() * 1000)
+        for gc in gc_rows:
+            assert gc["enabled"] is True, f"Gift code not enabled: {gc}"
+            assert gc["used_count"] == 0, f"Gift code used_count != 0: {gc}"
+            assert gc["revision"] == 1, f"Gift code revision != 1: {gc}"
+            assert gc["expires_at_ms"] - gc["starts_at_ms"] == 7 * 86_400_000, f"Gift code duration != 7d: {gc}"
+            assert abs(gc["starts_at_ms"] - now_ms_check) < 120_000, f"Gift code starts_at_ms not anchored at server open: {gc} vs {now_ms_check}"
         assert "create" in srv_state["audit_actions"] and "enable" in srv_state["audit_actions"]
 
         # 7. Test real logins & provisioned assets for tester + test.lv1 + test.lv99
@@ -2349,12 +2410,15 @@ SELECT json_build_object(
 
         # 7b. Verify test.lv1 & test.lv99 with REAL shared password TTL-FfpOW-w5JxKdn9iF!
         tiered_checks: dict[str, Any] = {}
+        lv1_hdr: dict[str, str] = {}
         lv99_hdr: dict[str, str] = {}
         res_prof: dict[str, Any] = {}
         rc_prof = 0
         for check_lv in (1, 99):
             email = f"test.lv{check_lv}@lkvustudio.com"
             hdr = auth_user(email, "TTL-FfpOW-w5JxKdn9iF!")
+            if check_lv == 1:
+                lv1_hdr = hdr
             if check_lv == 99:
                 lv99_hdr = hdr
             rc_e, res_e = call_rpc_as(hdr, "enter_server", {"server_id": server_id, "generation": 1})
@@ -2406,6 +2470,13 @@ SELECT json_build_object(
         rc_cfg, res_cfg = call_rpc_as(lv99_hdr, "get_config_bootstrap", {"server_id": server_id, "generation": 1, "platform": "android", "app_version": app_ver})
         rc_chk, res_chk = call_rpc_as(lv99_hdr, "daily_checkin_status", {"server_id": server_id, "generation": 1, "app_version": app_ver})
         rc_evt, res_evt = call_rpc_as(lv99_hdr, "event_list", {"server_id": server_id, "generation": 1, "app_version": app_ver})
+        rc_gc, res_gc = call_rpc_as(lv1_hdr, "gift_code_redeem", {
+            "server_id": server_id,
+            "generation": 1,
+            "app_version": app_ver,
+            "code": "TANTHU",
+            "request_id": f"e2e-gc-tanthu-{int(time.time()):010d}",
+        })
 
         # Compute today's Vietnam date (UTC+7)
         vn_now = dt.datetime.now(dt.timezone(dt.timedelta(hours=7)))
@@ -2482,9 +2553,18 @@ SELECT json_build_object(
                     for ev in upcoming_events
                 ],
             },
+            "gift_code_redeem_tanthu": {
+                "http": rc_gc,
+                "success": res_gc.get("success"),
+                "mail_ids": res_gc.get("mail_ids"),
+                "replayed": res_gc.get("replayed"),
+            },
         }
         report["steps"]["player_rpcs"] = rpc_summary
         print("Player RPC summary:", json.dumps(rpc_summary, indent=2, ensure_ascii=False))
+
+        if rc_gc != 200 or not res_gc.get("success") or not (res_gc.get("mail_ids") or []):
+            raise RuntimeError(f"gift_code_redeem(TANTHU) failed: {res_gc}")
 
         if rc_crt != 200 or not res_crt.get("success"):
             raise RuntimeError(f"create_character failed: {res_crt}")

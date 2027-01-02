@@ -1,5 +1,5 @@
 {
-  "started_at": "2027-01-01T11:37:19.022021+00:00",
+  "started_at": "2027-01-02T10:22:39.304583+00:00",
   "server_id_tested": "s0001",
   "steps": {
     "postgres_start": "OK",
@@ -12,29 +12,29 @@
       "ok": true,
       "summary": {
         "tables": {
-          "ref": 230,
-          "target": 230,
+          "ref": 231,
+          "target": 231,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "columns": {
-          "ref": 2039,
-          "target": 2039,
+          "ref": 2057,
+          "target": 2057,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "constraints": {
-          "ref": 829,
-          "target": 829,
+          "ref": 832,
+          "target": 832,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "indexes": {
-          "ref": 409,
-          "target": 409,
+          "ref": 412,
+          "target": 412,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -54,15 +54,15 @@
           "changed": 0
         },
         "triggers": {
-          "ref": 54,
-          "target": 54,
+          "ref": 55,
+          "target": 55,
           "missing": 0,
           "extra": 0,
           "changed": 0
         },
         "grants": {
-          "ref": 938,
-          "target": 938,
+          "ref": 942,
+          "target": 942,
           "missing": 0,
           "extra": 0,
           "changed": 0
@@ -93,17 +93,19 @@
         "lang_module_max_version": 1,
         "lang_bundle_max_version": 1,
         "content_release_count": 1,
-        "content_release_active": "rel_1_1_3185d59d",
+        "content_release_active": "rel_1_1_6032269f",
         "content_release_header_ready": true,
         "framework_version": "1",
         "runtime_version": "1",
         "release_content_version": "1",
         "static_catalog_version": 1,
         "trial_tower_releases_count": 1,
-        "trial_tower_release_id": "rel_1_1_3185d59d",
+        "trial_tower_release_id": "rel_1_1_6032269f",
         "trial_tower_draft_revision": 1,
-        "trial_tower_draft_base": "rel_1_1_3185d59d",
-        "gift_codes_count": 2,
+        "trial_tower_draft_base": "rel_1_1_6032269f",
+        "gift_code_templates_count": 2,
+        "gift_code_templates_all_7d": true,
+        "gift_codes_count": 0,
         "test_gift_codes_count": 0,
         "refund_policy_v1_observe": true,
         "c271_currency_funding_view_exists": true
@@ -117,16 +119,17 @@
         "scope": "s0001:g1",
         "status": "disabled",
         "server_id": "s0001",
-        "anchor_utc": "2027-01-01T11:39:15.621299+00:00",
+        "anchor_utc": "2027-01-02T10:24:15.818745+00:00",
         "generation": 1,
-        "anchor_vn_date": "2027-01-01",
+        "anchor_vn_date": "2027-01-02",
         "weekly_period_id": null,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2027-01-01T11:39:15.655036+00:00"
+          "anchor_utc": "2027-01-02T10:24:15.828628+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
+        "gift_codes_provisioned": 0,
         "per_server_events_aligned": 0,
         "test_accounts_provisioned": 11
       },
@@ -134,16 +137,17 @@
         "scope": "s0001:g1",
         "status": "open",
         "server_id": "s0001",
-        "anchor_utc": "2027-01-01T11:39:16.90397+00:00",
+        "anchor_utc": "2027-01-02T10:24:16.772358+00:00",
         "generation": 1,
-        "anchor_vn_date": "2027-01-01",
+        "anchor_vn_date": "2027-01-02",
         "weekly_period_id": 1798416000,
         "runtime_partitions": {
           "created": [],
-          "anchor_utc": "2027-01-01T11:39:16.90397+00:00"
+          "anchor_utc": "2027-01-02T10:24:16.772358+00:00"
         },
         "leaderboards_ensured": 7,
         "thien_dao_initialized": true,
+        "gift_codes_provisioned": 2,
         "per_server_events_aligned": 0,
         "test_accounts_provisioned": 11
       }
@@ -159,7 +163,7 @@
         "status": "open",
         "generation": 1,
         "config_version": 1,
-        "opens_at": "2027-01-01T11:39:15.621299+00:00"
+        "opens_at": "2027-01-02T10:24:15.818745+00:00"
       },
       "leaderboards": [
         "s0001:g1:best_wave",
@@ -190,6 +194,24 @@
           "starts_at": "2026-12-28T00:00:00+00:00",
           "closes_at": "2027-01-04T00:00:00+00:00",
           "in_window": true
+        }
+      ],
+      "gift_codes": [
+        {
+          "code": "KHAIMOSERVER",
+          "enabled": true,
+          "revision": 1,
+          "used_count": 0,
+          "starts_at_ms": 1798885456772,
+          "expires_at_ms": 1799490256772
+        },
+        {
+          "code": "TANTHU",
+          "enabled": true,
+          "revision": 1,
+          "used_count": 0,
+          "starts_at_ms": 1798885456772,
+          "expires_at_ms": 1799490256772
         }
       ],
       "audit_actions": [
@@ -237,25 +259,25 @@
         "http": 200,
         "status": "ok",
         "config_version": 1,
-        "release_id": "rel_1_1_3185d59d"
+        "release_id": "rel_1_1_6032269f"
       },
       "load_player_profile": {
         "http": 200,
         "has_profile": true,
         "heroes_count": 10,
         "config_version": 1,
-        "daily_rewards_date": "2027-01-01"
+        "daily_rewards_date": "2027-01-02"
       },
       "daily_checkin_status": {
         "http": 200,
         "success": true,
         "active": true,
-        "vn_today": "2027-01-01",
+        "vn_today": "2027-01-02",
         "campaign_id": "server_month_1_v1",
         "today_day": 1,
-        "started_at_vn": "2027-01-01T00:00:00+07:00",
+        "started_at_vn": "2027-01-02T00:00:00+07:00",
         "duration_days": 30,
-        "ends_at_vn": "2027-01-31T00:00:00+07:00"
+        "ends_at_vn": "2027-02-01T00:00:00+07:00"
       },
       "event_list": {
         "http": 200,
@@ -264,6 +286,13 @@
         "upcoming_count": 0,
         "config_version": 1,
         "active_events": [
+          {
+            "event_id": "daily_assigned_stage",
+            "starts_at_ms": 1798822800000,
+            "ends_at_ms": 1798909200000,
+            "starts_vn": "2027-01-02 00:00",
+            "ends_vn": "2027-01-03 00:00"
+          },
           {
             "event_id": "weekly_element_upgrade_v1",
             "starts_at_ms": 1798736400000,
@@ -277,13 +306,6 @@
             "ends_at_ms": 1798995540000,
             "starts_vn": "2027-01-01 00:00",
             "ends_vn": "2027-01-03 23:59"
-          },
-          {
-            "event_id": "daily_assigned_stage",
-            "starts_at_ms": 1798736400000,
-            "ends_at_ms": 1798822800000,
-            "starts_vn": "2027-01-01 00:00",
-            "ends_vn": "2027-01-02 00:00"
           },
           {
             "event_id": "weekly_rune_hunt_v1",
@@ -315,9 +337,17 @@
           }
         ],
         "upcoming_events": []
+      },
+      "gift_code_redeem_tanthu": {
+        "http": 200,
+        "success": true,
+        "mail_ids": [
+          "m_6a2fd7460e57278c4ac4eeb0110cd23e6c0f0ae4b8f97093"
+        ],
+        "replayed": false
       }
     }
   },
   "ok": true,
-  "finished_at": "2027-01-01T11:39:20.473314+00:00"
+  "finished_at": "2027-01-02T10:24:19.589754+00:00"
 }

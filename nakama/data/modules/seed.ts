@@ -392,6 +392,15 @@ function validThienMaPayload(skill: any, payload: any): boolean {
     if(!finiteTree(p)||skill.id!=="thien_ma_"+p.recipe.toLowerCase().replace("-","_")||p.grand!==(p.tier>=4)||p.support!==["MG-3","GT-2"].includes(p.recipe))return false;
     const bounded=(k:string,min:number,max:number):boolean=>typeof p[k]==="number"&&p[k]>=min&&p[k]<=max;
     if(!bounded("cooldown",p.passive?0:.1,120)||!bounded("warning_seconds",p.recipe.endsWith("-B")?0:2,2)||!bounded("stagger_window",0,10)||!bounded("heal_every",1,20)||!Number.isInteger(p.heal_every)||!bounded("heal_icd",.1,60)||!bounded("heal_cap_fraction",0,.25)||!bounded("heal_fraction",0,p.heal_cap_fraction)||!bounded("shield_fraction",0,.5)||!bounded("defense_multiplier",1,3)||!bounded("control_multiplier",0,1)||!bounded("buff_multiplier",1,2)||!bounded("phase_atk_multiplier",1,3)||!bounded("phase_cooldown_multiplier",.2,1))return false;
+    if(p.recipe==="EM-4" && (p.resilience===undefined || Object.keys(p).some(k=>k.startsWith("expire_")))) {
+        if (!Array.isArray(p.phase_thresholds) || p.phase_thresholds.length!==2) return false;
+        if(p.resilience!==undefined || !bounded("duration",.1,4.5) || !bounded("shield_fraction",.0001,.5)
+            || !bounded("break_vulnerability_bonus",0,2) || !bounded("break_vulnerability_seconds",.1,60)
+            || !bounded("break_stagger_seconds",0,10) || !bounded("break_hp_fraction",0,.25) || !bounded("break_hp_floor",0,1)
+            || !bounded("expire_heal_fraction",0,.25) || !bounded("expire_nova_radius",65,550)
+            || !bounded("expire_nova_atk_multiplier",.01,10) || !bounded("expire_pushback_px",1,500)
+            || !bounded("expire_next_skill_bonus",0,2) || !bounded("expire_next_skill_seconds",.1,60)) return false;
+    }
     if(!Array.isArray(p.phase_thresholds)||p.phase_thresholds.length<1||p.phase_thresholds.length>2||p.phase_thresholds.some((n:any,i:number)=>typeof n!=="number"||n<=0||n>=1||i>0&&n>=p.phase_thresholds[i-1]))return false;
     if(!p.arena_limits||!Number.isInteger(p.arena_limits.creep_tokens)||p.arena_limits.creep_tokens<1||p.arena_limits.creep_tokens>12||p.arena_limits.boss_sequences!==1)return false;
     for(const key of ["range","duration","finish_seconds"])if(typeof p[key]!=="number"||!Number.isFinite(p[key])||p[key]<=0)return false;

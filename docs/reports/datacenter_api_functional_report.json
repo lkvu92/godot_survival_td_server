@@ -1,5 +1,5 @@
 {
-  "started_at": "2026-12-30T11:23:07.307224+00:00",
+  "started_at": "2027-01-02T10:24:22.696146+00:00",
   "stack": {
     "postgres": "postgres:16-alpine",
     "pgbouncer": "edoburu/pgbouncer:v1.26.0-p0 (transaction mode)",
@@ -8,8 +8,8 @@
   },
   "ok": true,
   "summary": {
-    "total_apis": 97,
-    "passed": 97,
+    "total_apis": 105,
+    "passed": 105,
     "failed": 0,
     "nakama_error_log_lines": 0,
     "postgres_error_log_lines": 0,
@@ -21,7 +21,7 @@
       "name": "get_lang_manifest",
       "rpc": "get_lang_manifest",
       "http": 200,
-      "ms": 196.2,
+      "ms": 176.1,
       "ok": true,
       "reason": ""
     },
@@ -30,7 +30,7 @@
       "name": "get_lang_bundle(vi/skill)",
       "rpc": "get_lang_bundle",
       "http": 200,
-      "ms": 243.9,
+      "ms": 218.1,
       "ok": true,
       "reason": ""
     },
@@ -39,7 +39,7 @@
       "name": "get_lore_catalog",
       "rpc": "get_lore_catalog",
       "http": 200,
-      "ms": 191.8,
+      "ms": 191.9,
       "ok": true,
       "reason": ""
     },
@@ -48,7 +48,7 @@
       "name": "admin_whoami",
       "rpc": "admin_whoami",
       "http": 200,
-      "ms": 2.2,
+      "ms": 2.1,
       "ok": true,
       "reason": ""
     },
@@ -57,7 +57,7 @@
       "name": "admin_server_list(empty)",
       "rpc": "admin_server_list",
       "http": 200,
-      "ms": 28.3,
+      "ms": 12.6,
       "ok": true,
       "reason": ""
     },
@@ -66,7 +66,7 @@
       "name": "admin_server_create(s0001)",
       "rpc": "admin_server_create",
       "http": 200,
-      "ms": 801.3,
+      "ms": 725.0,
       "ok": true,
       "reason": ""
     },
@@ -75,7 +75,7 @@
       "name": "admin_server_inspect",
       "rpc": "admin_server_inspect",
       "http": 200,
-      "ms": 10.0,
+      "ms": 10.2,
       "ok": true,
       "reason": ""
     },
@@ -84,7 +84,7 @@
       "name": "admin_server_enable(s0001)",
       "rpc": "admin_server_enable",
       "http": 200,
-      "ms": 47.1,
+      "ms": 46.7,
       "ok": true,
       "reason": ""
     },
@@ -93,7 +93,7 @@
       "name": "admin_config_get",
       "rpc": "admin_config_get",
       "http": 200,
-      "ms": 14.4,
+      "ms": 13.9,
       "ok": true,
       "reason": ""
     },
@@ -102,7 +102,7 @@
       "name": "admin_content_release_status",
       "rpc": "admin_content_release_status",
       "http": 200,
-      "ms": 19.2,
+      "ms": 8.4,
       "ok": true,
       "reason": ""
     },
@@ -111,7 +111,7 @@
       "name": "admin_log_health_summary",
       "rpc": "admin_log_health_summary",
       "http": 200,
-      "ms": 46.2,
+      "ms": 43.6,
       "ok": true,
       "reason": ""
     },
@@ -120,7 +120,7 @@
       "name": "admin_portal_catalog_get",
       "rpc": "admin_portal_catalog_get",
       "http": 200,
-      "ms": 527.9,
+      "ms": 405.4,
       "ok": true,
       "reason": ""
     },
@@ -129,7 +129,7 @@
       "name": "admin_portal_users_list",
       "rpc": "admin_portal_users_list",
       "http": 200,
-      "ms": 62.9,
+      "ms": 42.3,
       "ok": true,
       "reason": ""
     },
@@ -138,7 +138,7 @@
       "name": "admin_enemy_catalog_status",
       "rpc": "admin_enemy_catalog_status",
       "http": 200,
-      "ms": 258.0,
+      "ms": 175.5,
       "ok": true,
       "reason": ""
     },
@@ -147,7 +147,7 @@
       "name": "admin_enemy_catalog_list",
       "rpc": "admin_enemy_catalog_list",
       "http": 200,
-      "ms": 95.5,
+      "ms": 80.6,
       "ok": true,
       "reason": ""
     },
@@ -156,7 +156,7 @@
       "name": "admin_enemy_skill_list",
       "rpc": "admin_enemy_skill_list",
       "http": 200,
-      "ms": 24.3,
+      "ms": 30.9,
       "ok": true,
       "reason": ""
     },
@@ -165,7 +165,7 @@
       "name": "admin_enemy_visual_set_list",
       "rpc": "admin_enemy_visual_set_list",
       "http": 200,
-      "ms": 7.6,
+      "ms": 5.2,
       "ok": true,
       "reason": ""
     },
@@ -174,7 +174,7 @@
       "name": "admin_campaign_overview",
       "rpc": "admin_campaign_overview",
       "http": 200,
-      "ms": 105.5,
+      "ms": 89.9,
       "ok": true,
       "reason": ""
     },
@@ -183,7 +183,7 @@
       "name": "admin_spirit_root_list",
       "rpc": "admin_spirit_root_list",
       "http": 200,
-      "ms": 27.4,
+      "ms": 11.6,
       "ok": true,
       "reason": ""
     },
@@ -192,7 +192,7 @@
       "name": "admin_talisman_list",
       "rpc": "admin_talisman_list",
       "http": 200,
-      "ms": 9.5,
+      "ms": 9.1,
       "ok": true,
       "reason": ""
     },
@@ -201,7 +201,7 @@
       "name": "admin_than_luan_get",
       "rpc": "admin_than_luan_get",
       "http": 200,
-      "ms": 23.6,
+      "ms": 7.9,
       "ok": true,
       "reason": ""
     },
@@ -210,7 +210,7 @@
       "name": "admin_meridian_get",
       "rpc": "admin_meridian_get",
       "http": 200,
-      "ms": 36.7,
+      "ms": 13.1,
       "ok": true,
       "reason": ""
     },
@@ -219,7 +219,7 @@
       "name": "admin_hero_domain_get",
       "rpc": "admin_hero_domain_get",
       "http": 200,
-      "ms": 12.1,
+      "ms": 10.6,
       "ok": true,
       "reason": ""
     },
@@ -228,7 +228,7 @@
       "name": "admin_item_list",
       "rpc": "admin_item_list",
       "http": 200,
-      "ms": 6.9,
+      "ms": 6.7,
       "ok": true,
       "reason": ""
     },
@@ -237,7 +237,7 @@
       "name": "admin_pack_list",
       "rpc": "admin_pack_list",
       "http": 200,
-      "ms": 32.4,
+      "ms": 17.2,
       "ok": true,
       "reason": ""
     },
@@ -246,7 +246,7 @@
       "name": "admin_event_campaign_list",
       "rpc": "admin_event_campaign_list",
       "http": 200,
-      "ms": 22.4,
+      "ms": 19.5,
       "ok": true,
       "reason": ""
     },
@@ -255,7 +255,7 @@
       "name": "admin_leaderboard_reward_list",
       "rpc": "admin_leaderboard_reward_list",
       "http": 200,
-      "ms": 17.5,
+      "ms": 18.3,
       "ok": true,
       "reason": ""
     },
@@ -264,7 +264,7 @@
       "name": "admin_lang_manifest",
       "rpc": "admin_lang_manifest",
       "http": 200,
-      "ms": 2046.3,
+      "ms": 2107.2,
       "ok": true,
       "reason": ""
     },
@@ -273,7 +273,7 @@
       "name": "admin_lore_list",
       "rpc": "admin_lore_list",
       "http": 200,
-      "ms": 6.3,
+      "ms": 5.8,
       "ok": true,
       "reason": ""
     },
@@ -282,7 +282,7 @@
       "name": "admin_ruins_get",
       "rpc": "admin_ruins_get",
       "http": 200,
-      "ms": 28.8,
+      "ms": 5.8,
       "ok": true,
       "reason": ""
     },
@@ -291,7 +291,7 @@
       "name": "admin_tribulation_get",
       "rpc": "admin_tribulation_get",
       "http": 200,
-      "ms": 23.4,
+      "ms": 25.4,
       "ok": true,
       "reason": ""
     },
@@ -300,7 +300,7 @@
       "name": "admin_thien_dao_inspect",
       "rpc": "admin_thien_dao_inspect",
       "http": 200,
-      "ms": 12.7,
+      "ms": 24.4,
       "ok": true,
       "reason": ""
     },
@@ -309,7 +309,7 @@
       "name": "admin_thien_dao_character_get",
       "rpc": "admin_thien_dao_character_get",
       "http": 200,
-      "ms": 10.3,
+      "ms": 11.6,
       "ok": true,
       "reason": ""
     },
@@ -318,7 +318,7 @@
       "name": "admin_get_trial_tower",
       "rpc": "admin_get_trial_tower",
       "http": 200,
-      "ms": 278.9,
+      "ms": 297.6,
       "ok": true,
       "reason": ""
     },
@@ -327,7 +327,7 @@
       "name": "admin_trial_tower_history",
       "rpc": "admin_trial_tower_history",
       "http": 200,
-      "ms": 4.7,
+      "ms": 4.2,
       "ok": true,
       "reason": ""
     },
@@ -336,7 +336,7 @@
       "name": "admin_stat_engine_v2_get",
       "rpc": "admin_stat_engine_v2_get",
       "http": 200,
-      "ms": 122.4,
+      "ms": 110.7,
       "ok": true,
       "reason": ""
     },
@@ -345,7 +345,7 @@
       "name": "admin_gift_codes(list)",
       "rpc": "admin_gift_codes",
       "http": 200,
-      "ms": 12.7,
+      "ms": 22.3,
       "ok": true,
       "reason": ""
     },
@@ -354,7 +354,7 @@
       "name": "admin_order_list",
       "rpc": "admin_order_list",
       "http": 200,
-      "ms": 10.0,
+      "ms": 11.2,
       "ok": true,
       "reason": ""
     },
@@ -363,7 +363,7 @@
       "name": "admin_recovery_jobs_list",
       "rpc": "admin_recovery_jobs_list",
       "http": 200,
-      "ms": 9.0,
+      "ms": 8.4,
       "ok": true,
       "reason": ""
     },
@@ -372,7 +372,25 @@
       "name": "admin_regulatory_export_list",
       "rpc": "admin_regulatory_export_list",
       "http": 200,
-      "ms": 4.8,
+      "ms": 4.3,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_refund_list",
+      "rpc": "admin_refund_list",
+      "http": 200,
+      "ms": 15.4,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "3_AdminCatalog",
+      "name": "admin_refund_policy(get)",
+      "rpc": "admin_refund_policy",
+      "http": 200,
+      "ms": 4.4,
       "ok": true,
       "reason": ""
     },
@@ -381,7 +399,7 @@
       "name": "list_servers",
       "rpc": "list_servers",
       "http": 200,
-      "ms": 12.0,
+      "ms": 12.1,
       "ok": true,
       "reason": ""
     },
@@ -390,7 +408,7 @@
       "name": "create_character(tester)",
       "rpc": "create_character",
       "http": 200,
-      "ms": 190.2,
+      "ms": 213.1,
       "ok": true,
       "reason": ""
     },
@@ -399,7 +417,7 @@
       "name": "list_my_characters(tester)",
       "rpc": "list_my_characters",
       "http": 200,
-      "ms": 10.2,
+      "ms": 11.9,
       "ok": true,
       "reason": ""
     },
@@ -408,7 +426,7 @@
       "name": "enter_server(tester)",
       "rpc": "enter_server",
       "http": 200,
-      "ms": 16.7,
+      "ms": 20.3,
       "ok": true,
       "reason": ""
     },
@@ -417,7 +435,7 @@
       "name": "enter_server(test.lv1)",
       "rpc": "enter_server",
       "http": 200,
-      "ms": 35.3,
+      "ms": 16.7,
       "ok": true,
       "reason": ""
     },
@@ -426,7 +444,7 @@
       "name": "enter_server(test.lv50)",
       "rpc": "enter_server",
       "http": 200,
-      "ms": 30.2,
+      "ms": 16.2,
       "ok": true,
       "reason": ""
     },
@@ -435,7 +453,7 @@
       "name": "enter_server(test.lv99)",
       "rpc": "enter_server",
       "http": 200,
-      "ms": 14.1,
+      "ms": 17.3,
       "ok": true,
       "reason": ""
     },
@@ -444,16 +462,25 @@
       "name": "session_status(lv99)",
       "rpc": "session_status",
       "http": 200,
-      "ms": 8.2,
+      "ms": 9.6,
       "ok": true,
       "reason": ""
     },
     {
       "group": "4_PlayerCore",
-      "name": "get_config_bootstrap(lv99)",
+      "name": "get_config_bootstrap(android,lv99)",
       "rpc": "get_config_bootstrap",
       "http": 200,
-      "ms": 16.6,
+      "ms": 22.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "4_PlayerCore",
+      "name": "get_config_bootstrap(ios,lv99)",
+      "rpc": "get_config_bootstrap",
+      "http": 200,
+      "ms": 20.6,
       "ok": true,
       "reason": ""
     },
@@ -462,7 +489,7 @@
       "name": "get_game_config(all,lv99)",
       "rpc": "get_game_config",
       "http": 200,
-      "ms": 6293.1,
+      "ms": 7291.8,
       "ok": true,
       "reason": ""
     },
@@ -471,7 +498,7 @@
       "name": "load_player_profile(full,lv99)",
       "rpc": "load_player_profile",
       "http": 200,
-      "ms": 438.7,
+      "ms": 581.1,
       "ok": true,
       "reason": ""
     },
@@ -480,7 +507,7 @@
       "name": "load_player_profile(compact,lv99)",
       "rpc": "load_player_profile",
       "http": 200,
-      "ms": 332.4,
+      "ms": 275.8,
       "ok": true,
       "reason": ""
     },
@@ -489,7 +516,7 @@
       "name": "get_player_avatars(lv99)",
       "rpc": "get_player_avatars",
       "http": 200,
-      "ms": 216.8,
+      "ms": 156.2,
       "ok": true,
       "reason": ""
     },
@@ -498,7 +525,7 @@
       "name": "account_password_status(lv99)",
       "rpc": "account_password_status",
       "http": 200,
-      "ms": 10.6,
+      "ms": 9.6,
       "ok": true,
       "reason": ""
     },
@@ -507,7 +534,7 @@
       "name": "google_link_status(lv99)",
       "rpc": "google_link_status",
       "http": 200,
-      "ms": 11.2,
+      "ms": 11.0,
       "ok": true,
       "reason": ""
     },
@@ -516,7 +543,7 @@
       "name": "get_compliance_profile(lv99)",
       "rpc": "get_compliance_profile",
       "http": 200,
-      "ms": 10.6,
+      "ms": 8.5,
       "ok": true,
       "reason": ""
     },
@@ -525,7 +552,7 @@
       "name": "compliance_access(status,lv99)",
       "rpc": "compliance_access",
       "http": 200,
-      "ms": 24.5,
+      "ms": 21.8,
       "ok": true,
       "reason": ""
     },
@@ -534,7 +561,7 @@
       "name": "health_heartbeat(lv99)",
       "rpc": "health_heartbeat",
       "http": 200,
-      "ms": 37.1,
+      "ms": 12.8,
       "ok": true,
       "reason": ""
     },
@@ -543,7 +570,7 @@
       "name": "account_history(lv99)",
       "rpc": "account_history",
       "http": 200,
-      "ms": 25.1,
+      "ms": 178.8,
       "ok": true,
       "reason": ""
     },
@@ -552,7 +579,7 @@
       "name": "get_element_upgrade_state(fire)",
       "rpc": "get_element_upgrade_state",
       "http": 200,
-      "ms": 306.6,
+      "ms": 261.4,
       "ok": true,
       "reason": ""
     },
@@ -561,7 +588,7 @@
       "name": "upgrade_element(fire)",
       "rpc": "upgrade_element",
       "http": 200,
-      "ms": 401.3,
+      "ms": 446.0,
       "ok": true,
       "reason": ""
     },
@@ -570,7 +597,7 @@
       "name": "get_meridian_state",
       "rpc": "get_meridian_state",
       "http": 200,
-      "ms": 232.0,
+      "ms": 80.0,
       "ok": true,
       "reason": ""
     },
@@ -579,7 +606,7 @@
       "name": "attempt_meridian_unlock(thien_cong_n1)",
       "rpc": "attempt_meridian_unlock",
       "http": 200,
-      "ms": 395.5,
+      "ms": 178.9,
       "ok": true,
       "reason": ""
     },
@@ -588,7 +615,7 @@
       "name": "get_than_luan_state",
       "rpc": "get_than_luan_state",
       "http": 200,
-      "ms": 220.6,
+      "ms": 33.6,
       "ok": true,
       "reason": ""
     },
@@ -597,7 +624,7 @@
       "name": "upgrade_than_luan",
       "rpc": "upgrade_than_luan",
       "http": 200,
-      "ms": 247.1,
+      "ms": 436.5,
       "ok": true,
       "reason": ""
     },
@@ -606,7 +633,7 @@
       "name": "get_hero_domain_state",
       "rpc": "get_hero_domain_state",
       "http": 200,
-      "ms": 49.8,
+      "ms": 29.8,
       "ok": true,
       "reason": ""
     },
@@ -615,7 +642,7 @@
       "name": "attempt_hero_domain_upgrade(hero_1)",
       "rpc": "attempt_hero_domain_upgrade",
       "http": 200,
-      "ms": 143.5,
+      "ms": 143.2,
       "ok": true,
       "reason": ""
     },
@@ -624,7 +651,7 @@
       "name": "get_talisman_upgrade_state",
       "rpc": "get_talisman_upgrade_state",
       "http": 200,
-      "ms": 42.5,
+      "ms": 51.7,
       "ok": true,
       "reason": ""
     },
@@ -633,7 +660,7 @@
       "name": "talisman_action(upgrade,id=1)",
       "rpc": "talisman_action",
       "http": 200,
-      "ms": 1101.1,
+      "ms": 1722.7,
       "ok": true,
       "reason": ""
     },
@@ -642,7 +669,7 @@
       "name": "talisman_action(equip,id=1)",
       "rpc": "talisman_action",
       "http": 200,
-      "ms": 1184.0,
+      "ms": 1637.2,
       "ok": true,
       "reason": ""
     },
@@ -651,7 +678,7 @@
       "name": "get_stage_lowest_clears",
       "rpc": "get_stage_lowest_clears",
       "http": 200,
-      "ms": 17.5,
+      "ms": 38.1,
       "ok": true,
       "reason": ""
     },
@@ -660,7 +687,7 @@
       "name": "start_stage(campaign,lv50)",
       "rpc": "start_stage",
       "http": 200,
-      "ms": 315.7,
+      "ms": 324.0,
       "ok": true,
       "reason": ""
     },
@@ -669,7 +696,7 @@
       "name": "get_stage_plan(active run)",
       "rpc": "get_stage_plan",
       "http": 200,
-      "ms": 225.1,
+      "ms": 26.6,
       "ok": true,
       "reason": ""
     },
@@ -678,7 +705,7 @@
       "name": "get_release_match_bundle",
       "rpc": "get_release_match_bundle",
       "http": 200,
-      "ms": 51.6,
+      "ms": 197.8,
       "ok": true,
       "reason": ""
     },
@@ -687,7 +714,7 @@
       "name": "abandon_run(lv50)",
       "rpc": "abandon_run",
       "http": 200,
-      "ms": 205.1,
+      "ms": 56.1,
       "ok": true,
       "reason": ""
     },
@@ -696,7 +723,7 @@
       "name": "get_sweep_options(lv99)",
       "rpc": "get_sweep_options",
       "http": 200,
-      "ms": 135.1,
+      "ms": 136.4,
       "ok": true,
       "reason": ""
     },
@@ -705,7 +732,7 @@
       "name": "get_sweep_status(lv99)",
       "rpc": "get_sweep_status",
       "http": 200,
-      "ms": 43.3,
+      "ms": 37.2,
       "ok": true,
       "reason": ""
     },
@@ -714,7 +741,7 @@
       "name": "preview_sweep(lv99)",
       "rpc": "preview_sweep",
       "http": 200,
-      "ms": 53.5,
+      "ms": 62.8,
       "ok": true,
       "reason": ""
     },
@@ -723,7 +750,7 @@
       "name": "get_ruins_status(lv99)",
       "rpc": "get_ruins_status",
       "http": 200,
-      "ms": 40.7,
+      "ms": 22.6,
       "ok": true,
       "reason": ""
     },
@@ -732,7 +759,7 @@
       "name": "get_trial_tower_status(lv99)",
       "rpc": "get_trial_tower_status",
       "http": 200,
-      "ms": 107.9,
+      "ms": 91.7,
       "ok": true,
       "reason": ""
     },
@@ -741,7 +768,7 @@
       "name": "start_trial_tower(floor 1,lv99)",
       "rpc": "start_trial_tower",
       "http": 200,
-      "ms": 188.8,
+      "ms": 150.9,
       "ok": true,
       "reason": ""
     },
@@ -750,7 +777,7 @@
       "name": "tribulation_action(status,lv99)",
       "rpc": "tribulation_action",
       "http": 200,
-      "ms": 19.5,
+      "ms": 44.0,
       "ok": true,
       "reason": ""
     },
@@ -759,7 +786,7 @@
       "name": "thien_dao_status(lv99)",
       "rpc": "thien_dao_status",
       "http": 200,
-      "ms": 31.3,
+      "ms": 31.9,
       "ok": true,
       "reason": ""
     },
@@ -768,7 +795,7 @@
       "name": "daily_checkin_status(lv1)",
       "rpc": "daily_checkin_status",
       "http": 200,
-      "ms": 40.7,
+      "ms": 39.5,
       "ok": true,
       "reason": ""
     },
@@ -777,7 +804,7 @@
       "name": "daily_checkin_claim(day 1,lv1)",
       "rpc": "daily_checkin_claim",
       "http": 200,
-      "ms": 122.0,
+      "ms": 137.3,
       "ok": true,
       "reason": ""
     },
@@ -786,7 +813,7 @@
       "name": "event_list(lv1)",
       "rpc": "event_list",
       "http": 200,
-      "ms": 38.6,
+      "ms": 40.2,
       "ok": true,
       "reason": ""
     },
@@ -795,7 +822,34 @@
       "name": "gift_code_redeem(TANTHU,lv1)",
       "rpc": "gift_code_redeem",
       "http": 200,
-      "ms": 30.6,
+      "ms": 29.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "gift_code_redeem(KHAIMOSERVER,lv1)",
+      "rpc": "gift_code_redeem",
+      "http": 200,
+      "ms": 33.9,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "admin_gift_codes(upsert,DCFUNCTEST)",
+      "rpc": "admin_gift_codes",
+      "http": 200,
+      "ms": 15.6,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "gift_code_redeem(DCFUNCTEST,lv1)",
+      "rpc": "gift_code_redeem",
+      "http": 200,
+      "ms": 25.1,
       "ok": true,
       "reason": ""
     },
@@ -804,7 +858,7 @@
       "name": "mail_summary(lv1)",
       "rpc": "mail_summary",
       "http": 200,
-      "ms": 16.7,
+      "ms": 16.0,
       "ok": true,
       "reason": ""
     },
@@ -813,7 +867,7 @@
       "name": "mail_list(lv1)",
       "rpc": "mail_list",
       "http": 200,
-      "ms": 15.7,
+      "ms": 15.5,
       "ok": true,
       "reason": ""
     },
@@ -822,7 +876,25 @@
       "name": "get_monetization_status(lv1)",
       "rpc": "get_monetization_status",
       "http": 200,
-      "ms": 96.6,
+      "ms": 104.5,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "get_refund_status(lv1)",
+      "rpc": "get_refund_status",
+      "http": 200,
+      "ms": 20.8,
+      "ok": true,
+      "reason": ""
+    },
+    {
+      "group": "7_SocialEco",
+      "name": "quote_purchase_order_terms(lv1)",
+      "rpc": "quote_purchase_order_terms",
+      "http": 200,
+      "ms": 18.1,
       "ok": true,
       "reason": ""
     },
@@ -831,7 +903,7 @@
       "name": "get_daily_pack_status(lv1)",
       "rpc": "get_daily_pack_status",
       "http": 200,
-      "ms": 17.1,
+      "ms": 13.7,
       "ok": true,
       "reason": ""
     },
@@ -840,7 +912,7 @@
       "name": "sync_player_leaderboards(lv99)",
       "rpc": "sync_player_leaderboards",
       "http": 200,
-      "ms": 149.7,
+      "ms": 108.9,
       "ok": true,
       "reason": ""
     },
@@ -849,7 +921,7 @@
       "name": "get_leaderboard_records(combat_power_v2)",
       "rpc": "get_leaderboard_records",
       "http": 200,
-      "ms": 15.9,
+      "ms": 57.1,
       "ok": true,
       "reason": ""
     },
@@ -858,7 +930,7 @@
       "name": "get_weekly_leaderboard_rewards(lv99)",
       "rpc": "get_weekly_leaderboard_rewards",
       "http": 200,
-      "ms": 28.0,
+      "ms": 40.3,
       "ok": true,
       "reason": ""
     },
@@ -867,7 +939,7 @@
       "name": "support_create(lv1)",
       "rpc": "support_create",
       "http": 200,
-      "ms": 20.7,
+      "ms": 21.7,
       "ok": true,
       "reason": ""
     },
@@ -876,7 +948,7 @@
       "name": "support_list(lv1)",
       "rpc": "support_list",
       "http": 200,
-      "ms": 5.2,
+      "ms": 5.7,
       "ok": true,
       "reason": ""
     },
@@ -885,7 +957,7 @@
       "name": "admin_support_list",
       "rpc": "admin_support_list",
       "http": 200,
-      "ms": 3.7,
+      "ms": 3.8,
       "ok": true,
       "reason": ""
     }
@@ -893,5 +965,5 @@
   "failures": [],
   "nakama_error_samples": [],
   "postgres_error_samples": [],
-  "finished_at": "2026-12-30T11:24:03.117938+00:00"
+  "finished_at": "2027-01-02T10:25:22.491141+00:00"
 }

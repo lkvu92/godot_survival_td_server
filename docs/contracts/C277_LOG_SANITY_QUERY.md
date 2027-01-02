@@ -1,6 +1,6 @@
 # C277 — Log, Sanity Check, Ledger V4 & Audit Contract (Server)
 
-Version: 2.0.1 | Status: ACTIVE_V4 | Updated: 2026-12-28
+Version: 2.0.2 | Status: ACTIVE_V4 | Updated: 2027-01-02
 
 > **Kiến trúc chuẩn duy nhất (Pure V4):** Bản hợp đồng này thay thế toàn bộ các phiên bản lịch sử `v1.0–v1.192` (`snapshot_version = 1..3`, `campaign_wave_pack_catalog`, `snapshot_pack_catalog`). Tài liệu kiến trúc chi tiết: [CONTENT_RELEASE_SNAPSHOT_V4.md](../CONTENT_RELEASE_SNAPSHOT_V4.md) · Thiết kế hệ thống: [LOG_SANITY_QUERY_DESIGN.md](../LOG_SANITY_QUERY_DESIGN.md) · Combat Sanity: [C277_COMBAT_SANITY_SEMANTICS.md](../C277_COMBAT_SANITY_SEMANTICS.md) · Dự toán 24 tháng: [C277_V4_BUDGET.md](../reports/C277_V4_BUDGET.md).
 
@@ -61,6 +61,7 @@ Version: 2.0.1 | Status: ACTIVE_V4 | Updated: 2026-12-28
 - **Backup & PITR (`pgBackRest`)**: mã hóa `aes-256-cbc` + nén `zst`, giữ tối thiểu 2 chuỗi Full tuần + Incremental ngày + WAL archive liên tục. Không cắt ngắn chuỗi PITR.
 
 ## 5. Changelog
+- **2.0.2 (2027-01-02)** Bắt buộc publish V4 sau thay đổi nội dung và chạy `tools/check_content_release.sql` theo AGENTS.md trước khi mở gameplay. Giữ nguyên API và schema.
 - **2.0.0 (2026-12-25)**: Hợp nhất toàn bộ chuẩn Log/Sanity/Query sang kiến trúc thuần V4 (Migrations `401`, `403`, `404`), bỏ schema pack V3 (`campaign_wave_pack_catalog`, `snapshot_pack_catalog`), bổ sung Ledger V4 dictionaries, slim `resource_operation.result`, `retired_operation_v4` partition tháng + TTL 90 ngày, Compact Wire (`stage_progress_v2`, `inventory_v2`, `omit_full_inventory`) và `c310_audit_history_record` hỗ trợ V4.
 
 

@@ -133,7 +133,8 @@ function params(key,tier){
  }
  if(['DR','EM'].includes(key.slice(0,2))&&key.endsWith('-B'))p.range=key==='DR-B'?360:380;
  const index=['WK-4','AS-4','MG-4','GT-3','DR-4','EM-4'].indexOf(key);
- if(index>=0)p.resilience=resilience.behavior(grand?10:9,index);
+ if(key==='EM-4') Object.assign(p,{break_vulnerability_bonus:.3,break_vulnerability_seconds:4.5,break_stagger_seconds:1.3,break_hp_fraction:.04,break_hp_floor:.06,expire_heal_fraction:0,expire_nova_radius:235,expire_nova_atk_multiplier:1.2,expire_pushback_px:grand?220:180,expire_next_skill_bonus:.3,expire_next_skill_seconds:5});
+ else if(index>=0)p.resilience=resilience.behavior(grand?10:9,index);
  p.finish_seconds=Number(Math.max(release+.25,...p.events.map(e=>e.hit_end+.15)).toFixed(4));
  return p;
 }

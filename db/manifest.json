@@ -131,7 +131,8 @@
     "log_economy.content_release_blob",
     "log_economy.content_release_entity",
     "log_economy.content_release_stage",
-    "public.static_catalog_version"
+    "public.static_catalog_version",
+    "public.refund_policy_versions"
   ],
   "user_seed_tables": [
     "public.account_link_state"
@@ -139,7 +140,8 @@
   "gift_codes": {
     "collection": "gift_codes",
     "owner_user_id": "00000000-0000-0000-0000-000000000000",
-    "exclude_prefixes": ["TEST_"]
+    "exclude_prefixes": ["TEST_"],
+    "default_duration_days": 7
   },
   "init_users": {
     "admin_console_usernames": ["admin"],
@@ -375,11 +377,12 @@
   "diff_schema_ignore_tables": [
     "public.schema_migrations_v1",
     "public.test_account_seed_templates",
-    "public.compliance_consent_log"
+    "public.gift_code_seed_templates"
   ],
   "diff_schema_ignore_functions": [
     "log_economy.ensure_runtime_partitions(p_now timestamp with time zone)",
     "public.bootstrap_game_server(p_server_id text, p_generation integer, p_release_at timestamp with time zone, p_config_version bigint, p_status text)",
+    "public.provision_gift_codes_for_server(p_server_id text, p_release_at timestamp with time zone)",
     "public.provision_test_accounts_for_server(p_server_id text, p_generation integer)",
     "public.compliance_consent_log_immutable()",
     "public.admin_create_server_atomic(p_server_id text, p_display_name text, p_opens_at timestamp with time zone, p_allow_new_characters boolean, p_config_version integer, p_request_id text, p_canonical_payload jsonb, p_actor_id uuid, p_reason text)",

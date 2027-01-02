@@ -742,13 +742,13 @@
       "tier_effects": {
         "tier_1": {
           "title": "Sơ Ngộ Ý Cảnh · Hỏa Bạo Tích Ấn",
-          "summary": "Mỗi 2 giây mục tiêu trong phạm vi bị kích nổ gây 38%→64% công kích hệ Hỏa, tích 1 Hỏa Ấn (2 ấn với Tướng/Boss) và thiêu đốt mục tiêu trong 3 giây.",
+          "summary": "Mỗi 2 giây mục tiêu trong phạm vi bị kích nổ gây 38%→64% công kích hệ Hỏa, tích 1 Hỏa Ấn (2 ấn với Tướng/Boss) và thiêu đốt 15% ATK/giây trong 2 giây.",
           "pulse_interval_sec": 2,
           "pulse_damage_pct_min": 38,
           "pulse_damage_pct_max": 64,
           "fire_seal_per_pulse": 1,
-          "burn_dps_pct": 25,
-          "burn_duration": 3.0,
+          "burn_dps_pct": 15,
+          "burn_duration": 2,
           "exit_reset_delay": 2.5
         },
         "tier_2": {
@@ -759,11 +759,11 @@
         },
         "tier_3": {
           "title": "Chân Ngã Lĩnh Vực · Chấn Địa Kình",
-          "summary": "Mỗi 4 giây chân trụ nện đất phóng vòng chấn lực gây 65%→110% công kích hệ Hỏa toàn lĩnh vực và làm mới thiêu đốt (không cộng thêm Hỏa Ấn).",
+          "summary": "Mỗi 4 giây chân trụ nện đất phóng vòng chấn lực gây 55%→90% công kích hệ Hỏa toàn lĩnh vực và làm mới thiêu đốt trong 2 giây (không cộng thêm Hỏa Ấn).",
           "quake_interval_sec": 4,
-          "quake_damage_pct_min": 65,
-          "quake_damage_pct_max": 110,
-          "burn_refresh_duration": 3.0
+          "quake_damage_pct_min": 55,
+          "quake_damage_pct_max": 90,
+          "burn_refresh_duration": 2
         }
       }
     },

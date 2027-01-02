@@ -51,7 +51,7 @@
 - [C280 Huyền Thưởng Bảng DB & Admin](contracts/C280_BOUNTY_BOARD_ADMIN.md) v1.0.1 (ACTIVE): relational DB tables (`game_event_campaigns`, `game_event_quests`, `admin_event_campaign_audit`), migration 364 from `game_content_configs (id='events')` outside RPCs, C277/C224 preservation, Daily Ad Mission integration, and `/dashboard/events` management UI.
 - [C279 Campaign Spawn Density and Pacing](contracts/C279_SPAWN_DENSITY_AND_PACING.md) v1.0.0 (ACTIVE): formation-gated spawn timers, non-designer serial batching, spatial lane clearance, and Arc 1–5 wave interval/start_delay normalization (`campaign_spawn_pacing.cjs`, C259 publish).
 - [C178 Pháp Tắc / Thần Luân](contracts/C178_THAN_LUAN.md): v2.4.2 direct PostgreSQL configuration (`game_than_luan_config`, `game_than_luan_levels`), Nakama live overlay, `/dashboard/than-luan` admin UI (1 vòng duy nhất), và chuẩn hóa vàng nâng cấp `14,000..780,000` (`>= Pháp Bảo`).
-- [C277 Log/Sanity/Query (Pure V4)](contracts/C277_LOG_SANITY_QUERY.md): ACTIVE v2.0.1; [Content Release Store, Snapshot V4 & Ledger V4](CONTENT_RELEASE_SNAPSHOT_V4.md) (Migrations `401`/`403`/`404`, `retired_operation_v4` TTL 90 ngày, Compact Wire); [Thiết kế tổng thể](LOG_SANITY_QUERY_DESIGN.md); [Ngữ nghĩa Combat Sanity](C277_COMBAT_SANITY_SEMANTICS.md); [Chính sách Retention & NĐ 147](C277_PRODUCTION_RETENTION_POLICY.md); [Dự toán 24 tháng V4](reports/C277_V4_BUDGET.md); [Checklist nghiệm thu V4](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md).
+- [C277 Log/Sanity/Query (Pure V4)](contracts/C277_LOG_SANITY_QUERY.md): ACTIVE v2.0.2; [Content Release Store, Snapshot V4 & Ledger V4](CONTENT_RELEASE_SNAPSHOT_V4.md) (Migrations `401`/`403`/`404`, `retired_operation_v4` TTL 90 ngày, Compact Wire); [Thiết kế tổng thể](LOG_SANITY_QUERY_DESIGN.md); [Ngữ nghĩa Combat Sanity](C277_COMBAT_SANITY_SEMANTICS.md); [Chính sách Retention & NĐ 147](C277_PRODUCTION_RETENTION_POLICY.md); [Dự toán 24 tháng V4](reports/C277_V4_BUDGET.md); [Checklist nghiệm thu V4](LOG_SANITY_QUERY_IMPLEMENTATION_CHECKLIST.md).
 - [Fresh-cluster bootstrap coverage audit](reports/BOOTSTRAP_COVERAGE_20261112.md): confirmed privacy-setting omission, complete core counts and private gift import workflow; live repair/publication remain explicit.
 - [C239 fresh local cluster v2 readiness](reports/C239_LOCAL_CLUSTER_V2_PLAN.md): guarded 70-stage migration, rollback rehearsal and 210 encounter checks; live apply remains explicit.
 - [C119 empty-local-catalog repair evidence](reports/C119_EMPTY_LOCAL_CATALOG.md): plan and disposable PostgreSQL rehearsal; local apply remains explicit.
@@ -572,11 +572,11 @@ C225 v1.1.0: DB-only persistent caps/EXP arrays; strict config, explicit one-tim
 
 - [C130 v3.0.1](contracts/C130_CONSUMABLE_USE.md): terminal recovery for ledger-backed Di Tich pouches after run abandonment or expiry.
 
-- [C371 Xích Vũ](contracts/C371_XICH_VU_FIRE_SEALS.md) v1.0.1
+- [C371 Xích Vũ](contracts/C371_XICH_VU_FIRE_SEALS.md) v1.3.0
 
 - [C372 Bạch Linh Nữ](contracts/C372_BACH_LINH_BEAST_MARKS.md) v1.0.1
 
-- [C373 Linh Cơ](contracts/C373_LINH_CO_COMMAND.md) v1.0.1
+- [C373 Linh Cơ](contracts/C373_LINH_CO_COMMAND.md) v1.2.0
 
 - [C374_KIM_ARRAYS](contracts/C374_KIM_ARRAYS.md)
 

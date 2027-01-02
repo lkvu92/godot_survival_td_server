@@ -1,16 +1,100 @@
 -- server/db/server_bootstrap/bootstrap_server.sql
 -- Reference mirror of the latest server bootstrap routines
--- (composed from 0004_server_bootstrap_fn.sql + 0012_test_account_seed_templates.sql + 0015_schema_sync_compliance_and_grants.sql).
+-- (composed from 0004_server_bootstrap_fn.sql + 0012_test_account_seed_templates.sql + 0015_schema_sync_compliance_and_grants.sql + 0022_gift_code_seed_templates_and_server_init.sql).
 -- Guarantees:
 --   * Atomic, fail-closed per-server initialization inside admin_create_server_atomic / admin_enable_server_atomic.
 --   * Ensures runtime partitions in log_economy (with propagated role grants), dict_scope, all 7 scoped leaderboards,
 --     thien_dao_boss_instances (when active config exists), initial server_weekly_periods (when open & enabled),
+--     default gift codes from public.gift_code_seed_templates (when open, starting at server open with duration_days),
 --     per-server game_event_campaigns alignment to 00:00+07:00, and Dev/Staging test account provisioning
 --     (no-op on Production where public.test_account_seed_templates is empty).
 
 BEGIN;
 
 DROP FUNCTION IF EXISTS public.bootstrap_game_server(TEXT, INT, TIMESTAMPTZ);
+
+CREATE TABLE IF NOT EXISTS public.gift_code_seed_templates (
+  code TEXT PRIMARY KEY,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  duration_days INT NOT NULL DEFAULT 7 CHECK (duration_days >= 1 AND duration_days <= 365),
+  max_uses INT NULL CHECK (max_uses IS NULL OR max_uses > 0),
+  rewards JSONB NOT NULL,
+  mail_title TEXT NOT NULL,
+  mail_body TEXT NOT NULL,
+  mail_claim_days INT NOT NULL DEFAULT 30 CHECK (mail_claim_days >= 1 AND mail_claim_days <= 365),
+  scope_mode TEXT NOT NULL DEFAULT 'global' CHECK (scope_mode IN ('global', 'server_only')),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE OR REPLACE FUNCTION public.provision_gift_codes_for_server(
+  p_server_id TEXT,
+  p_release_at TIMESTAMPTZ DEFAULT NOW()
+)
+RETURNS INT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, log_economy, pg_catalog
+AS $$
+DECLARE
+  v_anchor TIMESTAMPTZ := COALESCE(p_release_at, NOW());
+  v_starts_at_ms BIGINT := FLOOR(EXTRACT(EPOCH FROM v_anchor) * 1000)::BIGINT;
+  v_expires_at_ms BIGINT;
+  v_allowed JSONB;
+  v_val JSONB;
+  v_tpl RECORD;
+  v_inserted INT := 0;
+  v_count INT := 0;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public.gift_code_seed_templates LIMIT 1) THEN
+    RETURN 0;
+  END IF;
+
+  FOR v_tpl IN
+    SELECT * FROM public.gift_code_seed_templates ORDER BY code
+  LOOP
+    v_expires_at_ms := v_starts_at_ms + (v_tpl.duration_days::BIGINT * 86400000);
+    v_allowed := CASE
+      WHEN v_tpl.scope_mode = 'server_only' THEN jsonb_build_array(p_server_id)
+      ELSE '[]'::JSONB
+    END;
+    v_val := jsonb_build_object(
+      'code', v_tpl.code,
+      'enabled', v_tpl.enabled,
+      'starts_at_ms', v_starts_at_ms,
+      'expires_at_ms', v_expires_at_ms,
+      'allowed_servers', v_allowed,
+      'max_uses', v_tpl.max_uses,
+      'revision', 1,
+      'used_count', 0,
+      'rewards', v_tpl.rewards,
+      'mail_title', v_tpl.mail_title,
+      'mail_body', v_tpl.mail_body,
+      'mail_claim_days', v_tpl.mail_claim_days
+    );
+
+    INSERT INTO public.storage (
+      collection, key, user_id, value, version, read, write, create_time, update_time
+    )
+    VALUES (
+      'gift_codes',
+      v_tpl.code,
+      '00000000-0000-0000-0000-000000000000'::UUID,
+      v_val,
+      md5(gen_random_uuid()::TEXT),
+      0,
+      0,
+      NOW(),
+      NOW()
+    )
+    ON CONFLICT (collection, key, user_id) DO NOTHING;
+
+    GET DIAGNOSTICS v_inserted = ROW_COUNT;
+    v_count := v_count + v_inserted;
+  END LOOP;
+
+  RETURN v_count;
+END;
+$$;
 
 CREATE OR REPLACE FUNCTION public.provision_test_accounts_for_server(
   p_server_id TEXT,
@@ -198,6 +282,7 @@ DECLARE
   v_weekly_ver BIGINT := 1;
   v_weekly_cfg JSONB;
   v_weekly_period_id BIGINT := NULL;
+  v_gift_codes_provisioned INT := 0;
   v_evt_aligned INT := 0;
   v_test_provisioned INT := 0;
   v_parts JSONB := '{}'::JSONB;
@@ -338,6 +423,8 @@ BEGIN
         GREATEST(1, v_weekly_ver)
       );
     END IF;
+
+    v_gift_codes_provisioned := public.provision_gift_codes_for_server(p_server_id, v_anchor);
   END IF;
 
   UPDATE public.game_event_campaigns
@@ -383,6 +470,19 @@ BEGIN
     RAISE EXCEPTION 'SERVER_BOOTSTRAP_INCOMPLETE: weekly period failed to open for %', v_scope;
   END IF;
 
+  IF v_eff_status = 'open' AND EXISTS (
+    SELECT 1
+      FROM public.gift_code_seed_templates t
+     WHERE NOT EXISTS (
+       SELECT 1 FROM public.storage s
+        WHERE s.collection = 'gift_codes'
+          AND s.user_id = '00000000-0000-0000-0000-000000000000'::UUID
+          AND s.key = t.code
+     )
+  ) THEN
+    RAISE EXCEPTION 'SERVER_BOOTSTRAP_INCOMPLETE: missing active gift codes for %', v_scope;
+  END IF;
+
   RETURN jsonb_build_object(
     'server_id', p_server_id,
     'generation', p_generation,
@@ -393,6 +493,7 @@ BEGIN
     'leaderboards_ensured', v_lb_count,
     'thien_dao_initialized', v_td_inited,
     'weekly_period_id', v_weekly_period_id,
+    'gift_codes_provisioned', v_gift_codes_provisioned,
     'per_server_events_aligned', v_evt_aligned,
     'test_accounts_provisioned', v_test_provisioned,
     'runtime_partitions', v_parts
@@ -548,6 +649,7 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.provision_gift_codes_for_server(TEXT, TIMESTAMPTZ) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.provision_test_accounts_for_server(TEXT, INT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.bootstrap_game_server(TEXT, INT, TIMESTAMPTZ, BIGINT, TEXT) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.admin_create_server_atomic(TEXT, TEXT, TIMESTAMPTZ, BOOLEAN, INT, TEXT, JSONB, UUID, TEXT) FROM PUBLIC;
@@ -556,11 +658,16 @@ REVOKE ALL ON FUNCTION public.admin_enable_server_atomic(TEXT, BIGINT, UUID, TEX
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ttl_game_runtime') THEN
+    GRANT SELECT ON TABLE public.gift_code_seed_templates TO ttl_game_runtime;
     GRANT SELECT ON TABLE public.test_account_seed_templates TO ttl_game_runtime;
+    GRANT EXECUTE ON FUNCTION public.provision_gift_codes_for_server(TEXT, TIMESTAMPTZ) TO ttl_game_runtime;
     GRANT EXECUTE ON FUNCTION public.provision_test_accounts_for_server(TEXT, INT) TO ttl_game_runtime;
     GRANT EXECUTE ON FUNCTION public.bootstrap_game_server(TEXT, INT, TIMESTAMPTZ, BIGINT, TEXT) TO ttl_game_runtime;
     GRANT EXECUTE ON FUNCTION public.admin_create_server_atomic(TEXT, TEXT, TIMESTAMPTZ, BOOLEAN, INT, TEXT, JSONB, UUID, TEXT) TO ttl_game_runtime;
     GRANT EXECUTE ON FUNCTION public.admin_enable_server_atomic(TEXT, BIGINT, UUID, TEXT, TEXT) TO ttl_game_runtime;
+  END IF;
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ttl_log_query') THEN
+    GRANT SELECT ON TABLE public.gift_code_seed_templates TO ttl_log_query;
   END IF;
 END $$;
 
